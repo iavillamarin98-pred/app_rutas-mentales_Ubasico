@@ -1,0 +1,1224 @@
+{
+  "modelo": "qwen3.5:4b",
+  "cpu": false,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 100,
+  "ejercicios": [
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.22,
+      "tokens": 110,
+      "tokens_por_segundo": 53.9,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "Tienes una caja con 1 dólar. Gastas otros 6 dólares. ¿Cuánto dinero tienes ahora?",
+        "respuesta": -5,
+        "opciones": [
+          4,
+          -5,
+          7,
+          0
+        ],
+        "pista": "Pensa en los dólares que te faltan.",
+        "explicacion": "Empiezas con uno y restas seis. El resultado es menos cinco."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.4,
+      "tokens": 119,
+      "tokens_por_segundo": 53.6,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "Juan tiene 3 dólares. Pierde 9 dólares. ¿Cuánto dinero le queda?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          2,
+          12,
+          -15
+        ],
+        "pista": "Piensa en cuánto más negativo es perder que tener.",
+        "explicacion": "Empezamos con positivo 3 y sumamos menos 9. Como el número grande es negativo, el resultado será negativo."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.41,
+      "tokens": 120,
+      "tokens_por_segundo": 53.8,
+      "ejercicio": {
+        "expresion": "-8 + 8",
+        "enunciado": "Juan tiene -8 dólares y recibe 8 dólares más. ¿Cuánto dinero tiene ahora?",
+        "respuesta": 0,
+        "opciones": [
+          5,
+          -16,
+          0,
+          16
+        ],
+        "pista": "Los números son iguales pero uno es negativo.",
+        "explicacion": "Cuando sumas un número con su opuesto, el resultado es cero. Los signos se cancelan entre sí."
+      },
+      "correcta": 0,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.35,
+      "tokens": 118,
+      "tokens_por_segundo": 54.3,
+      "ejercicio": {
+        "expresion": "-7 + 2",
+        "enunciado": "Juan tiene (-7) dólares de deuda y recibe (+2) dólares. ¿Cuánto dinero tiene en total?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          3,
+          9,
+          -2
+        ],
+        "pista": "Primero suma los números positivos. Luego suma los números negativos.",
+        "explicacion": "Sumamos el dos con menos siete. El resultado es menos cinco dólares."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.44,
+      "tokens": 122,
+      "tokens_por_segundo": 53.8,
+      "ejercicio": {
+        "expresion": "9 + (-9)",
+        "enunciado": "Juan tiene 9 dólares. Si se gasta 9 dólares, ¿cuánto dinero le queda?",
+        "respuesta": 0,
+        "opciones": [
+          -5,
+          -1,
+          0,
+          1
+        ],
+        "pista": "Suma el número positivo con el número que está entre paréntesis.",
+        "explicacion": "Primero sumamos los números. Como son iguales y uno es negativo, se cancelan."
+      },
+      "correcta": 0,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.23,
+      "tokens": 110,
+      "tokens_por_segundo": 53.8,
+      "ejercicio": {
+        "expresion": "7 + (-4)",
+        "enunciado": "¿Cuánto es 7 más menos 4 dólares?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          -10,
+          0,
+          5
+        ],
+        "pista": "Empieza con 7 y restas 4.",
+        "explicacion": "Sumamos 7 y restamos 4 porque el número está entre paréntesis. El resultado final es 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.47,
+      "tokens": 123,
+      "tokens_por_segundo": 53.9,
+      "ejercicio": {
+        "expresion": "-9 + (-8)",
+        "enunciado": "Juan tiene deuda de 9 dólares y pierde otros 8 dólares. ¿Cuánto debe en total?",
+        "respuesta": -17,
+        "opciones": [
+          -5,
+          -17,
+          1,
+          17
+        ],
+        "pista": "Suma los dos números, pero el resultado será negativo.",
+        "explicacion": "Primero sumamos 9 y 8 para obtener 17. Luego ponemos un signo menos porque son deudas."
+      },
+      "correcta": -17,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.71,
+      "tokens": 137,
+      "tokens_por_segundo": 54.2,
+      "ejercicio": {
+        "expresion": "-8 + (-3)",
+        "enunciado": "Juan tiene ocho dólares de deuda. Le prestan tres dólares más. ¿Cuánto debe Juan ahora?",
+        "respuesta": -11,
+        "opciones": [
+          -5,
+          -10,
+          -11,
+          1
+        ],
+        "pista": "Suma los números como si fueran cantidades negativas. Pasa hacia la izquierda en la línea numérica.",
+        "explicacion": "Primero sumamos los valores negativos: 8 más 3 da 11. Como ambos son negativos, el resultado también es negativo."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.12,
+      "tokens": 104,
+      "tokens_por_segundo": 53.7,
+      "ejercicio": {
+        "expresion": "4 + (-9)",
+        "enunciado": "Tienes $4 y gastas $9. ¿Cuánto te quedan?",
+        "respuesta": -5,
+        "opciones": [
+          -8,
+          -5,
+          3,
+          -10
+        ],
+        "pista": "Primero suma el número positivo y luego resta la cantidad grande.",
+        "explicacion": "Comienza con el cuatro. Luego resta nueve a ese valor."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "suma",
+      "segundos": 2.45,
+      "tokens": 123,
+      "tokens_por_segundo": 54.1,
+      "ejercicio": {
+        "expresion": "9 + (-7)",
+        "enunciado": "Juan tiene 9 dólares. Regala 7 dólares a su amiga. ¿Cuántos dólares le quedan?",
+        "respuesta": 2,
+        "opciones": [
+          2,
+          10,
+          -4,
+          0
+        ],
+        "pista": "Empieza con el número positivo y luego resta el número dentro del paréntesis.",
+        "explicacion": "Sumamos 9 y restamos 7. El resultado es 2."
+      },
+      "correcta": 2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.36,
+      "tokens": 118,
+      "tokens_por_segundo": 54.2,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "Si tienes 1 dólar y pagas una deuda de 6 dólares, ¿cuánto dinero te queda?",
+        "respuesta": 7,
+        "opciones": [
+          4,
+          7,
+          -5,
+          0
+        ],
+        "pista": "Restar un número negativo significa que sumas ese número positivo.",
+        "explicacion": "Primero cambiamos el signo menos por un signo más. Luego sumamos 1 y 6."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.42,
+      "tokens": 121,
+      "tokens_por_segundo": 54.4,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "Juan tiene 3 dólares. Regala (-9) dólares a sus amigos. ¿Cuántos dólares le quedan?",
+        "respuesta": 12,
+        "opciones": [
+          12,
+          -6,
+          0,
+          -15
+        ],
+        "pista": "Restar un número negativo es como sumar.",
+        "explicacion": "Primero sumamos 3 y 9 porque restar negativo da positivo. Luego obtenemos el número 12."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.23,
+      "tokens": 112,
+      "tokens_por_segundo": 54.6,
+      "ejercicio": {
+        "expresion": "-8 - 8",
+        "enunciado": "Tienes -8 dólares más -8 dólares. ¿Cuántos dólares tienes?",
+        "respuesta": -16,
+        "opciones": [
+          -24,
+          -16,
+          0,
+          -8
+        ],
+        "pista": "Cuenta los negativos uno por uno hacia atrás.",
+        "explicacion": "Restas el número 8 del número -8. El resultado es negativo."
+      },
+      "correcta": -16,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.59,
+      "tokens": 130,
+      "tokens_por_segundo": 54.1,
+      "ejercicio": {
+        "expresion": "-7 - 2",
+        "enunciado": "Tienes siete dólares en la mano. Tienes que dar dos dólares a tu amigo. ¿Cuánto dinero te queda?",
+        "respuesta": -9,
+        "opciones": [
+          -5,
+          -9,
+          3,
+          9
+        ],
+        "pista": "Pensar en el punto cero como si fuera una balanza. Empezar abajo y seguir bajando.",
+        "explicacion": "Primero se empieza con menos siete. Luego se resta más dos dólares."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.44,
+      "tokens": 122,
+      "tokens_por_segundo": 54.2,
+      "ejercicio": {
+        "expresion": "9 - (-9)",
+        "enunciado": "Juan tiene 9 dólares. Le regalan otros 9 dólares. ¿Cuántos dólares tiene Juan ahora?",
+        "respuesta": 18,
+        "opciones": [
+          4,
+          18,
+          0,
+          27
+        ],
+        "pista": "Restar un número negativo es como sumar.",
+        "explicacion": "Primero cambiamos la resta de negativo por suma. Luego sumamos los dos números positivos juntos."
+      },
+      "correcta": 18,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.29,
+      "tokens": 113,
+      "tokens_por_segundo": 53.8,
+      "ejercicio": {
+        "expresion": "7 - (-4)",
+        "enunciado": "Tenemos 7 dólares. Se deben quitar 4 dólares de vuelta. ¿Cuántos dólares quedan?",
+        "respuesta": 11,
+        "opciones": [
+          5,
+          11,
+          3,
+          1
+        ],
+        "pista": "Restar un número negativo es como sumar.",
+        "explicacion": "Primero sumamos 7 y 4 para obtener la cantidad total. El resultado final son once dólares."
+      },
+      "correcta": 11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.29,
+      "tokens": 112,
+      "tokens_por_segundo": 52.6,
+      "ejercicio": {
+        "expresion": "-9 - (-8)",
+        "enunciado": "¿Cuánto es si restas menos 8 a menos 9?",
+        "respuesta": -1,
+        "opciones": [
+          -5,
+          -1,
+          0,
+          1
+        ],
+        "pista": "Restar un número negativo es como sumar",
+        "explicacion": "Primero cambias el signo: es igual a sumar 9 más 8. Luego restas porque el primer número era negativo."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.3,
+      "tokens": 115,
+      "tokens_por_segundo": 54.2,
+      "ejercicio": {
+        "expresion": "-8 - (-3)",
+        "enunciado": "Juan tiene -$8 en su cuenta bancaria. Luego recibe $3 adicionales. ¿Cuál es su saldo final?",
+        "respuesta": -5,
+        "opciones": [
+          -11,
+          -5,
+          0,
+          5
+        ],
+        "pista": "Restar un número negativo es como sumar positivo.",
+        "explicacion": "Al restar (-3), sumamos 3 a -8. El resultado final es menos 5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.4,
+      "tokens": 120,
+      "tokens_por_segundo": 54.1,
+      "ejercicio": {
+        "expresion": "4 - (-9)",
+        "enunciado": "¿Cuánto queda si restas menos nueve de cuatro?",
+        "respuesta": 13,
+        "opciones": [
+          12,
+          3,
+          13,
+          -5
+        ],
+        "pista": "Restar un número negativo es igual a sumar. Suma el nueve al cuatro.",
+        "explicacion": "Primero sumas los números porque restar menos es sumar más. Luego cuentas de cuatro en adelante hasta llegar a die-tres."
+      },
+      "correcta": 13,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "resta",
+      "segundos": 2.34,
+      "tokens": 116,
+      "tokens_por_segundo": 53.9,
+      "ejercicio": {
+        "expresion": "9 - (-7)",
+        "enunciado": "Juan tiene 9 dólares. Se regala 7 dólares más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 16,
+        "opciones": [
+          10,
+          16,
+          2,
+          5
+        ],
+        "pista": "Restar un número negativo es como sumar.",
+        "explicacion": "Restamos menos siete de nueve. Esto nos da dieciseis dólares."
+      },
+      "correcta": 16,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.1,
+      "tokens": 104,
+      "tokens_por_segundo": 54.3,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuánto es 1 por menos 6?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          7,
+          -7,
+          5
+        ],
+        "pista": "Pensar en tener menos una vez.",
+        "explicacion": "Multiplicamos el número 1 por el grupo negativo de 6. El resultado es un número negativo."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.85,
+      "tokens": 141,
+      "tokens_por_segundo": 52.9,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "Tienes 3 cajas. En cada caja hay -9 manzanas perdidas. ¿Cuántas manzanas perdidas tienes en total?",
+        "respuesta": -27,
+        "opciones": [
+          -45,
+          -27,
+          27,
+          -9
+        ],
+        "pista": "Multiplica primero el número positivo por el número dentro del paréntesis.",
+        "explicacion": "Primero multiplicas 3 por 9 y obtienes 27. Luego cambias el signo a negativo porque uno de los números era negativo."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 3.25,
+      "tokens": 162,
+      "tokens_por_segundo": 52.9,
+      "ejercicio": {
+        "expresion": "-8 * 8",
+        "enunciado": "Tienes 8 cajas rojas. En cada caja hay que quitar 8 caramelos. ¿Cuántos caramelos se quitan en total?",
+        "respuesta": -64,
+        "opciones": [
+          -64,
+          64,
+          50,
+          16
+        ],
+        "pista": "Primero multiplica los números como si fueran positivos: 8 por 8. Luego pon el signo negativo al final porque hay que quitar caramelos.",
+        "explicacion": "Multiplicamos 8 por 8 para obtener 64. Como es una multiplicación de negativo por positivo, el resultado se queda negativo."
+      },
+      "correcta": -64,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 3.1,
+      "tokens": 158,
+      "tokens_por_segundo": 54.0,
+      "ejercicio": {
+        "expresion": "-7 * 2",
+        "enunciado": "Juan tiene 7 lápices rojos. Ellos son negativos porque se rompieron. Juan compra otros tantos en azul. ¿Cuántos lápices azules rompió?",
+        "respuesta": -14,
+        "opciones": [
+          -5,
+          -14,
+          0,
+          14
+        ],
+        "pista": "Piensa: si restas 7 y restas más 7, ¿cuánto sumas en total?",
+        "explicacion": "Multiplicamos el 7 por el 2 para saber cuántos rompió. Como son negativos, el resultado es negativo también."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.79,
+      "tokens": 141,
+      "tokens_por_segundo": 53.9,
+      "ejercicio": {
+        "expresion": "9 * (-9)",
+        "enunciado": "Tienes 9 cajas. En cada caja hay -9 manzanas. ¿Cuántas manzanas tienes en total?",
+        "respuesta": -81,
+        "opciones": [
+          -45,
+          -81,
+          81,
+          -90
+        ],
+        "pista": "Piensa que cuando multiplicas un número positivo por uno negativo, el resultado siempre es negativo.",
+        "explicacion": "Primero se multiplica el 9 del 9. Luego se pone un signo negativo porque hay un número negativo."
+      },
+      "correcta": -81,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.68,
+      "tokens": 133,
+      "tokens_por_segundo": 53.3,
+      "ejercicio": {
+        "expresion": "7 * (-4)",
+        "enunciado": "Carlos tiene 7 cajas. En cada caja hay -4 manzanas perdidas. ¿Cuántas manzanas perdidas son en total?",
+        "respuesta": -28,
+        "opciones": [
+          -28,
+          28,
+          -11,
+          35
+        ],
+        "pista": "Pasa primero el número positivo por el otro número.",
+        "explicacion": "Multiplicamos 7 por 4 y obtenemos 28. Luego ponemos un signo negativo porque hay números negativos."
+      },
+      "correcta": -28,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.5,
+      "tokens": 124,
+      "tokens_por_segundo": 53.3,
+      "ejercicio": {
+        "expresion": "-9 * (-8)",
+        "enunciado": "Tienes -9 manzanas y ganas 8 bolsas. ¿Cuántas manzanas tienes en total?",
+        "respuesta": 72,
+        "opciones": [
+          72,
+          -72,
+          17,
+          0
+        ],
+        "pista": "Cuando dos números negativos se multiplican, el resultado es positivo.",
+        "explicacion": "Primero multiplicas los números sin mirar al signo. Luego cambias el signo a positivo porque son ambos negativos."
+      },
+      "correcta": 72,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.56,
+      "tokens": 129,
+      "tokens_por_segundo": 54.3,
+      "ejercicio": {
+        "expresion": "-8 * (-3)",
+        "enunciado": "Juan tiene un deuda de $8. Lo paga $3 por cada día. ¿Cuántos días se necesitan para tener una deuda total de $24?",
+        "respuesta": 24,
+        "opciones": [
+          12,
+          24,
+          -24,
+          40
+        ],
+        "pista": "Dos números negativos hacen un resultado positivo.",
+        "explicacion": "Primero multiplicamos los números: 8 por 3. Luego como ambos son negativos el resultado es positivo."
+      },
+      "correcta": 24,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 3.04,
+      "tokens": 152,
+      "tokens_por_segundo": 53.1,
+      "ejercicio": {
+        "expresion": "4 * (-9)",
+        "enunciado": "Si tienes 4 bolsas y en cada una hay -9 manzas rojas, ¿cuántas manzas tienes en total?",
+        "respuesta": -36,
+        "opciones": [
+          -36,
+          36,
+          -13,
+          108
+        ],
+        "pista": "Multiplica primero los números grandes. Luego, piensa que cuando hay menos de cero, el resultado también será menor que cero.",
+        "explicacion": "Primero multiplicas 4 por 9 y obtienes 36. Como uno de los números es negativo, el resultado final es -36."
+      },
+      "correcta": -36,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "multiplicacion",
+      "segundos": 3.14,
+      "tokens": 156,
+      "tokens_por_segundo": 52.8,
+      "ejercicio": {
+        "expresion": "9 * (-7)",
+        "enunciado": "Tienes 9 cajas. En cada caja hay -7 manzanas (son manzanas perdidas). ¿Cuántas manzallas perdidas tienes en total?",
+        "respuesta": -63,
+        "opciones": [
+          -42,
+          -63,
+          56,
+          -70
+        ],
+        "pista": "Multiplica los números y recuerda que el resultado de un positivo por un negativo es negativo.",
+        "explicacion": "Primero multiplicas 9 por 7 para obtener 63. Luego le pones un signo negativo porque hay manzallas perdidas."
+      },
+      "correcta": -63,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.3,
+      "tokens": 115,
+      "tokens_por_segundo": 54.4,
+      "ejercicio": {
+        "expresion": "-6 / -6",
+        "enunciado": "Si tienes -6 manzanas y las repartes por grupos de -6, ¿cuántos grupos hay?",
+        "respuesta": 1,
+        "opciones": [
+          -4,
+          0,
+          1,
+          6
+        ],
+        "pista": "Dos negativos juntos dan uno positivo.",
+        "explicacion": "El resultado es positivo porque ambos números son negativos. El número de veces que -6 entra en -6 es uno."
+      },
+      "correcta": 1,
+      "errores": [
+        "cambió los números que pidió el backend"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.24,
+      "tokens": 112,
+      "tokens_por_segundo": 54.7,
+      "ejercicio": {
+        "expresion": "-27 / -9",
+        "enunciado": "¿Cuánto es si dividimos negativo veintisiete entre negativo nueve?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          -3,
+          1,
+          -1
+        ],
+        "pista": "Un número negativo dividido por otro número negativo da un resultado positivo.",
+        "explicacion": "Los signos son iguales, así que el resultado es positivo. Veinte y siete dividido entre nueve son tres."
+      },
+      "correcta": 3,
+      "errores": [
+        "cambió los números que pidió el backend"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.75,
+      "tokens": 137,
+      "tokens_por_segundo": 53.5,
+      "ejercicio": {
+        "expresion": "-64 ÷ 8",
+        "enunciado": "Tienes una deuda de 64 dólares. Compartes esa deuda igualmente entre 8 amigos. ¿Cuánto debe pagar cada uno?",
+        "respuesta": -8,
+        "opciones": [
+          -10,
+          -8,
+          -4,
+          -2
+        ],
+        "pista": "El número es negativo porque es una deuda. El resultado se queda más pequeño cuando divides.",
+        "explicacion": "Divides 64 entre 8 para obtener 8. Como es una deuda, el resultado sigue siendo negativo."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.62,
+      "tokens": 131,
+      "tokens_por_segundo": 53.7,
+      "ejercicio": {
+        "expresion": "-14 ÷ 2",
+        "enunciado": "Juan tiene -14 dólares de deuda. Si los divide entre 2 amigos, ¿cuánto debe cada uno?",
+        "respuesta": -7,
+        "opciones": [
+          -9,
+          -7,
+          -5,
+          -3
+        ],
+        "pista": "Cuando divides un número negativo por uno positivo, el resultado es negativo.",
+        "explicacion": "Divides 14 entre 2 y pones el signo menos al principio. El resultado es menos 7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.58,
+      "tokens": 128,
+      "tokens_por_segundo": 53.7,
+      "ejercicio": {
+        "expresion": "-81 / -9",
+        "enunciado": "Tienes -81 dólares que debes repartir en grupos iguales de -9 dólares. ¿Cuántos grupos hay?",
+        "respuesta": 9,
+        "opciones": [
+          9,
+          -9,
+          0,
+          81
+        ],
+        "pista": "Cuando los dos números son negativos, el resultado es positivo.",
+        "explicacion": "Dividimos -81 entre -9. Como ambos son negativos, el número que sale es positivo."
+      },
+      "correcta": 9,
+      "errores": [
+        "cambió los números que pidió el backend"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.09,
+      "tokens": 104,
+      "tokens_por_segundo": 54.8,
+      "ejercicio": {
+        "expresion": "-28 / (-4)",
+        "enunciado": "¿Cuántas veces cabe en 28 cuatro?",
+        "respuesta": 7,
+        "opciones": [
+          5,
+          7,
+          9,
+          3
+        ],
+        "pista": "Dos números negativos dan un resultado positivo.",
+        "explicacion": "Al dividir dos números negativos, el resultado es positivo. Divide 28 entre 4 para encontrar la cantidad."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.97,
+      "tokens": 149,
+      "tokens_por_segundo": 53.5,
+      "ejercicio": {
+        "expresion": "72 / (-8)",
+        "enunciado": "Juan tiene 72 caramelos. Los quiere compartir en 8 grupos iguales. Cada grupo recibira cuantos caramelos?",
+        "respuesta": -9,
+        "opciones": [
+          -9,
+          9,
+          -8,
+          8
+        ],
+        "pista": "Piensa: ¿cuanto es el 8 veces menos de 72? Recuerda que cuando se divide un positivo por un negativo, el resultado es negativo.",
+        "explicacion": "Divides 72 entre 8 para obtener 9. Luego cambias el signo a negativo porque uno de los números era negativo."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.51,
+      "tokens": 123,
+      "tokens_por_segundo": 53.0,
+      "ejercicio": {
+        "expresion": "24 ÷ (-3)",
+        "enunciado": "Cuántas veces cabe el número negativo tres en veinticuatro?",
+        "respuesta": -8,
+        "opciones": [
+          -5,
+          8,
+          -10,
+          -8
+        ],
+        "pista": "Recuerda que cuando se divide un positivo por un negativo, el resultado es negativo.",
+        "explicacion": "Dividimos veinticuatro entre tres y obtenemos ocho. Como hay un número negativo, pon una línea de menos delante."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.14,
+      "tokens": 106,
+      "tokens_por_segundo": 54.7,
+      "ejercicio": {
+        "expresion": "-36 / -9",
+        "enunciado": "¿Cuánto es -36 dividido por menos 9?",
+        "respuesta": 4,
+        "opciones": [
+          2,
+          3,
+          4,
+          -4
+        ],
+        "pista": "Dos negativos se convierten en positivo.",
+        "explicacion": "Multiplicamos el resultado por el divisor para verificar. -4 veces menos 9 es menos 36."
+      },
+      "correcta": 4,
+      "errores": [
+        "cambió los números que pidió el backend"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "division",
+      "segundos": 2.2,
+      "tokens": 110,
+      "tokens_por_segundo": 54.5,
+      "ejercicio": {
+        "expresion": "-63 ÷ (-7)",
+        "enunciado": "¿Cuántas veces cabe -7 en -63?",
+        "respuesta": 9,
+        "opciones": [
+          -8,
+          9,
+          -9,
+          10
+        ],
+        "pista": "Dos negativos juntos dan un resultado positivo.",
+        "explicacion": "Dividimos el primer número entre el segundo. Cuando ambos son negativos, el resultado es positivo."
+      },
+      "correcta": 9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.57,
+      "tokens": 126,
+      "tokens_por_segundo": 52.9,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "Luis tiene $1 en su bolsillo. Su mamá le da un préstamo de $11 dólares para comprar algo. ¿Cuánto dinero tiene Luis ahora?",
+        "respuesta": -10,
+        "opciones": [
+          -15,
+          -5,
+          -10,
+          0
+        ],
+        "pista": "Restamos los números porque uno es negativo.",
+        "explicacion": "Sumamos el $1 y restamos los $11."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 3.07,
+      "tokens": 155,
+      "tokens_por_segundo": 54.0,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "En un día frío, la temperatura subió 6 grados y luego bajó 17 grados. ¿Cuál es la temperatura final?",
+        "respuesta": -11,
+        "opciones": [
+          -11,
+          23,
+          -5,
+          10
+        ],
+        "pista": "Puedes imaginar que tienes 6 monedas y te piden que gastes 17. ¿Cuánto te falta para llegar a cero?",
+        "explicacion": "Primero sumamos 6 más el número negativo -17. Luego pon un signo menos delante del resultado final."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.67,
+      "tokens": 134,
+      "tokens_por_segundo": 53.9,
+      "ejercicio": {
+        "expresion": "-16 + 15",
+        "enunciado": "El termómetro empieza en menos dieciséis grados. El sol hace subir el calor en quince grados. ¿Cuál es la nueva temperatura?",
+        "respuesta": -1,
+        "opciones": [
+          3,
+          -1,
+          0,
+          -20
+        ],
+        "pista": "Suma primero los números positivos, luego suma con los negativos.",
+        "explicacion": "Empezamos en menos dieciséis. Sumamos quince grados más. El resultado es solo un grado por debajo de cero."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.55,
+      "tokens": 127,
+      "tokens_por_segundo": 53.8,
+      "ejercicio": {
+        "expresion": "-14 + 4",
+        "enunciado": "La temperatura ayer era -14 grados. Hoy subió 4 grados. ¿Cuál es la nueva temperatura?",
+        "respuesta": -10,
+        "opciones": [
+          -14,
+          4,
+          -8,
+          -10
+        ],
+        "pista": "Empieza con el número negativo y sumas el número positivo.",
+        "explicacion": "Primero tomamos menos catorce. Luego le agregamos cuatro. El resultado es menos diez."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.47,
+      "tokens": 124,
+      "tokens_por_segundo": 54.4,
+      "ejercicio": {
+        "expresion": "18 + (-17)",
+        "enunciado": "Juan tenía 18 dólares en su billetera. Gastó 17 dólares en una heladera. ¿Cuánto dinero le queda?",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          -1,
+          35,
+          0
+        ],
+        "pista": "Restá el número positivo con el número que está entre paréntesis.",
+        "explicacion": "Sumamos los dos números juntos. El resultado final es un pequeño número positivo."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.78,
+      "tokens": 140,
+      "tokens_por_segundo": 54.3,
+      "ejercicio": {
+        "expresion": "13 + (-7)",
+        "enunciado": "En la tienda compramos $13. Luego regateamos y nos dieron un descuento de $7. ¿Cuánto dinero pagamos en total?",
+        "respuesta": 6,
+        "opciones": [
+          4,
+          6,
+          9,
+          20
+        ],
+        "pista": "Pensé que la tienda me dio más dinero porque el número está dentro de paréntesis.",
+        "explicacion": "Primero sumamos los dos números. Luego restamos el siete del trece porque es negativo."
+      },
+      "correcta": 6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.47,
+      "tokens": 123,
+      "tokens_por_segundo": 54.1,
+      "ejercicio": {
+        "expresion": "-15 + 16",
+        "enunciado": "Juan sube 16 pisos desde el nivel -15 de un edificio muy profundo. ¿En qué piso está Juan ahora?",
+        "respuesta": 1,
+        "opciones": [
+          -1,
+          0,
+          1,
+          2
+        ],
+        "pista": "Primero pon los números uno encima del otro para sumar.",
+        "explicacion": "Sumamos el número positivo al negativo. El resultado es un pequeño número positivo."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 3.07,
+      "tokens": 152,
+      "tokens_por_segundo": 53.0,
+      "ejercicio": {
+        "expresion": "8 + (-17)",
+        "enunciado": "Juan está en el nivel 8 de un edificio. Baja los pisos hasta llegar al nivel -17 (un nivel muy bajo). ¿En qué nivel estará ahora?",
+        "respuesta": -9,
+        "opciones": [
+          -25,
+          -9,
+          5,
+          0
+        ],
+        "pista": "Piensa que bajar de pisos es como restar. Suma primero los números positivos y luego resta el número grande.",
+        "explicacion": "Primero sumamos 8 más 17 e obtenemos 25. Como bajamos de nivel, el resultado es negativo: menos 9."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.74,
+      "tokens": 137,
+      "tokens_por_segundo": 54.2,
+      "ejercicio": {
+        "expresion": "17 + (-13)",
+        "enunciado": "Llevas $17 en el bolsillo y pagas con $13 de un billete. ¿Cuánto dinero te queda?",
+        "respuesta": 4,
+        "opciones": [
+          4,
+          -4,
+          13,
+          30
+        ],
+        "pista": "Suma los dos números pero recuerda que el segundo es menor que cero.",
+        "explicacion": "Primero sumamos 17 y luego restamos 13. El resultado final es 4."
+      },
+      "correcta": 4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3.5:4b",
+      "plantilla": "problema",
+      "segundos": 2.9,
+      "tokens": 147,
+      "tokens_por_segundo": 54.3,
+      "ejercicio": {
+        "expresion": "-6 + 18",
+        "enunciado": "En la mañana hace -6 grados en el congelador de tu casa. Al mediodía, el sol hace subir la temperatura 18 grados. ¿Cuántos grados hace ahora?",
+        "respuesta": 12,
+        "opciones": [
+          12,
+          5,
+          24,
+          -10
+        ],
+        "pista": "Primero sumas los números positivos y luego restas el número negativo.",
+        "explicacion": "Sumamos 18 y restamos 6 para encontrar la temperatura final. El resultado es doce grados."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

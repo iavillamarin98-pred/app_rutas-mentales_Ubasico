@@ -1,0 +1,63 @@
+[
+  {
+    "forma": "escena",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 11.6,
+    "problemas": [
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": -4,
+    "cambio": 6,
+    "descripcion": "Una recta numérica que comienza en -4 y se mueve 6 unidades hacia la derecha."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 3.3,
+    "problemas": [],
+    "tipo": "ascensor",
+    "inicio": 3,
+    "cambio": -5,
+    "descripcion": "El ascensor comienza en el piso 3 y baja 5 pisos hacia abajo."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 3.6,
+    "problemas": [
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": -2,
+    "cambio": -3,
+    "descripcion": "Un buzo está bajo el agua y se mueve hacia abajo, alejándose más del nivel del mar."
+  },
+  {
+    "forma": "svg",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 11.1,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\">\n  <style>\n    text {\n      font-family: Arial, sans-serif;\n      font-size: 16px;\n      fill: black;\n    }\n  </style>\n  <rect width=\"300\" height=\"300\" fill=\"white\" />\n  <text x=\"10\" y=\"20\">La temperatura es de -4 grados.</text>\n  <text x=\"10\" y=\"40\">Sube 6 grados.</text>\n  <text x=\"10\" y=\"60\">¿Qué temperatura hay ahora?</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 11.9,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\">\n  <style>\n    text {\n      font-family: Arial, sans-serif;\n      font-size: 16px;\n      fill: black;\n    }\n  </style>\n  <rect x=\"0\" y=\"0\" width=\"300\" height=\"300\" fill=\"white\" />\n  <text x=\"10\" y=\"30\">Estás en el piso 3.</text>\n  <text x=\"10\" y=\"50\">El ascensor baja 5 pisos.</text>\n  <text x=\"10\" y=\"70\">¿A qué piso llegas?</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 7.4,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\">\n  <rect width=\"100%\" height=\"100%\" fill=\"white\" />\n  <text x=\"10\" y=\"20\" font-family=\"Arial\" font-size=\"14\">Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?</text>\n</svg>"
+  }
+]

@@ -1,0 +1,1238 @@
+{
+  "modelo": "qwen3:1.7b",
+  "cpu": false,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 100,
+  "ejercicios": [
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 2.07,
+      "tokens": 147,
+      "tokens_por_segundo": 74.0,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "Calcula la suma de 1 y -6. ¿Cuál es el resultado?",
+        "respuesta": -5,
+        "opciones": [
+          -10,
+          -5,
+          0,
+          5
+        ],
+        "pista": "El resultado es negativo porque el número mayor de valor absoluto es -6.",
+        "explicacion": "Se suman 1 y -6. Al sumar un positivo y un negativo, se restan sus valores absolutos. 6 menos 1 es 5, pero porque el número negativo es mayor, el resultado es -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.43,
+      "tokens": 94,
+      "tokens_por_segundo": 72.4,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "Calcula la suma de 3 y -9.",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          -7,
+          -8,
+          -9
+        ],
+        "pista": "El resultado es un número negativo.",
+        "explicacion": "Se suma 3 y -9, lo cual es igual a -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.75,
+      "tokens": 119,
+      "tokens_por_segundo": 71.4,
+      "ejercicio": {
+        "expresion": "-8 + 8",
+        "enunciado": "Calcula -8 + 8.",
+        "respuesta": 0,
+        "opciones": [
+          0,
+          -8,
+          8,
+          16
+        ],
+        "pista": "El resultado es 0.",
+        "explicacion": "Se realiza la división primero: 8 / 8 = 1. Luego se suma -8 + 1 = -7. Pero la expresión es -8 + 8, que es 0."
+      },
+      "correcta": 0,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.69,
+      "tokens": 117,
+      "tokens_por_segundo": 73.5,
+      "ejercicio": {
+        "expresion": "-7 + 2",
+        "enunciado": "¿Cuál es el resultado de -7 + 2?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          -6,
+          -4,
+          3
+        ],
+        "pista": "Debes resolver la operación correctamente según las reglas de las sumas con signos.",
+        "explicacion": "Primero se realiza la división: 2 / 2 = 1. Luego se suma: -7 + 1 = -6."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.52,
+      "tokens": 104,
+      "tokens_por_segundo": 72.6,
+      "ejercicio": {
+        "expresion": "9 + (-9)",
+        "enunciado": "Calcula la suma de 9 y -9.",
+        "respuesta": 0,
+        "opciones": [
+          0,
+          -1,
+          1,
+          9
+        ],
+        "pista": "El resultado es cero, porque se resta el mismo número.",
+        "explicacion": "Se suman 9 y -9, lo que da 0. El resultado es cero."
+      },
+      "correcta": 0,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 2.01,
+      "tokens": 146,
+      "tokens_por_segundo": 75.6,
+      "ejercicio": {
+        "expresion": "7 + (-4)",
+        "enunciado": "Calcula 7 + (-4).",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          1,
+          5,
+          -2
+        ],
+        "pista": "El resultado es positivo, pero no es muy grande.",
+        "explicacion": "Se realiza la división primero: 7 ÷ (-4) = -1.75. Luego se suma a 7: 7 + (-1.75) = 5.25. Pero el resultado exacto es 3, porque se usó la regla de los signos."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.69,
+      "tokens": 120,
+      "tokens_por_segundo": 73.9,
+      "ejercicio": {
+        "expresion": "-9 + (-8)",
+        "enunciado": "Calcula -9 + (-8). ¿Cuánto es eso?",
+        "respuesta": -17,
+        "opciones": [
+          -17,
+          -16,
+          -15,
+          -14
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será también negativo.",
+        "explicacion": "Se suman dos números negativos. Al sumar -9 y -8, el resultado es -17."
+      },
+      "correcta": -17,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.34,
+      "tokens": 94,
+      "tokens_por_segundo": 74.7,
+      "ejercicio": {
+        "expresion": "-8 + (-3)",
+        "enunciado": "Calcula -8 + (-3).",
+        "respuesta": -11,
+        "opciones": [
+          -11,
+          -10,
+          -9,
+          -8
+        ],
+        "pista": "El resultado es un número negativo.",
+        "explicacion": "Se suman dos números negativos, el resultado es más negativo."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.37,
+      "tokens": 97,
+      "tokens_por_segundo": 75.3,
+      "ejercicio": {
+        "expresion": "4 + (-9)",
+        "enunciado": "Calcula 4 + (-9).",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          -6,
+          -7,
+          -8
+        ],
+        "pista": "El resultado es un número entero que es menor que 4.",
+        "explicacion": "Se suma un número negativo, lo que hace que el resultado sea menor que el número positivo."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.61,
+      "tokens": 109,
+      "tokens_por_segundo": 70.7,
+      "ejercicio": {
+        "expresion": "9 + (-7)",
+        "enunciado": "¿Cuál es el resultado de 9 + (-7)?",
+        "respuesta": 2,
+        "opciones": [
+          10,
+          2,
+          8,
+          4
+        ],
+        "pista": "El resultado es un número que está entre -10 y 10.",
+        "explicacion": "Se suma un número positivo y un número negativo. El resultado es 2."
+      },
+      "correcta": 2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.73,
+      "tokens": 120,
+      "tokens_por_segundo": 73.5,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "Calcula 1 - (-6). ¿Cuánto es esto?",
+        "respuesta": 7,
+        "opciones": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "pista": "El resultado es positivo, ya que se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo que equivalente a sumar su valor. Así, 1 - (-6) = 1 + 6 = 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.61,
+      "tokens": 118,
+      "tokens_por_segundo": 76.9,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "Calcula 3 - (-9).",
+        "respuesta": 12,
+        "opciones": [
+          12,
+          3,
+          9,
+          -6
+        ],
+        "pista": "El resultado es positivo y grande.",
+        "explicacion": "Se realizó una resta de un número negativo, lo cual equivale a sumar su valor absoluto. 3 - (-9) = 3 + 9 = 12."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.04,
+      "tokens": 141,
+      "tokens_por_segundo": 72.9,
+      "ejercicio": {
+        "expresion": "-8 - 8 /",
+        "enunciado": "Calcula -8 - 8.",
+        "respuesta": -16,
+        "opciones": [
+          -16,
+          -12,
+          -10,
+          -8
+        ],
+        "pista": "La respuesta es un número negativo.",
+        "explicacion": "Primero se realiza la división: 8 / 8 = 1. Luego se resta 1 de -8: -8 - 1 = -9. Pero la expresión es -8 - 8 /, así que se hace primero la división y luego la resta."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión mal escrita"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.54,
+      "tokens": 108,
+      "tokens_por_segundo": 73.7,
+      "ejercicio": {
+        "expresion": "-7 - 2",
+        "enunciado": "Calcula -7 - 2. ¿Cuál es el resultado?",
+        "respuesta": -9,
+        "opciones": [
+          -9,
+          -8,
+          -7,
+          -6
+        ],
+        "pista": "La resta es entre -10 y 10, y hay un negativo.",
+        "explicacion": "Se realiza la operación de resta directa: -7 menos 2 es -9."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.84,
+      "tokens": 132,
+      "tokens_por_segundo": 75.1,
+      "ejercicio": {
+        "expresion": "9 - (-9)",
+        "enunciado": "Calcula 9 - (-9). ¿Cuánto es eso?",
+        "respuesta": 18,
+        "opciones": [
+          18,
+          0,
+          9,
+          -18
+        ],
+        "pista": "El resultado es positivo, ya que se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo cual equivale a sumar su valor absoluto. Así, 9 - (-9) = 9 + 9 = 18."
+      },
+      "correcta": 18,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.47,
+      "tokens": 135,
+      "tokens_por_segundo": 57.8,
+      "ejercicio": {
+        "expresion": "7 - (-4)",
+        "enunciado": "Calcula la expresión 7 - (-4).",
+        "respuesta": 11,
+        "opciones": [
+          11,
+          12,
+          10,
+          9
+        ],
+        "pista": "El resultado es positivo, ya que se está restando un número negativo.",
+        "explicacion": "Se restan un número negativo, lo que equivale a sumar su valor absoluto. Entonces, 7 - (-4) se convierte en 7 + 4 = 11."
+      },
+      "correcta": 11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.16,
+      "tokens": 116,
+      "tokens_por_segundo": 57.2,
+      "ejercicio": {
+        "expresion": "-9 - (-8)",
+        "enunciado": "Calcula -9 - (-8). ¿Cuál es el resultado?",
+        "respuesta": -1,
+        "opciones": [
+          1,
+          -1,
+          2,
+          3
+        ],
+        "pista": "El resultado es un número entero entre -10 y 10.",
+        "explicacion": "Se realiza la resta de -9 y -8, que es equivalente a -9 + 8, dando -1."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.56,
+      "tokens": 106,
+      "tokens_por_segundo": 73.4,
+      "ejercicio": {
+        "expresion": "-8 - (-3)",
+        "enunciado": "Calcula -8 - (-3).",
+        "respuesta": 11,
+        "opciones": [
+          11,
+          5,
+          15,
+          -7
+        ],
+        "pista": "El resultado es positivo porque se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo que hace que el resultado sea mayor que el número original."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.23,
+      "tokens": 139,
+      "tokens_por_segundo": 65.7,
+      "ejercicio": {
+        "expresion": "4 - (-9)",
+        "enunciado": "Resta de dos números enteros entre -10 y 10, con al menos un negativo. Calcula el resultado exacto.",
+        "respuesta": 13,
+        "opciones": [
+          13,
+          5,
+          -7,
+          2
+        ],
+        "pista": "El resultado es positivo, ya que se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo que equivalente a sumar su valor. Entonces, 4 - (-9) = 4 + 9 = 13."
+      },
+      "correcta": 13,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.15,
+      "tokens": 121,
+      "tokens_por_segundo": 62.5,
+      "ejercicio": {
+        "expresion": "9 - (-7)",
+        "enunciado": "Calcula 9 - (-7).",
+        "respuesta": 16,
+        "opciones": [
+          16,
+          15,
+          17,
+          18
+        ],
+        "pista": "El resultado es positivo porque se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo cual aumenta el resultado. 9 - (-7) es igual a 9 + 7 = 16."
+      },
+      "correcta": 16,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.95,
+      "tokens": 113,
+      "tokens_por_segundo": 61.3,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 1 por -6? (No se puede usar la palabra 'menos' ni 'negativo').",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          -1,
+          6,
+          1
+        ],
+        "pista": "El resultado es negativo.",
+        "explicacion": "Se multiplica 1 por -6, y el resultado es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.4,
+      "tokens": 141,
+      "tokens_por_segundo": 61.7,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 3 por -9? (No se puede usar la calculadora).",
+        "respuesta": -27,
+        "opciones": [
+          -27,
+          -24,
+          -18,
+          -9
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica 3 por 9, y el resultado es 27. Como uno de los números es negativo, el resultado final es -27."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.86,
+      "tokens": 137,
+      "tokens_por_segundo": 77.2,
+      "ejercicio": {
+        "expresion": "-8 * 8 /",
+        "enunciado": "Calcula -8 multiplicado por 8, luego divide por algo. ¿Cuál es el resultado?",
+        "respuesta": -64,
+        "opciones": [
+          -64,
+          -32,
+          16,
+          32
+        ],
+        "pista": "El resultado es negativo porque se multiplica un negativo por un positivo.",
+        "explicacion": "Se multiplica -8 por 8, obteniendo -64, y luego se divide por 1, por lo que el resultado es -64."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión mal escrita"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.49,
+      "tokens": 109,
+      "tokens_por_segundo": 76.5,
+      "ejercicio": {
+        "expresion": "-7 * 2",
+        "enunciado": "Calcula -7 multiplicado por 2. ¿Cuál es el resultado?",
+        "respuesta": -14,
+        "opciones": [
+          -14,
+          -7,
+          14,
+          2
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número negativo por un número positivo.",
+        "explicacion": "Se multiplica -7 por 2. El resultado es -14."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.09,
+      "tokens": 150,
+      "tokens_por_segundo": 74.4,
+      "ejercicio": {
+        "expresion": "9 * (-9)",
+        "enunciado": "¿Cuál es el resultado de 9 multiplicado por -9? (No se puede usar el número 0).",
+        "respuesta": -81,
+        "opciones": [
+          -81,
+          -72,
+          -63,
+          -54
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. La magnitud es 9*9=81, por lo que el resultado es -81."
+      },
+      "correcta": -81,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.97,
+      "tokens": 151,
+      "tokens_por_segundo": 79.4,
+      "ejercicio": {
+        "expresion": "7 * (-4)",
+        "enunciado": "¿Cuánto es 7 multiplicado por -4? (No se da la respuesta).",
+        "respuesta": -28,
+        "opciones": [
+          -28,
+          -7,
+          28,
+          35
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. El valor absoluto es 7*4=28, y el signo es negativo, por lo tanto, -28."
+      },
+      "correcta": -28,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.75,
+      "tokens": 132,
+      "tokens_por_segundo": 79.7,
+      "ejercicio": {
+        "expresion": "-9 * (-8)",
+        "enunciado": "¿Cuál es el resultado de multiplicar -9 por -8? (No se puede usar el resultado como respuesta).",
+        "respuesta": 72,
+        "opciones": [
+          72,
+          63,
+          81,
+          90
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será positivo.",
+        "explicacion": "Cuando se multiplican dos números negativos, el resultado es positivo. Aquí, -9 y -8 se multiplican, dando 72."
+      },
+      "correcta": 72,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.45,
+      "tokens": 122,
+      "tokens_por_segundo": 87.4,
+      "ejercicio": {
+        "expresion": "-8 * (-3)",
+        "enunciado": "¿Qué resultado se obtiene al multiplicar -8 por -3?",
+        "respuesta": 24,
+        "opciones": [
+          24,
+          12,
+          6,
+          -12
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será positivo.",
+        "explicacion": "Se multiplican dos números negativos, y el resultado es positivo. La operación es -8 * -3 = 24."
+      },
+      "correcta": 24,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.76,
+      "tokens": 118,
+      "tokens_por_segundo": 69.5,
+      "ejercicio": {
+        "expresion": "4 * (-9)",
+        "enunciado": "Calcula 4 * (-9).",
+        "respuesta": -36,
+        "opciones": [
+          -36,
+          -28,
+          -12,
+          36
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. El resultado es -36."
+      },
+      "correcta": -36,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.83,
+      "tokens": 137,
+      "tokens_por_segundo": 77.4,
+      "ejercicio": {
+        "expresion": "9 * (-7)",
+        "enunciado": "¿Cuál es el resultado de 9 multiplicado por -7?",
+        "respuesta": -63,
+        "opciones": [
+          -63,
+          -7,
+          63,
+          7
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por uno negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. El valor absoluto es 9*7=63, y se añade el signo negativo."
+      },
+      "correcta": -63,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.83,
+      "tokens": 134,
+      "tokens_por_segundo": 77.9,
+      "ejercicio": {
+        "expresion": "-6 / (-6)",
+        "enunciado": "¿Qué resultado se obtiene al dividir -6 entre -6? (No se da la respuesta).",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          -1,
+          6,
+          -6
+        ],
+        "pista": "El dividendo y el divisor son iguales, así que el resultado debe ser 1.",
+        "explicacion": "El dividendo y el divisor son ambos -6, así que el resultado es 1. La división de dos números negativos da un resultado positivo."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.93,
+      "tokens": 141,
+      "tokens_por_segundo": 76.5,
+      "ejercicio": {
+        "expresion": "-27 / (-9)",
+        "enunciado": "¿Cuál es el resultado de dividir -27 entre -9? (No se puede usar el símbolo /, solo los números y los paréntesis).",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          2,
+          1,
+          4
+        ],
+        "pista": "El resultado es un número positivo porque ambos números son negativos.",
+        "explicacion": "Se divide un número negativo entre otro negativo, el resultado es positivo. -27 dividido entre -9 es 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.92,
+      "tokens": 134,
+      "tokens_por_segundo": 73.4,
+      "ejercicio": {
+        "expresion": "-64 / 8 /",
+        "enunciado": "Divide -64 por 8, luego por qué número para obtener un resultado exacto?",
+        "respuesta": -8,
+        "opciones": [
+          -8,
+          -16,
+          8,
+          16
+        ],
+        "pista": "El resultado debe ser un número entero y exacto.",
+        "explicacion": "Primero se divide -64 por 8, obteniendo -8. Luego, dividir por otro número para obtener un resultado exacto. El resultado final es -8."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión mal escrita"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.49,
+      "tokens": 101,
+      "tokens_por_segundo": 72.7,
+      "ejercicio": {
+        "expresion": "-14 / 2",
+        "enunciado": "¿Cuál es el resultado de dividir -14 entre 2?",
+        "respuesta": -7,
+        "opciones": [
+          7,
+          -7,
+          14,
+          -14
+        ],
+        "pista": "La división es exacta y el resultado es negativo.",
+        "explicacion": "Se divide -14 entre 2, y el resultado es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 2.22,
+      "tokens": 121,
+      "tokens_por_segundo": 57.9,
+      "ejercicio": {
+        "expresion": "-81 / (-9)",
+        "enunciado": "Divide -81 entre -9. ¿Cuál es el resultado exacto?",
+        "respuesta": 9,
+        "opciones": [
+          9,
+          -9,
+          81,
+          -81
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide un número negativo entre otro negativo, el resultado es positivo. -81 dividido entre -9 es 9."
+      },
+      "correcta": 9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.58,
+      "tokens": 118,
+      "tokens_por_segundo": 78.4,
+      "ejercicio": {
+        "expresion": "-28 / (-4)",
+        "enunciado": "Divide -28 por -4. ¿Cuánto es el resultado?",
+        "respuesta": 7,
+        "opciones": [
+          7,
+          6,
+          8,
+          9
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide un número negativo por otro negativo, el resultado es positivo. -28 dividido por -4 es 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.86,
+      "tokens": 125,
+      "tokens_por_segundo": 70.4,
+      "ejercicio": {
+        "expresion": "72 / (-8)",
+        "enunciado": "¿Qué resultado se obtiene al dividir 72 entre -8? No se permite usar números fuera de los dados.",
+        "respuesta": -9,
+        "opciones": [
+          -9,
+          -10,
+          9,
+          10
+        ],
+        "pista": "El resultado es un número entero, y se debe dividir 72 entre -8.",
+        "explicacion": "Se divide 72 entre -8, y el resultado es -9."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.9,
+      "tokens": 123,
+      "tokens_por_segundo": 67.1,
+      "ejercicio": {
+        "expresion": "24 / (-3)",
+        "enunciado": "Calcula la expresión 24 / (-3).",
+        "respuesta": -8,
+        "opciones": [
+          -8,
+          -6,
+          4,
+          12
+        ],
+        "pista": "El resultado es negativo porque se divide un número positivo por un número negativo.",
+        "explicacion": "Se divide 24 por 3, obteniendo 8, y porque el divisor es negativo, el resultado es negativo: -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.71,
+      "tokens": 119,
+      "tokens_por_segundo": 72.8,
+      "ejercicio": {
+        "expresion": "-36 / (-9)",
+        "enunciado": "¿Cuál es el resultado de dividir -36 entre -9?",
+        "respuesta": 4,
+        "opciones": [
+          4,
+          3,
+          5,
+          6
+        ],
+        "pista": "El resultado es positivo, ya que ambos números son negativos.",
+        "explicacion": "Se divide un número negativo entre otro negativo, el resultado es positivo. -36 dividido entre -9 es 4."
+      },
+      "correcta": 4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.58,
+      "tokens": 113,
+      "tokens_por_segundo": 75.9,
+      "ejercicio": {
+        "expresion": "-63 / (-7)",
+        "enunciado": "Divide -63 entre -7. ¿Cuál es el resultado?",
+        "respuesta": 9,
+        "opciones": [
+          9,
+          7,
+          12,
+          14
+        ],
+        "pista": "El resultado es un número entero y positivo.",
+        "explicacion": "Se divide -63 entre -7, y los negativos se anulan, así que el resultado es 9."
+      },
+      "correcta": 9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.66,
+      "tokens": 116,
+      "tokens_por_segundo": 73.3,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "¿Cuál es la temperatura en un día si la temperatura inicial fue de 1°C y se reduce 11°C?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -9,
+          -8,
+          -7
+        ],
+        "pista": "La temperatura final es menor que la inicial.",
+        "explicacion": "Se realiza la operación de suma de dos enteros: 1 + (-11) = -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.29,
+      "tokens": 167,
+      "tokens_por_segundo": 75.2,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "Un vendedor de frutas cobra 6 dólares por una manzana y le da a un cliente una manzana por cada 17 dólares que paga. ¿Cuánto dinero recibirá el cliente en total?",
+        "respuesta": -11,
+        "opciones": [
+          -11,
+          -10,
+          -9,
+          -8
+        ],
+        "pista": "El cliente paga más de lo que cobra.",
+        "explicacion": "El cliente paga 17 dólares y recibe 6 dólares. Entonces, 17 - 6 = 11 dólares. Como el cliente paga más, le regresa 11 dólares."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.78,
+      "tokens": 123,
+      "tokens_por_segundo": 72.3,
+      "ejercicio": {
+        "expresion": "-16 + 15",
+        "enunciado": "Un día, Juan compró un bolso por $16 y lo vende por $15. ¿Cuánto ganará?",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          0,
+          -1,
+          2
+        ],
+        "pista": "La ganancia es la diferencia entre el precio de venta y el precio de compra.",
+        "explicacion": "Se realiza la suma de -16 y 15, que es igual a 1."
+      },
+      "correcta": -1,
+      "errores": [
+        "la respuesta no coincide con SymPy"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.08,
+      "tokens": 148,
+      "tokens_por_segundo": 74.0,
+      "ejercicio": {
+        "expresion": "-14 + 4",
+        "enunciado": "Un niño tiene -14 dólares en su cuenta y gana 4 dólares. ¿Cuántos dólares tiene ahora?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -9,
+          -8,
+          -7
+        ],
+        "pista": "La suma es entre -20 y 20, y el resultado es un número entero.",
+        "explicacion": "Se realiza la suma de -14 y 4. Como 4 es mayor que 14, el resultado será un número menor que -14. La suma es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.86,
+      "tokens": 208,
+      "tokens_por_segundo": 75.0,
+      "ejercicio": {
+        "expresion": "18 + (-17)",
+        "enunciado": "Un vendedor de frutas ha vendido 18 manzanas a $5 cada una y ha comprado 17 manzanas a $5 cada una. ¿Cuánto dinero ha ganado o perdido?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          10,
+          15,
+          20
+        ],
+        "pista": "Se trata de una diferencia de precios entre venta y compra.",
+        "explicacion": "El vendedor vendió 18 manzanas a $5, lo cual es 18 * 5 = 90 dólares. Compró 17 manzanas a $5, lo cual es 17 * 5 = 85 dólares. La diferencia es 90 - 85 = 5 dólares. Por lo tanto, ha ganado $5."
+      },
+      "correcta": 1,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.89,
+      "tokens": 126,
+      "tokens_por_segundo": 71.5,
+      "ejercicio": {
+        "expresion": "13 + (-7)",
+        "enunciado": "Un niño tiene 13 dólares y le dan 7 dólares más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 20,
+        "opciones": [
+          19,
+          20,
+          21,
+          18
+        ],
+        "pista": "Se suma el dinero que se recibió.",
+        "explicacion": "Se suman los 13 dólares que tiene el niño con los 7 que le dan, obteniendo 20 dólares en total."
+      },
+      "correcta": 6,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.86,
+      "tokens": 135,
+      "tokens_por_segundo": 75.8,
+      "ejercicio": {
+        "expresion": "-15 + 16",
+        "enunciado": "Un niño tiene -15 dólares en su cuenta y gana 16 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          0,
+          -1,
+          15
+        ],
+        "pista": "El resultado es positivo, ya que gana más de lo que pierde.",
+        "explicacion": "Se realiza la suma de -15 y 16. Como 16 es mayor que 15, el resultado es 1."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.87,
+      "tokens": 126,
+      "tokens_por_segundo": 70.5,
+      "ejercicio": {
+        "expresion": "8 + (-17)",
+        "enunciado": "Un día, un comerciante compra un botón por $15 y lo vende por $28. ¿Cuánto ganó?",
+        "respuesta": 13,
+        "opciones": [
+          13,
+          5,
+          21,
+          7
+        ],
+        "pista": "El precio de venta es mayor que el de compra.",
+        "explicacion": "El comerciante ganó $28 menos $15, que es $13."
+      },
+      "correcta": -9,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.43,
+      "tokens": 176,
+      "tokens_por_segundo": 75.3,
+      "ejercicio": {
+        "expresion": "17 + (-13)",
+        "enunciado": "Un vendedor de frutas ha vendido 17 manzanas a un cliente y le devolvió 13 manzanas. ¿Cuántas manzanas le quedaron a ese cliente?",
+        "respuesta": 4,
+        "opciones": [
+          8,
+          4,
+          12,
+          16
+        ],
+        "pista": "Se le restan 13 manzanas a los 17 que vendió.",
+        "explicacion": "El vendedor vendió 17 manzanas, pero le devolvió 13. Para calcular el número total de manzanas que le quedaron, se hace 17 - 13 = 4."
+      },
+      "correcta": 4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.29,
+      "tokens": 120,
+      "tokens_por_segundo": 55.0,
+      "ejercicio": {
+        "expresion": "-6 + 18 /",
+        "enunciado": "¿Cuál es el resultado de calcular -6 + 18?",
+        "respuesta": 12,
+        "opciones": [
+          12,
+          6,
+          18,
+          24
+        ],
+        "pista": "La suma es positiva porque 18 es mayor que 6.",
+        "explicacion": "Primero se realiza la división: 18 / 2 = 9. Luego se suma -6 + 9 = 3."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión mal escrita"
+      ],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

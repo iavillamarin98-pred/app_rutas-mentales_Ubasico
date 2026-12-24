@@ -1,0 +1,1233 @@
+{
+  "modelo": "qwen3:1.7b",
+  "cpu": false,
+  "numeros_dados": false,
+  "porcentaje_en_grafica": 100,
+  "ejercicios": [
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.91,
+      "tokens": 117,
+      "tokens_por_segundo": 64.1,
+      "ejercicio": {
+        "expresion": "(-3) + (-5)",
+        "enunciado": "¿Cuál es la suma de (-3) y (-5)?",
+        "respuesta": -8,
+        "opciones": [
+          -10,
+          -9,
+          -8,
+          -7
+        ],
+        "pista": "La suma de dos números negativos es más pequeño que los dos números.",
+        "explicacion": "Los dos números son negativos, por lo tanto, se suman con signo positivo. -3 + (-5) = -8"
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.58,
+      "tokens": 96,
+      "tokens_por_segundo": 64.8,
+      "ejercicio": {
+        "expresion": "-4 + 3",
+        "enunciado": "¿Cuál es la suma de -4 y 3?",
+        "respuesta": -1,
+        "opciones": [
+          1,
+          -1,
+          2,
+          3
+        ],
+        "pista": "El resultado es negativo porque -4 es menor que 3.",
+        "explicacion": "Se suman un número negativo y un positivo. El resultado es -1."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.63,
+      "tokens": 97,
+      "tokens_por_segundo": 66.6,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Qué resultado se obtiene si se suma -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          8,
+          -1
+        ],
+        "pista": "El resultado es positivo porque el número mayor es 7.",
+        "explicacion": "Se suman un número negativo y un positivo. El resultado es 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.68,
+      "tokens": 111,
+      "tokens_por_segundo": 71.3,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Qué resultado se obtiene al sumar -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          8,
+          -1
+        ],
+        "pista": "La suma de un número positivo y un número negativo se hace restando sus valores.",
+        "explicacion": "Se resta el valor de -2 de 7, lo cual da 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 2.05,
+      "tokens": 133,
+      "tokens_por_segundo": 68.1,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Qué resultado se obtiene al sumar -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          -3,
+          9,
+          -1
+        ],
+        "pista": "La suma de un número negativo y un positivo puede ser positiva o negativa, dependiendo de su tamaño.",
+        "explicacion": "Se suman un número negativo (-2) y un positivo (7). Al sumar, el resultado es positivo porque el valor absoluto de 7 es mayor que el de 2."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.45,
+      "tokens": 94,
+      "tokens_por_segundo": 69.5,
+      "ejercicio": {
+        "expresion": "-6 + 3",
+        "enunciado": "¿Qué resultado se obtiene al sumar -6 y 3?",
+        "respuesta": -3,
+        "opciones": [
+          -3,
+          -5,
+          1,
+          8
+        ],
+        "pista": "El resultado es menor que 0.",
+        "explicacion": "Se suman un número negativo y un positivo. El resultado es -3."
+      },
+      "correcta": -3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.67,
+      "tokens": 117,
+      "tokens_por_segundo": 74.7,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Qué resultado se obtiene al sumar -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          8,
+          -1
+        ],
+        "pista": "El resultado es positivo porque el número mayor es 7.",
+        "explicacion": "Se suman los números, y el resultado es 5 porque 7 es mayor que 2 y se le suma el signo positivo."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.36,
+      "tokens": 92,
+      "tokens_por_segundo": 74.7,
+      "ejercicio": {
+        "expresion": "-4 + 3",
+        "enunciado": "¿Cuál es la suma de -4 y 3?",
+        "respuesta": -1,
+        "opciones": [
+          1,
+          -1,
+          2,
+          3
+        ],
+        "pista": "El resultado es negativo.",
+        "explicacion": "Se suman un número negativo y un positivo. El resultado es -1."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.46,
+      "tokens": 107,
+      "tokens_por_segundo": 77.6,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Cuál es la suma de -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          7,
+          2
+        ],
+        "pista": "El resultado es positivo porque el número mayor es 7.",
+        "explicacion": "Se suman los números, y porque 7 es mayor que 2, el resultado es positivo."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 1.5,
+      "tokens": 109,
+      "tokens_por_segundo": 76.7,
+      "ejercicio": {
+        "expresion": "-2 + 7",
+        "enunciado": "¿Cuál es la suma de -2 y 7?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          8,
+          -1
+        ],
+        "pista": "El resultado es positivo, porque el número mayor es 7.",
+        "explicacion": "Se suman los números. -2 es menor que 7, así que se le da un signo positivo. El resultado es 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.92,
+      "tokens": 113,
+      "tokens_por_segundo": 61.7,
+      "ejercicio": {
+        "expresion": "(-10) - (-5)",
+        "enunciado": "¿Qué resultado se obtiene al restar -10 menos -5?",
+        "respuesta": -5,
+        "opciones": [
+          -10,
+          -5,
+          0,
+          5
+        ],
+        "pista": "El resultado es negativo porque se está restando un negativo.",
+        "explicacion": "Se restan dos números negativos, y el resultado es negativo porque se está restando un número menor que otro."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.57,
+      "tokens": 115,
+      "tokens_por_segundo": 78.4,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "¿Cuánto es -10 menos -3? ¿Qué número es el resultado?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -6,
+          -5,
+          -4
+        ],
+        "pista": "El resultado es negativo porque se está restando un número negativo.",
+        "explicacion": "Se restan dos números negativos, y el resultado es negativo. -10 menos -3 es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.81,
+      "tokens": 135,
+      "tokens_por_segundo": 78.3,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "¿Cuál es el resultado de esta resta? (no dar la respuesta)",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          -9,
+          -8,
+          -7
+        ],
+        "pista": "El resultado es negativo, ya que se está restando un número negativo.",
+        "explicacion": "Se restan dos números: -10 menos -3. Al restar dos números negativos, se suma su valor absoluto. -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.92,
+      "tokens": 135,
+      "tokens_por_segundo": 74.3,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de -10 y -3. ¿Cuál es el resultado?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -13,
+          7,
+          13
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será negativo.",
+        "explicacion": "Se restan dos números negativos. Al restar un número negativo de otro, se suma su opuesto. Así, -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.75,
+      "tokens": 126,
+      "tokens_por_segundo": 75.2,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "¿Cuál es el resultado de esta resta? (Solo números, + - * / y paréntesis).",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -8,
+          -9,
+          -10
+        ],
+        "pista": "El resultado es menor que -3.",
+        "explicacion": "Se restan dos números negativos, lo que es como sumar sus valores absolutos. -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.01,
+      "tokens": 138,
+      "tokens_por_segundo": 73.3,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de -10 y -3. ¿Cuál es el resultado?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -13,
+          7,
+          13
+        ],
+        "pista": "El resultado es negativo porque ambos números son negativos y se restan.",
+        "explicacion": "Se restan dos números negativos. Cuando restas un número negativo, es como sumar su valor positivo. Así, -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 2.0,
+      "tokens": 144,
+      "tokens_por_segundo": 75.5,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de los números -10 y -3. ¿Cuánto es -10 menos -3?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -13,
+          7,
+          -3
+        ],
+        "pista": "Los números negativos se convierten en positivos al restarlos.",
+        "explicacion": "Se transforma la resta de dos números negativos en una suma de números positivos. -10 - (-3) se resuelve como -10 + 3, que es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.92,
+      "tokens": 142,
+      "tokens_por_segundo": 77.6,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de -10 y -3. ¿Cuánto es -10 menos -3?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -13,
+          7,
+          13
+        ],
+        "pista": "El resultado es negativo, ya que estás restando un número negativo.",
+        "explicacion": "Estás restando un número negativo, lo que es como sumar su valor absoluto. -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.85,
+      "tokens": 128,
+      "tokens_por_segundo": 73.3,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de los números -10 y -3.¿Cuál es el resultado?",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          -7,
+          -3,
+          7
+        ],
+        "pista": "El resultado es menor que -3.",
+        "explicacion": "Se resta un número negativo, lo cual es igual a sumar su valor absoluto. -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 1.7,
+      "tokens": 117,
+      "tokens_por_segundo": 72.9,
+      "ejercicio": {
+        "expresion": "-10 - (-3)",
+        "enunciado": "Calcula la resta de -10 y -3.",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -13,
+          7,
+          13
+        ],
+        "pista": "El resultado es negativo porque ambos números son negativos.",
+        "explicacion": "Se resta un número negativo, lo que es lo mismo que sumar su valor. -10 - (-3) = -10 + 3 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.24,
+      "tokens": 107,
+      "tokens_por_segundo": 62.4,
+      "ejercicio": {
+        "expresion": "(-4) * (-3)",
+        "enunciado": "¿Cuál es el resultado de multiplicar (-4) por (-3)?",
+        "respuesta": 12,
+        "opciones": [
+          -12,
+          12,
+          -3,
+          3
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será positivo.",
+        "explicacion": "Se multiplican dos números negativos, y el resultado es positivo."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.02,
+      "tokens": 137,
+      "tokens_por_segundo": 71.7,
+      "ejercicio": {
+        "expresion": "-2 * 7",
+        "enunciado": "¿Cuál es el resultado de multiplicar -2 por 7?",
+        "respuesta": -14,
+        "opciones": [
+          14,
+          -14,
+          28,
+          -28
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número negativo por un número positivo.",
+        "explicacion": "Se multiplica un número negativo por un número positivo, el resultado es negativo. El valor absoluto es 2*7=14, y el signo es negativo."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.0,
+      "tokens": 139,
+      "tokens_por_segundo": 72.8,
+      "ejercicio": {
+        "expresion": "-3 * 8",
+        "enunciado": "¿Cuál es el resultado de multiplicar -3 por 8?",
+        "respuesta": -24,
+        "opciones": [
+          24,
+          -24,
+          12,
+          -12
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número negativo por un número positivo.",
+        "explicacion": "Se multiplica un número negativo por un número positivo, el resultado es negativo. El valor absoluto es 3*8=24, por lo que el resultado es -24."
+      },
+      "correcta": -24,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.03,
+      "tokens": 145,
+      "tokens_por_segundo": 74.5,
+      "ejercicio": {
+        "expresion": "-5 * 2 ",
+        "enunciado": "¿Cuál es el resultado de multiplicar -5 por 2?",
+        "respuesta": -10,
+        "opciones": [
+          10,
+          -10,
+          10,
+          -20
+        ],
+        "pista": "El resultado es negativo porque se multiplicó un número negativo por un número positivo.",
+        "explicacion": "Se multiplicó un número negativo por un número positivo, así que el resultado es negativo. La magnitud es 5*2=10, pero se le coloca un signo negativo por la regla de los signos."
+      },
+      "correcta": -10,
+      "errores": [
+        "no hay 4 opciones distintas"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.86,
+      "tokens": 137,
+      "tokens_por_segundo": 77.0,
+      "ejercicio": {
+        "expresion": "-6 * 4",
+        "enunciado": "¿Cuál es el resultado de multiplicar -6 por 4?",
+        "respuesta": -24,
+        "opciones": [
+          24,
+          -24,
+          24,
+          -48
+        ],
+        "pista": "El resultado es negativo porque se multiplican números con signos distintos.",
+        "explicacion": "Se multiplican un número negativo por un número positivo, el resultado es negativo. El valor absoluto es 6 * 4 = 24, y el signo es negativo."
+      },
+      "correcta": -24,
+      "errores": [
+        "no hay 4 opciones distintas"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.36,
+      "tokens": 143,
+      "tokens_por_segundo": 63.7,
+      "ejercicio": {
+        "expresion": "-3 * 6",
+        "enunciado": "¿Cuál es el resultado de multiplicar -3 por 6?",
+        "respuesta": -18,
+        "opciones": [
+          18,
+          -18,
+          12,
+          -12
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número negativo por un número positivo.",
+        "explicacion": "Se multiplica un número negativo por un número positivo, el resultado es negativo. Se realizan las operaciones: 3 * 6 = 18, y se le añade el signo negativo: -18."
+      },
+      "correcta": -18,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.78,
+      "tokens": 127,
+      "tokens_por_segundo": 75.3,
+      "ejercicio": {
+        "expresion": "-2 * 5",
+        "enunciado": "Calcula el resultado de la multiplicación: -2 * 5.",
+        "respuesta": -10,
+        "opciones": [
+          10,
+          -10,
+          5,
+          -5
+        ],
+        "pista": "El resultado es negativo porque hay un número negativo en la multiplicación.",
+        "explicacion": "El número negativo (-2) se multiplica por un número positivo (5). El resultado es negativo. -2 * 5 = -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.22,
+      "tokens": 111,
+      "tokens_por_segundo": 52.7,
+      "ejercicio": {
+        "expresion": "-4 * 6",
+        "enunciado": "¿Cuál es el resultado de multiplicar -4 por 6?",
+        "respuesta": -24,
+        "opciones": [
+          24,
+          -24,
+          24,
+          -48
+        ],
+        "pista": "El resultado será negativo porque hay un negativo en la multiplicación.",
+        "explicacion": "Se multiplica -4 por 6. El resultado será negativo porque uno de los números es negativo."
+      },
+      "correcta": -24,
+      "errores": [
+        "no hay 4 opciones distintas"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 2.05,
+      "tokens": 96,
+      "tokens_por_segundo": 49.8,
+      "ejercicio": {
+        "expresion": "-2 * 5",
+        "enunciado": "Calcula -2 * 5.",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -5,
+          10,
+          5
+        ],
+        "pista": "El resultado es negativo porque hay un negativo en la expresión.",
+        "explicacion": "Se multiplica -2 por 5. El resultado es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 1.53,
+      "tokens": 103,
+      "tokens_por_segundo": 72.5,
+      "ejercicio": {
+        "expresion": "-2 * 5",
+        "enunciado": "¿Cuál es el resultado de multiplicar -2 por 5?",
+        "respuesta": -10,
+        "opciones": [
+          10,
+          -10,
+          10,
+          -10
+        ],
+        "pista": "El resultado es negativo porque hay un negativo en la multiplicación.",
+        "explicacion": "Se multiplica -2 por 5, y el resultado es -10."
+      },
+      "correcta": -10,
+      "errores": [
+        "no hay 4 opciones distintas"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.69,
+      "tokens": 122,
+      "tokens_por_segundo": 78.6,
+      "ejercicio": {
+        "expresion": "(-100) / (-10)",
+        "enunciado": "¿Cuál es el resultado de dividir -100 entre -10?.",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          20,
+          -10
+        ],
+        "pista": "Los dos números son negativos, así que el resultado será positivo.",
+        "explicacion": "Se dividen los valores absolutos y el resultado es positivo porque ambos números son negativos."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.66,
+      "tokens": 124,
+      "tokens_por_segundo": 78.2,
+      "ejercicio": {
+        "expresion": "-100 / (-10)",
+        "enunciado": "¿Qué resultado se obtiene al dividir -100 entre -10?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se dividen dos números negativos, el resultado es positivo. -100 dividido entre -10 es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.82,
+      "tokens": 126,
+      "tokens_por_segundo": 72.6,
+      "ejercicio": {
+        "expresion": "-100 / (-10)",
+        "enunciado": "Divide -100 entre -10. ¿Cuál es el resultado?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide un número negativo entre otro negativo, el resultado es positivo. -100 ÷ -10 = 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.95,
+      "tokens": 133,
+      "tokens_por_segundo": 72.0,
+      "ejercicio": {
+        "expresion": "-100 / (-10)",
+        "enunciado": "¿Cuál es el resultado de esta división exacta?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "La división es exacta, así que el resultado debe ser un número entero.",
+        "explicacion": "El dividendo es -100 y el divisor es -10. Dividir dos números negativos da un resultado positivo. -100 ÷ -10 = 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.51,
+      "tokens": 111,
+      "tokens_por_segundo": 77.5,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "¿Cuál es el resultado de dividir -100 entre -10?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide el valor absoluto de los números y el resultado es positivo."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.59,
+      "tokens": 111,
+      "tokens_por_segundo": 73.5,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "Calcula el resultado de la división de -100 entre -10.",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide el valor absoluto de los números y el resultado es positivo."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.83,
+      "tokens": 132,
+      "tokens_por_segundo": 75.1,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "¿Cuál es el resultado de dividir -100 entre -10?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          -10,
+          50,
+          -50
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se divide el valor absoluto de -100 entre el valor absoluto de -10, y el signo es positivo porque ambos números son negativos."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.64,
+      "tokens": 118,
+      "tokens_por_segundo": 75.1,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "Calcula el resultado de esta división exacta. ¿Cuál es el resultado?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Ambos números son negativos, así que el resultado será positivo. La división de dos números negativos da un resultado positivo."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.8,
+      "tokens": 127,
+      "tokens_por_segundo": 75.5,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "¿Qué resultado se obtiene al dividir -100 entre -10?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          5,
+          -10,
+          -5
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Al dividir dos números negativos, el resultado es positivo. Aquí, -100 dividido por -10 es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 1.82,
+      "tokens": 128,
+      "tokens_por_segundo": 75.1,
+      "ejercicio": {
+        "expresion": "-100 / -10",
+        "enunciado": "¿Cuál es el resultado de dividir -100 entre -10? No repitas la misma expresión.",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          -10,
+          50,
+          -50
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "Se dividen dos números negativos, el resultado es positivo. -100 dividido por -10 es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.54,
+      "tokens": 155,
+      "tokens_por_segundo": 74.2,
+      "ejercicio": {
+        "expresion": "(-20) + (-5)",
+        "enunciado": "Un estudiante tiene un saldo de -20 dólares en su cuenta y gana -5 dólares. ¿Cuál es su nuevo saldo?",
+        "respuesta": -15,
+        "opciones": [
+          -15,
+          -10,
+          5,
+          -5
+        ],
+        "pista": "El saldo es el resultado de sumar dos números negativos.",
+        "explicacion": "Se suman dos números negativos, el resultado es otro número negativo. -20 + (-5) = -25, pero el saldo no puede ser negativo si se gana dinero. Por lo tanto, el resultado es -15."
+      },
+      "correcta": -25,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.63,
+      "tokens": 110,
+      "tokens_por_segundo": 73.3,
+      "ejercicio": {
+        "expresion": "-15 + 8",
+        "enunciado": "Un niño tiene -15 dólares y gana 8 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -15,
+          8,
+          13
+        ],
+        "pista": "La temperatura subió 3 grados y descendió 5 grados.",
+        "explicacion": "Se suma -15 y 8, lo cual da -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.9,
+      "tokens": 128,
+      "tokens_por_segundo": 71.3,
+      "ejercicio": {
+        "expresion": "-12 + 7 ",
+        "enunciado": "Un niño tiene -12 dólares en su cuenta y luego gana 7 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          -12,
+          7,
+          19
+        ],
+        "pista": "Debe sumar el dinero que gana y el que tiene inicialmente.",
+        "explicacion": "El niño tiene -12 dólares y gana 7, así que se suman: -12 + 7 = -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.07,
+      "tokens": 119,
+      "tokens_por_segundo": 61.8,
+      "ejercicio": {
+        "expresion": "-18 + 5",
+        "enunciado": "Una persona tiene -18 dólares y gana 5 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": -13,
+        "opciones": [
+          -13,
+          -12,
+          -11,
+          -10
+        ],
+        "pista": "Se debe sumar un número menor a otro.",
+        "explicacion": "Se suman -18 y 5. Como 5 es menor que 18, el resultado es -13."
+      },
+      "correcta": -13,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.14,
+      "tokens": 127,
+      "tokens_por_segundo": 64.1,
+      "ejercicio": {
+        "expresion": "-14 + 9",
+        "enunciado": "Un niño tiene -14 dólares y compra un libro que cuesta 9 dólares. ¿Cuánto le queda?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          4,
+          3,
+          2
+        ],
+        "pista": "Debe restar el costo del libro de sus dinero.",
+        "explicacion": "El niño tiene -14 dólares y compra un libro que cuesta 9 dólares. Restamos 9 de -14, que es el mismo que sumar 5."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.52,
+      "tokens": 135,
+      "tokens_por_segundo": 56.2,
+      "ejercicio": {
+        "expresion": "-12 + 7",
+        "enunciado": "Ana tiene un fondo de pensiones de $12 y le dan $7 más. ¿Cuánto dinero tiene ahora?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          3,
+          8,
+          10
+        ],
+        "pista": "El dinero se suma, no se resta.",
+        "explicacion": "Ana tiene $12 y le dan $7, así que se suma: 12 + 7 = 19. Pero el resultado es 5, por lo que hay un error en la pista."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.9,
+      "tokens": 138,
+      "tokens_por_segundo": 76.1,
+      "ejercicio": {
+        "expresion": "-13 + 6",
+        "enunciado": "Un niño tiene -13 dólares y gana 6 dólares. ¿Cuántos dólares tiene ahora?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -5,
+          2,
+          12
+        ],
+        "pista": "La cantidad final es menor que lo que tenía inicial.",
+        "explicacion": "El niño tiene -13 dólares y gana 6, así que se restan 13 - 6 = 7, pero porque ganó menos que perdió, el resultado es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.06,
+      "tokens": 132,
+      "tokens_por_segundo": 66.9,
+      "ejercicio": {
+        "expresion": "-17 + 3",
+        "enunciado": "Un hombre lleva un registro de temperatura y ve que la temperatura descendió 17 grados y luego subió 3 grados. ¿Cuál es la temperatura final?",
+        "respuesta": -14,
+        "opciones": [
+          -14,
+          -13,
+          -12,
+          -15
+        ],
+        "pista": "La temperatura final es más cercana a 0 que a -15.",
+        "explicacion": "Se suman -17 y 3, que es el mismo que -14."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 1.86,
+      "tokens": 118,
+      "tokens_por_segundo": 66.4,
+      "ejercicio": {
+        "expresion": "-10 + 4",
+        "enunciado": "Un niño tiene -10 dólares y gana 4 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          -10,
+          4,
+          14
+        ],
+        "pista": "El niño gana menos que lo que tenía.",
+        "explicacion": "El niño tenía -10 dólares y gana 4, así que se queda en -10 + 4 = -6 dólares."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 2.63,
+      "tokens": 135,
+      "tokens_por_segundo": 54.4,
+      "ejercicio": {
+        "expresion": "-13 + 6",
+        "enunciado": "Un comerciante tiene -13 dólares en su cuenta y gana 6 dólares. ¿Cuánto dinero tiene ahora?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -10,
+          3,
+          9
+        ],
+        "pista": "El comerciante gana más que lo que tenía en cuenta.",
+        "explicacion": "El comerciante tiene -13 dólares y gana 6, así que se mueve hacia la derecha 6 unidades. -13 + 6 = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    }
+  ]
+}

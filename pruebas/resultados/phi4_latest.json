@@ -1,0 +1,500 @@
+{
+  "modelo": "phi4:latest",
+  "cpu": false,
+  "numeros_dados": false,
+  "porcentaje_en_grafica": 43,
+  "ejercicios": [
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "suma",
+      "segundos": 27.92,
+      "tokens": 126,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "4 + (-7)",
+        "enunciado": "¿Cuánto es 4 más (-7) en total?",
+        "respuesta": -3,
+        "opciones": [
+          -1,
+          0,
+          -3,
+          2
+        ],
+        "pista": "Cuando sumas un número negativo, es como restar ese número.",
+        "explicacion": "Primero toma el número positivo, que es 4. Luego, restas 7, porque el otro número es negativo. Así, 4 menos 7 es igual a -3."
+      },
+      "correcta": -3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "suma",
+      "segundos": 26.29,
+      "tokens": 118,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "6 + (-3)",
+        "enunciado": "Tienes 6 dólares y gastas 3 dólares. ¿Cuántos dólares te quedan?",
+        "respuesta": 3,
+        "opciones": [
+          5,
+          3,
+          9,
+          1
+        ],
+        "pista": "Recuerda que gastar es como restar dinero.",
+        "explicacion": "Sumamos 6 y (-3), que es lo mismo que restar 3 de 6. El resultado es 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "suma",
+      "segundos": 30.26,
+      "tokens": 137,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "2 + (-8)",
+        "enunciado": "Si tienes 2 dólares y gastas 8 dólares, ¿cuánto dinero te queda?",
+        "respuesta": -6,
+        "opciones": [
+          -4,
+          -6,
+          0,
+          6
+        ],
+        "pista": "Recuerda que restar un número negativo es como sumar su contrario.",
+        "explicacion": "Primero, observa que 2 + (-8) es igual a 2 - 8. Luego, realiza la resta: 2 - 8 = -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "suma",
+      "segundos": 31.39,
+      "tokens": 142,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "5 + (-6)",
+        "enunciado": "Marta tiene 5 dólares y le debe 6 dólares a su amiga. ¿Cuánto dinero tiene ahora Marta?",
+        "respuesta": -1,
+        "opciones": [
+          -1,
+          0,
+          1,
+          11
+        ],
+        "pista": "Recuerda que tener una deuda es como tener un número negativo.",
+        "explicacion": "Primero sumamos 5 y -6. Sumar un número negativo es lo mismo que restar. Así que, 5 - 6 da -1."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "resta",
+      "segundos": 32.22,
+      "tokens": 145,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "7 + (-3)",
+        "enunciado": "Juan tiene 7 manzanas y da 3 manzanas a su amigo. ¿Cuántas manzanas le quedan a Juan?",
+        "respuesta": 4,
+        "opciones": [
+          2,
+          4,
+          5,
+          6
+        ],
+        "pista": "Recuerda que cuando le quitas manzanas, es lo mismo que sumar un número negativo.",
+        "explicacion": "Sumamos 7 y -3. Primero, empezamos con 7. Entonces, contamos 3 manzanas menos, y nos quedan 4 manzanas."
+      },
+      "correcta": 4,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "resta",
+      "segundos": 33.05,
+      "tokens": 149,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "4 + (-8)",
+        "enunciado": "Juan tiene 4 dólares y le debe 8 dólares a su amigo. ¿Cuánto dinero le queda a Juan?",
+        "respuesta": -4,
+        "opciones": [
+          -2,
+          0,
+          -4,
+          2
+        ],
+        "pista": "Piensa en cuánto le falta a Juan para no deberle nada.",
+        "explicacion": "Primero, considera los 4 dólares que tiene Juan. Luego, resta los 8 dólares que debe. 4 - 8 es igual a -4. Así, Juan le falta 4 dólares."
+      },
+      "correcta": -4,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "resta",
+      "segundos": 25.83,
+      "tokens": 117,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "6 + (-9)",
+        "enunciado": "¿Cuánto es seis más negativo nueve?",
+        "respuesta": -3,
+        "opciones": [
+          -3,
+          0,
+          3,
+          15
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Se suma el negativo nueve al seis, lo que es igual a restar nueve de seis. Esto da como resultado menos tres."
+      },
+      "correcta": -3,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "resta",
+      "segundos": 31.34,
+      "tokens": 142,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "5 + (-2)",
+        "enunciado": "Pedro tiene 5 manzanas y regala 2. ¿Cuántas manzanas le quedan?",
+        "respuesta": 3,
+        "opciones": [
+          1,
+          3,
+          5,
+          7
+        ],
+        "pista": "Presta atención a los números que están entre paréntesis, son negativos.",
+        "explicacion": "Para resolver, quitamos 2 de 5. Primero hacemos 5 menos 2, que es 3. Entonces, Pedro le quedan 3 manzanas."
+      },
+      "correcta": 3,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 27.54,
+      "tokens": 133,
+      "tokens_por_segundo": 5.0,
+      "ejercicio": {
+        "expresion": "(-6) * 4",
+        "enunciado": "Natalia compró 4 juguetes, cada uno cuesta 6 dólares menos que cero. ¿Cuánto gastó Natalia en total?",
+        "respuesta": -24,
+        "opciones": [
+          -24,
+          -12,
+          12,
+          24
+        ],
+        "pista": "Multiplica los números considerando que uno es negativo.",
+        "explicacion": "Multiplica -6 por 4. El resultado es -24, porque multiplicar un número negativo por uno positivo da un número negativo."
+      },
+      "correcta": -24,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 25.46,
+      "tokens": 115,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "(-3) * 7",
+        "enunciado": "Si compras 7 manzanas a -3 dólares cada una, ¿cuánto pagas en total?",
+        "respuesta": -21,
+        "opciones": [
+          -18,
+          -21,
+          -24,
+          -27
+        ],
+        "pista": "Multiplica el número de manzanas por el precio de cada una.",
+        "explicacion": "Multiplica -3 por 7. Los números con diferentes signos dan un resultado negativo."
+      },
+      "correcta": -21,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 26.0,
+      "tokens": 117,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "(-4) * 5",
+        "enunciado": "¿Cuánto es multiplicar (-4) por 5?",
+        "respuesta": -20,
+        "opciones": [
+          -16,
+          -20,
+          -24,
+          -28
+        ],
+        "pista": "Recuerda que multiplicar un número negativo por un positivo da un resultado negativo.",
+        "explicacion": "Multiplica -4 por 5 para obtener -20. Al multiplicar un negativo por un positivo, el resultado es negativo."
+      },
+      "correcta": -20,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 31.23,
+      "tokens": 142,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "(-8) * 3",
+        "enunciado": "Si compras 3 camisetas, cada una cuesta 8 dólares menos, ¿cuánto gastas en total?",
+        "respuesta": -24,
+        "opciones": [
+          -16,
+          -24,
+          -30,
+          -36
+        ],
+        "pista": "Recuerda que multiplicar por un número negativo da un resultado negativo.",
+        "explicacion": "Multiplica -8 por 3. 8 multiplicado por 3 es 24, y como uno de los números es negativo, el resultado es -24."
+      },
+      "correcta": -24,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "division",
+      "segundos": 27.71,
+      "tokens": 135,
+      "tokens_por_segundo": 5.0,
+      "ejercicio": {
+        "expresion": "(-24) / (-3)",
+        "enunciado": "Si tienes -24 manzanas y quieres compartir con -3 amigos, ¿cuántas manzanas tendrá cada amigo?",
+        "respuesta": 8,
+        "opciones": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "pista": "Recuerda que dividir dos negativos da un positivo.",
+        "explicacion": "Divide -24 entre -3. Al dividir dos números negativos, el resultado es positivo. Por lo tanto, -24 dividido por -3 es igual a 8."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "division",
+      "segundos": 24.45,
+      "tokens": 119,
+      "tokens_por_segundo": 5.0,
+      "ejercicio": {
+        "expresion": "16 / (-4)",
+        "enunciado": "¿Cuánto es 16 dividido entre (-4)?",
+        "respuesta": -4,
+        "opciones": [
+          -2,
+          -4,
+          2,
+          4
+        ],
+        "pista": "Dividir un número positivo por un número negativo da un resultado negativo.",
+        "explicacion": "Divide 16 entre 4, que es 4. Como el divisor es negativo, el resultado también es negativo. Por lo tanto, -4."
+      },
+      "correcta": -4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "division",
+      "segundos": 32.3,
+      "tokens": 146,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "56 / (-7)",
+        "enunciado": "Juan tiene 56 caramelos y quiere repartirlos en bolsas con -7 caramelos en cada una. ¿Cuántas bolsas podrá hacer?",
+        "respuesta": -8,
+        "opciones": [
+          -7,
+          -8,
+          -9,
+          8
+        ],
+        "pista": "Divide el número total de caramelos entre la cantidad negativa que quiere en cada bolsa.",
+        "explicacion": "Divide 56 entre -7 para encontrar el número de bolsas. 56 dividido por 7 es 8, y al ser negativo, el resultado es -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "division",
+      "segundos": 26.74,
+      "tokens": 121,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "(-48) / 6",
+        "enunciado": "¿Cuánto es (-48) dividido entre 6?",
+        "respuesta": -8,
+        "opciones": [
+          -9,
+          -8,
+          -7,
+          -6
+        ],
+        "pista": "Al dividir un negativo por un positivo, el resultado es negativo.",
+        "explicacion": "Divide 48 entre 6, que da 8. Como uno de los números es negativo, el resultado también es negativo."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "problema",
+      "segundos": 34.76,
+      "tokens": 167,
+      "tokens_por_segundo": 4.9,
+      "ejercicio": {
+        "expresion": "15 + (-7)",
+        "enunciado": "María compró un helado por 15 dólares y luego regresó para devolver uno. Ella recibió 7 dólares de cambio. ¿Cuánto gastó María en total?",
+        "respuesta": 8,
+        "opciones": [
+          10,
+          8,
+          6,
+          12
+        ],
+        "pista": "Para saber cuánto gastó, resta el cambio que recibió de lo que pagó.",
+        "explicacion": "Primero, María pagó 15 dólares. Luego recibió 7 dólares de vuelta, así que 15 menos 7 es 8. María gastó 8 dólares en total."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "problema",
+      "segundos": 33.53,
+      "tokens": 152,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "12 + (-5)",
+        "enunciado": "Ana tiene 12 manzanas. Su hermano le da 5 manzanas menos. ¿Cuántas manzanas tiene Ana ahora?",
+        "respuesta": 7,
+        "opciones": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "pista": "Recuerda que dar menos es lo mismo que quitar.",
+        "explicacion": "Primero, tenemos 12 manzanas. Al quitar 5 (dar menos 5), sumamos negativo: 12 + (-5). Esto es igual a 12 menos 5. Entonces, 12 menos 5 son 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "problema",
+      "segundos": 28.93,
+      "tokens": 131,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "8 + (-6)",
+        "enunciado": "María tiene 8 caramelos y le da 6 caramelos a su amigo. ¿Cuántos caramelos le quedan a María?",
+        "respuesta": 2,
+        "opciones": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "pista": "Puedes resolverlo restando 6 de 8.",
+        "explicacion": "Para saber cuántos caramelos le quedan a María, restamos 6 de 8. Así, María tiene 2 caramelos."
+      },
+      "correcta": 2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4:latest",
+      "plantilla": "problema",
+      "segundos": 28.67,
+      "tokens": 130,
+      "tokens_por_segundo": 4.6,
+      "ejercicio": {
+        "expresion": "10 + (-12)",
+        "enunciado": "Elena tiene 10 dólares. Gasta 12 dólares en una fruta. ¿Cuántos dólares le quedan?",
+        "respuesta": -2,
+        "opciones": [
+          2,
+          -2,
+          0,
+          22
+        ],
+        "pista": "Si gasta más de lo que tiene, el resultado es negativo.",
+        "explicacion": "Primero, se resta 12 de 10, que da -2. Elena tiene -2 dólares."
+      },
+      "correcta": -2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

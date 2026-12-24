@@ -1,0 +1,248 @@
+{
+  "modelo": "qwen3:8b",
+  "cpu": true,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 0,
+  "ejercicios": [
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 15.67,
+      "tokens": 92,
+      "tokens_por_segundo": 6.4,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "¿Cuánto es 1 más -6?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          -4,
+          -3,
+          -2
+        ],
+        "pista": "Suma 1 y -6 como si fueran dos números.",
+        "explicacion": "Sumas 1 y -6. El resultado es -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 17.27,
+      "tokens": 109,
+      "tokens_por_segundo": 6.5,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "¿Cuánto es 3 más menos 9?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          6,
+          -3,
+          3
+        ],
+        "pista": "Suma 3 y -9 como si fueran dos números en la recta numérica.",
+        "explicacion": "3 + (-9) es lo mismo que 3 - 9. 3 menos 9 es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 16.97,
+      "tokens": 105,
+      "tokens_por_segundo": 6.6,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "¿Cuánto es 1 menos -6?",
+        "respuesta": 7,
+        "opciones": [
+          5,
+          7,
+          9,
+          11
+        ],
+        "pista": "Cuando restas un negativo, es como sumar el positivo.",
+        "explicacion": "Restar -6 es lo mismo que sumar 6. Entonces 1 + 6 = 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 17.86,
+      "tokens": 108,
+      "tokens_por_segundo": 6.2,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "¿Cuánto es 3 menos -9?",
+        "respuesta": 12,
+        "opciones": [
+          8,
+          12,
+          10,
+          6
+        ],
+        "pista": "Cuando restas un negativo, es como si sumaras el positivo.",
+        "explicacion": "Restar -9 es igual a sumar 9. Entonces 3 + 9 = 12."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 20.87,
+      "tokens": 110,
+      "tokens_por_segundo": 5.6,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuánto es 1 multiplicado por -6?",
+        "respuesta": -6,
+        "opciones": [
+          -12,
+          -6,
+          6,
+          12
+        ],
+        "pista": "Multiplicar un número por -6 da un resultado negativo.",
+        "explicacion": "1 multiplicado por -6 es -6. Al multiplicar un número positivo por uno negativo, el resultado es negativo."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 19.21,
+      "tokens": 122,
+      "tokens_por_segundo": 6.5,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "¿Cuánto es tres multiplicado por menos nueve?",
+        "respuesta": -27,
+        "opciones": [
+          -27,
+          -18,
+          27,
+          18
+        ],
+        "pista": "Multiplica primero los números y luego cambia el signo.",
+        "explicacion": "Primero multiplicas 3 por 9, que da 27. Luego, porque uno de los números es negativo, el resultado es negativo: -27."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 17.16,
+      "tokens": 108,
+      "tokens_por_segundo": 6.9,
+      "ejercicio": {
+        "expresion": "-6 / (-6)",
+        "enunciado": "¿Cuánto es menos seis entre menos seis?",
+        "respuesta": 1,
+        "opciones": [
+          0,
+          1,
+          2,
+          3
+        ],
+        "pista": "Cuando divides dos números negativos, el resultado es positivo.",
+        "explicacion": "Divides -6 entre -6. Al dividir dos negativos, el resultado es positivo. 6 entre 6 es 1."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 15.64,
+      "tokens": 104,
+      "tokens_por_segundo": 6.9,
+      "ejercicio": {
+        "expresion": "-27 / (-9)",
+        "enunciado": "¿Cuánto es menos veintisiete entre menos nueve?",
+        "respuesta": 3,
+        "opciones": [
+          6,
+          3,
+          -2,
+          9
+        ],
+        "pista": "Divide primero menos veintisiete entre menos nueve.",
+        "explicacion": "Divides -27 entre -9 y el resultado es 3 porque los negativos se cancelan."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 26.66,
+      "tokens": 169,
+      "tokens_por_segundo": 6.7,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "En un día frío, la temperatura subió 1 grado y luego bajó 11 grados. ¿Cuál fue la temperatura final?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -9,
+          -8,
+          -7
+        ],
+        "pista": "Primero suma 1 y -11. Recuerda que sumar un negativo es como restar.",
+        "explicacion": "Sumas 1 y -11. Al sumar un positivo y un negativo, restas el menor del mayor y pones el signo del mayor. 11 - 1 = 10, y el resultado es negativo: -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 19.87,
+      "tokens": 133,
+      "tokens_por_segundo": 6.9,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "La temperatura fue de 6 grados y luego bajó 17 grados. ¿Cuál fue la temperatura final?",
+        "respuesta": -11,
+        "opciones": [
+          -11,
+          -8,
+          -5,
+          -14
+        ],
+        "pista": "Cuando la temperatura baja, se resta.",
+        "explicacion": "Primero se suma 6 y -17. Al sumar un número positivo y un número negativo, se resta el menor del mayor y se pone el signo del mayor."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

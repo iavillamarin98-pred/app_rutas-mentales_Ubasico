@@ -1,0 +1,1238 @@
+{
+  "modelo": "qwen2-math:7b",
+  "cpu": false,
+  "numeros_dados": false,
+  "porcentaje_en_grafica": 87,
+  "ejercicios": [
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 3.82,
+      "tokens": 114,
+      "tokens_por_segundo": 30.7,
+      "ejercicio": {
+        "expresion": "4 + (-6)",
+        "enunciado": "¿Cuál es el resultado de sumar 4 y -6?",
+        "respuesta": -2,
+        "opciones": [
+          -10,
+          -6,
+          4,
+          10
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 4 y -6, que es lo mismo que restamos 6 de 4. El resultado es -2."
+      },
+      "correcta": -2,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 3.69,
+      "tokens": 111,
+      "tokens_por_segundo": 30.9,
+      "ejercicio": {
+        "expresion": "7 + (-3)",
+        "enunciado": "¿Cuál es el resultado de 7 más -3?",
+        "respuesta": 4,
+        "opciones": [
+          -1,
+          0,
+          3,
+          4
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 7 y -3, que es lo mismo que restamos 3 de 7, y el resultado es 4."
+      },
+      "correcta": 4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 3.4,
+      "tokens": 101,
+      "tokens_por_segundo": 30.5,
+      "ejercicio": {
+        "expresion": "susana",
+        "enunciado": "¿Cuánto es 9 más -4?",
+        "respuesta": 5,
+        "opciones": [
+          -1,
+          0,
+          5,
+          10
+        ],
+        "pista": "Recuerda que sumas el positivo y el negativo.",
+        "explicacion": "Sumamos 9 y -4. La respuesta es 5 porque 9 - 4 = 5."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión no permitida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 6.59,
+      "tokens": 197,
+      "tokens_por_segundo": 30.2,
+      "ejercicio": {
+        "expresion": "Hallar el resultado de 8 + (-5). ¿Cuál es el total si tienes 8 dólares y debes dar 5 a tus amigos?",
+        "enunciado": "¿Cuál es el total si tienes 8 dólares y debes dar 5 a tus amigos?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          13,
+          -3,
+          5
+        ],
+        "pista": "Recuerda que si tienes menos dinero que lo que necesitas, tienes que tomar más dinero. En este caso, tienes 8 dólares y necesitas 5, por lo tanto, tienes 3 más que necesitas.",
+        "explicacion": "Primero, identificamos que 8 es el número de dinero que tienes y -5 es lo que debes dar. Luego, restamos 5 de 8 para obtener 3. La respuesta es 3."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión no permitida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 3.93,
+      "tokens": 112,
+      "tokens_por_segundo": 29.2,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "¿Cuál es el resultado de sumar 8 y -5?",
+        "respuesta": 3,
+        "opciones": [
+          -2,
+          1,
+          4,
+          8
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 8 y -5, que es lo mismo que restamos 5 de 8. El resultado es 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 4.63,
+      "tokens": 136,
+      "tokens_por_segundo": 29.9,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "Halla el resultado de tener 8 dólares y dar 5 a tus amigos.",
+        "respuesta": 3,
+        "opciones": [
+          10,
+          5,
+          -2,
+          3
+        ],
+        "pista": "Recuerda, sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Primero, identificamos que 8 es el número de dinero que tienes. Luego, acknowledges que estás giving away 5, which is the same as subtracting 5 from 8. The result is 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 4.87,
+      "tokens": 142,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "Halla el resultado de 8 + (-5). ¿Cuál es el total si tienes 8 dólares y debes dar 5 a tus amigos?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          13,
+          -3,
+          5
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 8 y -5, que es lo mismo que restamos 5 de 8. Así que 8 - 5 = 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 4.43,
+      "tokens": 132,
+      "tokens_por_segundo": 30.3,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "¿Cuál es el total si tienes 8 dollars y debes dar 5 a tus amigos?",
+        "respuesta": 3,
+        "opciones": [
+          10,
+          5,
+          -3,
+          3
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Primero, identificamos que 8 es el dinero que tienes y -5 es lo que debes dar. Luego,restamos 5 de 8 y obtenemos 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 3.83,
+      "tokens": 113,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "¿Cuál es el total si tienes 8 dólares y debes dar 5 a tus amigos?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          8,
+          5,
+          13
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "8 + (-5) es la misma que 8 - 5, que da 3. "
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 5.06,
+      "tokens": 148,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "¿Cuál es el total si tienes 8 dólares y debes dar 5 a tus amigos?",
+        "respuesta": 3,
+        "opciones": [
+          10,
+          -2,
+          3,
+          5
+        ],
+        "pista": "Recuerda, sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Primero, identificamos que 8 es el número de dinero que tienes. Luego, reconocemos que debes dar 5 a tus amigos, que es lo mismo que restar 5. Así que restamos 5 de 8 para obtener 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.33,
+      "tokens": 126,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "4 + (-7)",
+        "enunciado": "¿Cuál es el resultado de sumar 4 y -7?",
+        "respuesta": -3,
+        "opciones": [
+          -10,
+          -7,
+          4,
+          1
+        ],
+        "pista": "Recuerda, sumar un número negativo es lo mismo que restar",
+        "explicacion": "Sumar 4 y -7 es lo mismo que restar 7 de 4, porque estás quitando 7 de 4. Eso te da un resultado de -3."
+      },
+      "correcta": -3,
+      "errores": [
+        "la respuesta correcta no está en las opciones",
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.01,
+      "tokens": 118,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "7 + (-3)",
+        "enunciado": "¿Cuál es el resultado de 7 más -3?",
+        "respuesta": 4,
+        "opciones": [
+          4,
+          10,
+          -2,
+          7
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar su valor positivo.",
+        "explicacion": "Primero, sumamos 7 y -3. Esto es lo mismo que restar 3 de 7. El resultado es 4."
+      },
+      "correcta": 4,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 3.96,
+      "tokens": 115,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "5 + (-3)",
+        "enunciado": "¿Cuál es el resultado de 5 más -3?",
+        "respuesta": 2,
+        "opciones": [
+          -8,
+          0,
+          2,
+          8
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar su valor positivo.",
+        "explicacion": "Sumamos 5 y -3, lo que es lo mismo que restar 3 de 5, y obtenemos 2."
+      },
+      "correcta": 2,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.36,
+      "tokens": 128,
+      "tokens_por_segundo": 30.0,
+      "ejercicio": {
+        "expresion": "7 + (-5)",
+        "enunciado": "¿Cuál es el resultado de 7 más (-5)?",
+        "respuesta": 2,
+        "opciones": [
+          -10,
+          0,
+          5,
+          10
+        ],
+        "pista": "Recuerda, sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Primero, identificamos que 7 es el minuendo y -5 es el sustraendo. Luego,emos restamos 5 de 7, que da como resultado 2."
+      },
+      "correcta": 2,
+      "errores": [
+        "la respuesta correcta no está en las opciones",
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.01,
+      "tokens": 115,
+      "tokens_por_segundo": 29.2,
+      "ejercicio": {
+        "expresion": "8 + (-5)",
+        "enunciado": "¿Cuál es el resultado de 8 restado 5?",
+        "respuesta": 3,
+        "opciones": [
+          -2,
+          0,
+          3,
+          8
+        ],
+        "pista": "Recuerda que restar un número es lo mismo que sumar su negativo.",
+        "explicacion": "La suma de 8 y -5 es 3, porque sumar un número negativo es equivalente a restar su valor positivo."
+      },
+      "correcta": 3,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 3.52,
+      "tokens": 101,
+      "tokens_por_segundo": 29.4,
+      "ejercicio": {
+        "expresion": "5 - (-3)",
+        "enunciado": "¿Cuál es el resultado de 5 restado 3?",
+        "respuesta": 8,
+        "opciones": [
+          2,
+          5,
+          8,
+          11
+        ],
+        "pista": "Recuerda que restar un número negativo es lo mismo que sumar un número positivo.",
+        "explicacion": "Sumamos 5 y 3 para obtener 8."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.66,
+      "tokens": 135,
+      "tokens_por_segundo": 29.4,
+      "ejercicio": {
+        "expresion": "8 - (-5)",
+        "enunciado": "¿Cuál es el resultado de 8 restado 5?",
+        "respuesta": 3,
+        "opciones": [
+          -3,
+          0,
+          5,
+          13
+        ],
+        "pista": "Recuerda que restar un número negativo es lo mismo que sumar su valor positivo.",
+        "explicacion": "Primero, convertimos la sustracción de un número negativo en una suma: 8 - (-5) = 8 + 5. Luego, sumamos los dos números positivos obtaining 13."
+      },
+      "correcta": 13,
+      "errores": [
+        "la respuesta no coincide con SymPy"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 3.84,
+      "tokens": 112,
+      "tokens_por_segundo": 29.8,
+      "ejercicio": {
+        "expresion": "8 - (-5)",
+        "enunciado": "¿Cuál es el resultado de restar -5 de 8?",
+        "respuesta": 13,
+        "opciones": [
+          13,
+          3,
+          5,
+          15
+        ],
+        "pista": "Recuerda que restar un número negativo es lo mismo que sumar su valor positivo.",
+        "explicacion": "8 - (-5) es igual a 8 + 5, que es 13."
+      },
+      "correcta": 13,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.76,
+      "tokens": 139,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "8 - (-5)",
+        "enunciado": "¿Cuál es el resultado de 8 menos -5?",
+        "respuesta": 13,
+        "opciones": [
+          -23,
+          23,
+          3,
+          13
+        ],
+        "pista": "Recuerda que menos un negativo es el mismo que más un positivo.",
+        "explicacion": "Para resolver 8 - (-5), tienes que entender que restar un negativo es lo mismo que sumar un positivo. Entonces, 8 - (-5) es lo mismo que 8 + 5, que es 13."
+      },
+      "correcta": 13,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 4.33,
+      "tokens": 126,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "7 - (-3)",
+        "enunciado": "¿Cuál es el resultado de 7 restado 3?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          4,
+          2,
+          8
+        ],
+        "pista": "Recuerda, restar un número negativo es lo mismo que sumar un número positivo.",
+        "explicacion": "Sumamos 7 y 3 porque 7 - (-3) es igual a 7 + 3. El resultado es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.57,
+      "tokens": 130,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "7 * (-3)",
+        "enunciado": "¿Cuánto es 7 multiplicado por -3?",
+        "respuesta": -21,
+        "opciones": [
+          -24,
+          -21,
+          -18,
+          -15
+        ],
+        "pista": "Recuerda que cuando multiplicas un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos 7 por 3, que da 21. Luego, porque uno de los números es negativo, el resultado es -21."
+      },
+      "correcta": -21,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 5.09,
+      "tokens": 150,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "8 * (-4)",
+        "enunciado": "¿Cuál es el resultado de 8 multiplicado por -4?",
+        "respuesta": -32,
+        "opciones": [
+          -24,
+          -32,
+          24,
+          32
+        ],
+        "pista": "Recuerda que cuando multiplica un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos los números como si fueran ambos positivos: 8 * 4 = 32. Luego,QRSomos que uno de los números es negativo, por lo que el resultado también es negativo: -32."
+      },
+      "correcta": -32,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.87,
+      "tokens": 142,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "5 * (-6)",
+        "enunciado": "¿Cuál es el resultado de 5 multiplicado por -6?",
+        "respuesta": -30,
+        "opciones": [
+          -25,
+          -35,
+          -20,
+          -40
+        ],
+        "pista": "Recuerda que cuando multiplica un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos los números sin signos: 5 * 6 = 30. Luego, dado que estamos multiplicando un número positivo por un número negativo, el resultado es -30."
+      },
+      "correcta": -30,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 5.17,
+      "tokens": 150,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "(-8) * 4",
+        "enunciado": "¿Cuál es el resultado de multiplicar -8 por 4?",
+        "respuesta": -32,
+        "opciones": [
+          -24,
+          -32,
+          -12,
+          -48
+        ],
+        "pista": "Recuerda que al multiplicar un número negativo por un número positivo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos 8 por 4, que da 32. Luego, como uno de los números es negativo, le ponemos el signo negativo al resultado, así que -8 * 4 = -32."
+      },
+      "correcta": -32,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.53,
+      "tokens": 132,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "(-7) * 3",
+        "enunciado": "¿Cuál es el producto de -7 y 3?",
+        "respuesta": -21,
+        "opciones": [
+          -24,
+          -18,
+          -21,
+          -15
+        ],
+        "pista": "Recuerda que el producto de un número negativo y un número positivo es negativo.",
+        "explicacion": "First, multiply the absolute values: 7 * 3 = 21. Then, since one number is negative and the other is positive, the product is negative: -21."
+      },
+      "correcta": -21,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.9,
+      "tokens": 143,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "(-6) * 3",
+        "enunciado": "¿Cuál es el producto de -6 y 3?",
+        "respuesta": -18,
+        "opciones": [
+          -24,
+          -12,
+          -18,
+          -6
+        ],
+        "pista": "Recuerda que el producto de un número negativo y un número positivo es negativo.",
+        "explicacion": "Primero, multiplicamos los valores absolutos: 6 * 3 = 18. Luego, como un número negativo se multiplica por un número positivo, el resultado es negativo, por lo tanto, -18."
+      },
+      "correcta": -18,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.67,
+      "tokens": 135,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "9 * (-5)",
+        "enunciado": "¿Cuánto es 9 multiplicado por -5?",
+        "respuesta": -45,
+        "opciones": [
+          -30,
+          -45,
+          -60,
+          -15
+        ],
+        "pista": "Recuerda que cuando multiplica un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos 9 por 5, que da 45. Luego, porque está multiplicando un número positivo por un número negativo, el resultado es -45."
+      },
+      "correcta": -45,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.47,
+      "tokens": 131,
+      "tokens_por_segundo": 30.0,
+      "ejercicio": {
+        "expresion": "(-9) * 7",
+        "enunciado": "¿Cuánto es (-9) multiplicado por 7?",
+        "respuesta": -63,
+        "opciones": [
+          -63,
+          63,
+          -9,
+          9
+        ],
+        "pista": "Recuerda que cuando multiplicas un número negativo por un número positivo, el resultado es negativo.",
+        "explicacion": "Primero, multiplicamos 9 por 7, que da 63. Luego, como uno de los números es negativo, el resultado es -63."
+      },
+      "correcta": -63,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.64,
+      "tokens": 135,
+      "tokens_por_segundo": 29.6,
+      "ejercicio": {
+        "expresion": "(-7) * 3",
+        "enunciado": "¿Cuánto es (-7) * 3?",
+        "respuesta": -21,
+        "opciones": [
+          -24,
+          -21,
+          -20,
+          -18
+        ],
+        "pista": "Recuerda que (-) * (+) da (-).",
+        "explicacion": "Primero, multiplica los números como si fueran positivos: 7 * 3 = 21. Luego, recuerda que (-) * (+) da (-), por lo que la respuesta es -21."
+      },
+      "correcta": -21,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 4.96,
+      "tokens": 145,
+      "tokens_por_segundo": 29.8,
+      "ejercicio": {
+        "expresion": "(-8) * 4",
+        "enunciado": "¿Cuál es el producto de -8 y 4?",
+        "respuesta": -32,
+        "opciones": [
+          -24,
+          -32,
+          -40,
+          -20
+        ],
+        "pista": "Recuerda que el producto de un número negativo y un número positivo es negativo.",
+        "explicacion": "Primero, multiplicamos 8 por 4, que da 32. Luego, porque uno de los números es negativo, el producto también es negativo, por lo que la respuesta es -32."
+      },
+      "correcta": -32,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.67,
+      "tokens": 134,
+      "tokens_por_segundo": 29.6,
+      "ejercicio": {
+        "expresion": "24 / (-6)",
+        "enunciado": "¿Cuánto es 24 dividido por -6?",
+        "respuesta": -4,
+        "opciones": [
+          -10,
+          -4,
+          4,
+          10
+        ],
+        "pista": "Recuerda que al dividir un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "24 dividido por -6 es -4 porque 24 es 4 veces 6 y al dividirlo entre -6, el signo cambiará de positivo a negativo."
+      },
+      "correcta": -4,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.69,
+      "tokens": 135,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "60 / (-6)",
+        "enunciado": "¿Cuál es el resultado de dividir 60 entre -6?",
+        "respuesta": -10,
+        "opciones": [
+          -15,
+          -10,
+          -5,
+          5
+        ],
+        "pista": "Recuerda que al dividir un número positivo entre un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, dividimos 60 entre 6, que da 10. Luego, como estamos dividiendo entre un número negativo, el resultado es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.99,
+      "tokens": 143,
+      "tokens_por_segundo": 29.2,
+      "ejercicio": {
+        "expresion": "50 / (-5)",
+        "enunciado": "¿Cuál es el resultado de dividir 50 entre -5?",
+        "respuesta": -10,
+        "opciones": [
+          -15,
+          -10,
+          -5,
+          0
+        ],
+        "pista": "Recuerda que dividir un número positivo por un número negativo da como resultado un número negativo.",
+        "explicacion": "Primero, determinamos que 50 dividido por 5 es 10. Luego, porque estamos dividiendo por un número negativo, el resultado es negativo, por lo tanto, -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.42,
+      "tokens": 129,
+      "tokens_por_segundo": 29.8,
+      "ejercicio": {
+        "expresion": "(-40) / 5",
+        "enunciado": "¿Cuánto es (-40) dividido por 5?",
+        "respuesta": -8,
+        "opciones": [
+          -10,
+          -8,
+          -6,
+          -4
+        ],
+        "pista": "Recuerda que when divides un número negativo por un número positivo, el resultado es negativo.",
+        "explicacion": "Primero, dividimos 40 por 5, que da 8. Dado que estamos dividiendo un número negativo, la respuesta es -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.63,
+      "tokens": 136,
+      "tokens_por_segundo": 30.0,
+      "ejercicio": {
+        "expresion": "(-30) / 5",
+        "enunciado": "¿Cuánto es (-30) dividido por 5?",
+        "respuesta": -6,
+        "opciones": [
+          -7,
+          -6,
+          -5,
+          -4
+        ],
+        "pista": "Recuerda que al dividir un número negativo entre un número positivo, el resultado es negativo.",
+        "explicacion": "(-30) / 5 = -6 porque -30 es 6 veces más lejos de cero que 5, y está a la izquierda del cero (negativo)."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 5.33,
+      "tokens": 156,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "80 / (-8)",
+        "enunciado": "¿Cuánto es 80 dividido por -8?",
+        "respuesta": -10,
+        "opciones": [
+          -20,
+          -10,
+          10,
+          20
+        ],
+        "pista": "Recuerda que al dividir un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, determinamos que 80 dividido por 8 es 10. Luego, al dividir 80 por -8, el resultado es -10 porque estamos dividiendo un número positivo (80) por un número negativo (-8)."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 5.04,
+      "tokens": 148,
+      "tokens_por_segundo": 29.8,
+      "ejercicio": {
+        "expresion": "50 / (-5)",
+        "enunciado": "¿Cuál es el resultado de dividir 50 entre -5?",
+        "respuesta": -10,
+        "opciones": [
+          -15,
+          -10,
+          -5,
+          0
+        ],
+        "pista": "Recuerda que al dividir un número positivo entre un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, dividimos 50 entre 5, que da 10. Luego,如分50 entre 5, debes tomar el signo de la división en cuenta, por lo que el resultado es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.65,
+      "tokens": 135,
+      "tokens_por_segundo": 29.6,
+      "ejercicio": {
+        "expresion": "60 / (-6)",
+        "enunciado": "¿Cuál es el resultado de dividir 60 entre -6?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -15,
+          -20,
+          -25
+        ],
+        "pista": "Recuerda que al dividir un número positivo entre un número negativo, el resultado es negativo.",
+        "explicacion": "Dividimos 60 entre 6, que es 10. Since 60 es positivo y -6 es negativo, el resultado es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.57,
+      "tokens": 131,
+      "tokens_por_segundo": 29.3,
+      "ejercicio": {
+        "expresion": "40 / (-8)",
+        "enunciado": "¿Cuál es el resultado de dividir 40 entre -8?",
+        "respuesta": -5,
+        "opciones": [
+          -8,
+          -4,
+          4,
+          8
+        ],
+        "pista": "Recuerda que al dividir un número positivo entre un número negativo, el resultado es negativo.",
+        "explicacion": "Primero, determinamos que 40 dividido 8 es 5. Luego, dado que estamos dividiendo entre un número negativo, el resultado es -5."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 4.6,
+      "tokens": 132,
+      "tokens_por_segundo": 29.3,
+      "ejercicio": {
+        "expresion": "40 / (-8)",
+        "enunciado": "¿Cuánto es 40 dividido por -8?",
+        "respuesta": -5,
+        "opciones": [
+          -10,
+          -5,
+          5,
+          10
+        ],
+        "pista": "Recuerda que un número positivo dividido por un número negativo da como resultado un número negativo.",
+        "explicacion": "40 / (-8) es igual a -5 porque 40 es 5 veces 8 y -8 es un número negativo, por lo que el resultado es -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.66,
+      "tokens": 137,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "12 + (-5)",
+        "enunciado": "¿Cuánto es 12 grados si la temperatura sube 5 grados más que -5 grados?",
+        "respuesta": 7,
+        "opciones": [
+          7,
+          -7,
+          17,
+          -17
+        ],
+        "pista": "Recuerda que sumar un número negativo es como restar su valor positivo.",
+        "explicacion": "Sumamos 12 y -5, que es lo mismo que restar 5 de 12. La temperatura sube de -5 a 7 grados."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.0,
+      "tokens": 114,
+      "tokens_por_segundo": 29.3,
+      "ejercicio": {
+        "expresion": "-7 + (-9)",
+        "enunciado": "¿Cuánto es -7 más -9?",
+        "respuesta": -16,
+        "opciones": [
+          -25,
+          -15,
+          -3,
+          5
+        ],
+        "pista": "Recuerda que sumar dos números negativos da un número negativo.",
+        "explicacion": "Sumamos -7 y -9, que son dos números negativos, y obtenemos -16, que también es un número negativo."
+      },
+      "correcta": -16,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 5.8,
+      "tokens": 169,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "susana tiene 15 dólares y gana 5 más. ¿Cuántos dólares tiene nowa?",
+        "enunciado": "¿Cuántos dólares tiene Susana nowa si tiene 15 y gana 5 más?",
+        "respuesta": 20,
+        "opciones": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "pista": "Recuerda, el problema dice que Susana gana dinero, así que la respuesta es mayor que 15.",
+        "explicacion": "Primero, identificamos que Susana tiene 15 dólares y gana 5 más. Entonces, sumamos 15 y 5 para obtener 20."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión no permitida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 5.13,
+      "tokens": 147,
+      "tokens_por_segundo": 29.4,
+      "ejercicio": {
+        "expresion": "15 + 5",
+        "enunciado": "Susana tiene 15 dólares y gana 5 más, ¿cuántos dólares tiene ahora?",
+        "respuesta": 20,
+        "opciones": [
+          10,
+          15,
+          20,
+          25
+        ],
+        "pista": "Recuerda, si sumas un número negativo, es como si estuvieras restándole.",
+        "explicacion": "Sumamos 15 y 5 para obtener 20. Es como si Susana tuviera 15 dólares y le sumamos 5 más, por lo que ahora tiene 20."
+      },
+      "correcta": 20,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.21,
+      "tokens": 122,
+      "tokens_por_segundo": 29.5,
+      "ejercicio": {
+        "expresion": "15 + 5",
+        "enunciado": "Susana tiene 15 dólares y gana 5 más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 20,
+        "opciones": [
+          20,
+          10,
+          25,
+          5
+        ],
+        "pista": "Recuerda, sumamos los números.",
+        "explicacion": "Sumamos 15 y 5 para obtener 20. Por lo tanto, Susana tiene 20 dólares ahora."
+      },
+      "correcta": 20,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.16,
+      "tokens": 119,
+      "tokens_por_segundo": 29.2,
+      "ejercicio": {
+        "expresion": "15 + 5",
+        "enunciado": "Susana tiene 15 dólares y gana 5 más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 20,
+        "opciones": [
+          10,
+          20,
+          30,
+          40
+        ],
+        "pista": "Recuerda que 15 más 5 es igual a 20.",
+        "explicacion": "La respuesta es 20 porque 15 más 5 es igual a 20. "
+      },
+      "correcta": 20,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 5.53,
+      "tokens": 162,
+      "tokens_por_segundo": 29.7,
+      "ejercicio": {
+        "expresion": "15 + (-5)",
+        "enunciado": "Susana tiene 15 dólares y gana 5 más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          20,
+          0,
+          -10
+        ],
+        "pista": "Cuando gana dinero, se suman. When you lose money, you subtract.",
+        "explicacion": "Primero, identificamos que Susana tiene 15 dólares y gana 5 más, por lo tanto, necesitamos sumar 15 y -5. La suma de 15 y -5 es 10, por lo tanto, Susana tiene 10 dólares ahora."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.49,
+      "tokens": 130,
+      "tokens_por_segundo": 29.6,
+      "ejercicio": {
+        "expresion": "15 + (-5)",
+        "enunciado": "Susana tiene 15 dólares y gana 5 más. ¿Cuántos dólares tiene ahora?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          20,
+          5,
+          0
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar su valor positivo.",
+        "explicacion": "Sumamos 15 y -5, que es lo mismo que restar 5 de 15, y obtenemos 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.41,
+      "tokens": 130,
+      "tokens_por_segundo": 30.1,
+      "ejercicio": {
+        "expresion": "15 + (-5)",
+        "enunciado": "¿Cuántos dólares tiene Nowa si gana 5 más al tener 15 dollars?",
+        "respuesta": 10,
+        "opciones": [
+          20,
+          10,
+          5,
+          0
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar su valor absoluto.",
+        "explicacion": "Nowa tiene 15 dólares y gana 5 más, por lo tanto, tiene 15 + 5 = 20 dólares."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 4.31,
+      "tokens": 126,
+      "tokens_por_segundo": 29.9,
+      "ejercicio": {
+        "expresion": "15 + (-5)",
+        "enunciado": "¿Cuántos dólares tiene Nowa si tiene 15 y pierde 5?",
+        "respuesta": 10,
+        "opciones": [
+          10,
+          20,
+          5,
+          0
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar su valor positivo.",
+        "explicacion": "Nowa tiene 15 dólares y pierde 5, así que restamos 5 de 15 para obtener 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    }
+  ]
+}

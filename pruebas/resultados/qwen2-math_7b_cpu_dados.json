@@ -1,0 +1,250 @@
+{
+  "modelo": "qwen2-math:7b",
+  "cpu": true,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 0,
+  "ejercicios": [
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 13.3,
+      "tokens": 114,
+      "tokens_por_segundo": 9.1,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "¿Cuál es el resultado de sumar 1 y -6?",
+        "respuesta": -5,
+        "opciones": [
+          -10,
+          -5,
+          5,
+          10
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 1 y -6, que es lo mismo que restamos 6 de 1, y obtenemos -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "suma",
+      "segundos": 12.6,
+      "tokens": 113,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "¿Cuál es el resultado de sumar 3 y -9?",
+        "respuesta": -6,
+        "opciones": [
+          -12,
+          -6,
+          0,
+          6
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 3 y -9, que es lo mismo que restamos 9 de 3. El resultado es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 12.63,
+      "tokens": 108,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "¿Cuál es el resultado de restar -6 de 1?",
+        "respuesta": 7,
+        "opciones": [
+          7,
+          -7,
+          1,
+          -1
+        ],
+        "pista": "Recuerda que restar un número negativo es lo mismo que sumar su valor positivo.",
+        "explicacion": "1 - (-6) es igual a 1 + 6, que es 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "resta",
+      "segundos": 16.58,
+      "tokens": 151,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "¿Cuál es el resultado de 3 restado 9?",
+        "respuesta": 12,
+        "opciones": [
+          -12,
+          0,
+          12,
+          24
+        ],
+        "pista": "Recuerda que restar un número negativo es lo mismo que sumar el número positivo.",
+        "explicacion": "La expresión 3 - (-9) se resuelve sumando 9 a 3, porque restar un número negativo es equivalente a sumar su valor positivo. Por lo tanto, 3 - (-9) = 3 + 9 = 12."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 12.74,
+      "tokens": 110,
+      "tokens_por_segundo": 9.3,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuál es el producto de 1 y -6?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          6,
+          -1,
+          1
+        ],
+        "pista": "Recuerda que el producto de un número positivo y un número negativo es negativo.",
+        "explicacion": "El número 1 es positivo y -6 es negativo. Por lo tanto, el producto es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "multiplicacion",
+      "segundos": 14.89,
+      "tokens": 134,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "¿Cuánto es 3 multiplicado por -9?",
+        "respuesta": -27,
+        "opciones": [
+          -30,
+          -27,
+          27,
+          30
+        ],
+        "pista": "Recuerda que cuando multiplica un número positivo por un número negativo, el resultado es negativo.",
+        "explicacion": "First, multiply the absolute values of 3 and 9, which gives 27. Since one of the numbers is negative, the result is -27."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 13.76,
+      "tokens": 115,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "-6 / (-6)",
+        "enunciado": "¿Cuánto es la división de -6 entre -6?",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          -1,
+          0,
+          6
+        ],
+        "pista": "Recuerda que la división de un número negativo entre otro número negativo da como resultado un número positivo.",
+        "explicacion": "La división de -6 entre -6 es 1 porque -6 / -6 = 1."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "division",
+      "segundos": 13.39,
+      "tokens": 121,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "-27 / (-9)",
+        "enunciado": "¿Cuál es el resultado de dividir -27 entre -9?",
+        "respuesta": 3,
+        "opciones": [
+          -3,
+          3,
+          9,
+          27
+        ],
+        "pista": "Recuerda que dividir dos números negativos te da un resultado positivo.",
+        "explicacion": "Primero, dividimos 27 entre 9, que da 3. Luego, como ambos números son negativos, el resultado es positivo."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 14.71,
+      "tokens": 123,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "¿Cuál es el resultado de sumar 1 dollar a un debt de 11 dollars?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -12,
+          -8,
+          -9
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Sumamos 1 dollar a un debt de 11 dollars, lo que resulta en un debt de 10 dollars. "
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen2-math:7b",
+      "plantilla": "problema",
+      "segundos": 15.55,
+      "tokens": 140,
+      "tokens_por_segundo": 9.2,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "¿Cuál es el resultado de sumar 6 grados superiores a cero con 17 grados inferiores a cero?",
+        "respuesta": -11,
+        "opciones": [
+          -25,
+          1,
+          -11,
+          25
+        ],
+        "pista": "Recuerda que sumar un número negativo es lo mismo que restar.",
+        "explicacion": "Primero, identificamos los números: 6 y -17. Luego, realizamos la suma: 6 - 17 = -11."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    }
+  ]
+}

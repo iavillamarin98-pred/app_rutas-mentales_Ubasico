@@ -1,0 +1,1257 @@
+{
+  "modelo": "phi4-mini:latest",
+  "cpu": false,
+  "numeros_dados": false,
+  "porcentaje_en_grafica": 100,
+  "ejercicios": [
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.97,
+      "tokens": 117,
+      "tokens_por_segundo": 61.6,
+      "ejercicio": {
+        "expresion": "'-7' + '3'",
+        "enunciado": "¿Cuál es la suma de -7 y 3?",
+        "respuesta": -4,
+        "opciones": [
+          2,
+          -4,
+          5,
+          -7
+        ],
+        "pista": "Sumamos -7 y 3, lo que nos da un número negativo.",
+        "explicacion": "Para sumarlos, ponemos el signo negativo al primer número. Luego, sumamos el valor del primer número al valor del segundo número. El resultado es -4."
+      },
+      "correcta": null,
+      "errores": [
+        "expresión no permitida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.49,
+      "tokens": 91,
+      "tokens_por_segundo": 62.7,
+      "ejercicio": {
+        "expresion": "(-2) + (-5)",
+        "enunciado": "Si tienes -2 dólares y le das -5 dólares más, ¿cuánto dinero tienes?",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          -6,
+          -8,
+          -9
+        ],
+        "pista": "Sumas dos números negativos",
+        "explicacion": "Para encontrar el resultado, sumas los dos números."
+      },
+      "correcta": -7,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 2.16,
+      "tokens": 134,
+      "tokens_por_segundo": 63.4,
+      "ejercicio": {
+        "expresion": "-8 + (-4)",
+        "enunciado": "¿Cuál es el resultado de (-8) + (-4)?",
+        "respuesta": -12,
+        "opciones": [
+          -20,
+          -12,
+          -4,
+          -24
+        ],
+        "pista": "Sumar dos números negativos da un número más negativo.",
+        "explicacion": "Suma dos números negativos para obtener un número negativo. Mueve más hacia la izquierda en el número de lineas de una columna decimal. El primer número es -8, y el segundo número es -4. Sumamos: -8 + (-4) = -12."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.72,
+      "tokens": 105,
+      "tokens_por_segundo": 62.8,
+      "ejercicio": {
+        "expresion": "-4 + 5",
+        "enunciado": "¿Qué es el resultado de -4 más 5?",
+        "respuesta": 1,
+        "opciones": [
+          0,
+          2,
+          3,
+          4
+        ],
+        "pista": "Toma un número negativo y un número positivo y sumales para obtener un número entero.",
+        "explicacion": "Sumas dos números con signos diferentes. El número positivo es mayor, por lo que el resultado es positivo."
+      },
+      "correcta": 1,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 8.39,
+      "tokens": 120,
+      "tokens_por_segundo": 63.4,
+      "ejercicio": {
+        "expresion": "6 + (-3)",
+        "enunciado": "¿Cuál es el resultado de 6 + (-3)?",
+        "respuesta": 3,
+        "opciones": [
+          0,
+          6,
+          -3,
+          9
+        ],
+        "pista": "Suma de un número positivo y un negativo.",
+        "explicacion": "Para sumar un número positivo y un número negativo, se resta el valor absoluto del número negativo del positivo. Así, 6 + (-3) es igual a 6 - 3, lo cual es 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.54,
+      "tokens": 92,
+      "tokens_por_segundo": 61.6,
+      "ejercicio": {
+        "expresion": "-2 + (-5)",
+        "enunciado": "¿Cuál es el resultado de añadir -2 y -5?",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          -7,
+          -5,
+          -3
+        ],
+        "pista": "Ambos números son negativos",
+        "explicacion": "Sumar dos números negativos da un número negativo. El valor es la suma de los dos números."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.48,
+      "tokens": 88,
+      "tokens_por_segundo": 61.1,
+      "ejercicio": {
+        "expresion": "4 + (-6)",
+        "enunciado": "Si tienes 4 dólares y pierdes 6, cuántos tienes?",
+        "respuesta": 0,
+        "opciones": [
+          2,
+          -1,
+          6,
+          -7
+        ],
+        "pista": "Uno de los números es negativo.",
+        "explicacion": "Agrega 4 a -6 para encontrar el resultado."
+      },
+      "correcta": -2,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 2.14,
+      "tokens": 133,
+      "tokens_por_segundo": 63.5,
+      "ejercicio": {
+        "expresion": "6 + (-3)",
+        "enunciado": "¿Cuál es el resultado de 6 más 3?",
+        "respuesta": 3,
+        "opciones": [
+          0,
+          6,
+          -3,
+          9
+        ],
+        "pista": "Sumar un número positivo a un negativo te da el resultado del número positivo menos el número negativo.",
+        "explicacion": "Para encontrar el resultado, puedes mover la barra del negativo hacia la parte del número positivo: 6 + (-3) es lo mismo que 6 - 3. Ahora, simple resta: 6 - 3 = 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.58,
+      "tokens": 96,
+      "tokens_por_segundo": 62.6,
+      "ejercicio": {
+        "expresion": "2 + (-6)",
+        "enunciado": "¿Qué es 2 más 6 negativo?",
+        "respuesta": -4,
+        "opciones": [
+          -10,
+          0,
+          5,
+          7
+        ],
+        "pista": "Sumamos un número positivo con un número negativo.",
+        "explicacion": "Para sumar números con signos diferentes, restamos el número menor del mayor y tomamos el signo del número mayor."
+      },
+      "correcta": -4,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 1.36,
+      "tokens": 81,
+      "tokens_por_segundo": 61.6,
+      "ejercicio": {
+        "expresion": "4 + (-9)",
+        "enunciado": "¿Cuál es el resultado de 4 más -9?",
+        "respuesta": -5,
+        "opciones": [
+          2,
+          -6,
+          -7,
+          -8
+        ],
+        "pista": "Hay un número negativo",
+        "explicacion": "Sumar 4 y -9 da -5."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.77,
+      "tokens": 110,
+      "tokens_por_segundo": 63.8,
+      "ejercicio": {
+        "expresion": "6 - (-4)",
+        "enunciado": "Si tienes 6 dólares y devuelves 4 de menos de lo que pensabas, ¿cuánto dinero tendrás? ",
+        "respuesta": 10,
+        "opciones": [
+          6,
+          2,
+          -10,
+          -5
+        ],
+        "pista": "Sumar un número negativo te da un resultado mayor",
+        "explicacion": "Para restar un número negativo, lo conviertes en positivo y lo sumas al otro número."
+      },
+      "correcta": 10,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.38,
+      "tokens": 85,
+      "tokens_por_segundo": 63.5,
+      "ejercicio": {
+        "expresion": "8 - (-3)",
+        "enunciado": "¿Cuál es el resultado de restar -3 de 8?",
+        "respuesta": 11,
+        "opciones": [
+          8,
+          14,
+          9,
+          5
+        ],
+        "pista": "Sumas un número positivo al otro",
+        "explicacion": "Restar un número negativo es como sumar su positivo."
+      },
+      "correcta": 11,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.84,
+      "tokens": 115,
+      "tokens_por_segundo": 64.4,
+      "ejercicio": {
+        "expresion": "7 - (-2)",
+        "enunciado": "Si tienes 7 dólares y te das 2 dólares, ¿cuántos tienes aún?",
+        "respuesta": 9,
+        "opciones": [
+          3,
+          5,
+          11,
+          13
+        ],
+        "pista": "Sumamos dos números, uno positivo y otro negativo.",
+        "explicacion": "Tomar el negativo del segundo número es lo mismo que añadir su valor positivo. Entonces, 7 - (-2) se convierte en 7 + 2."
+      },
+      "correcta": 9,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.76,
+      "tokens": 109,
+      "tokens_por_segundo": 63.9,
+      "ejercicio": {
+        "expresion": "5 - (-6)",
+        "enunciado": "Si tienes 5 dólares y recibes 6 dólares (porque restamos un déficit), ¿cuánto dinero tendrás ahora?",
+        "respuesta": 11,
+        "opciones": [
+          2,
+          3,
+          12,
+          14
+        ],
+        "pista": "Agrega el número que recibiste al que tenías.",
+        "explicacion": "Restar un negativo es como sumar. Entonces, 5 + 6 = 11."
+      },
+      "correcta": 11,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.72,
+      "tokens": 108,
+      "tokens_por_segundo": 64.3,
+      "ejercicio": {
+        "expresion": "3 - (-7)",
+        "enunciado": "¿Cuál es el resultado de restar -7 de 3?",
+        "respuesta": 10,
+        "opciones": [
+          4,
+          5,
+          6,
+          10
+        ],
+        "pista": "Agrega 7 al número positivo",
+        "explicacion": "Cuando restas un número negativo, es como sumar su valor positivo. Por lo tanto, 3 - (-7) es lo mismo que 3 + 7."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.45,
+      "tokens": 90,
+      "tokens_por_segundo": 64.4,
+      "ejercicio": {
+        "expresion": "3 - (-5)",
+        "enunciado": "¿Cuánto resta 3 de -5?",
+        "respuesta": 8,
+        "opciones": [
+          2,
+          6,
+          10,
+          12
+        ],
+        "pista": "Necesitas añadir el valor del segundo número, que es 5.",
+        "explicacion": "Cuando restas un número negativo, es como sumar su valor positivo."
+      },
+      "correcta": 8,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.85,
+      "tokens": 116,
+      "tokens_por_segundo": 64.3,
+      "ejercicio": {
+        "expresion": "7 - (-2)",
+        "enunciado": "¿Cuál es el resultado de restar -2 de 7?",
+        "respuesta": 9,
+        "opciones": [
+          3,
+          5,
+          7,
+          11
+        ],
+        "pista": "Sumar el valor absoluto del segundo número.",
+        "explicacion": "Cuando restas un número negativo, es como sumar su valor positivo. Por lo tanto, 7 - (-2) es lo mismo que 7 + 2, lo que nos da 9."
+      },
+      "correcta": 9,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.68,
+      "tokens": 104,
+      "tokens_por_segundo": 63.6,
+      "ejercicio": {
+        "expresion": "8 - (-3)",
+        "enunciado": "¿Cuál es el resultado de restar -3 de 8?",
+        "respuesta": 11,
+        "opciones": [
+          5,
+          11,
+          13,
+          15
+        ],
+        "pista": "Cuando restas un número negativo, es como sumar su valor positivo.",
+        "explicacion": "Restar -3 es lo mismo que sumar 3, entonces 8 + 3 es igual a 11."
+      },
+      "correcta": 11,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.81,
+      "tokens": 113,
+      "tokens_por_segundo": 64.1,
+      "ejercicio": {
+        "expresion": "9 - (-5)",
+        "enunciado": "¿Cuánto resta 9 - (-5)?",
+        "respuesta": 14,
+        "opciones": [
+          10,
+          12,
+          15,
+          20
+        ],
+        "pista": "Los negativos se convierten en positivos al restar.",
+        "explicacion": "Cuando restas un número negativo, es como sumar su valor positivo. Entonces, 9 - (-5) es lo mismo que 9 + 5, lo que nos da 14."
+      },
+      "correcta": 14,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 1.38,
+      "tokens": 86,
+      "tokens_por_segundo": 65.1,
+      "ejercicio": {
+        "expresion": "3 - (-7)",
+        "enunciado": "¿Cuál es el resultado de restar -7 de 3?",
+        "respuesta": 10,
+        "opciones": [
+          4,
+          10,
+          11,
+          12
+        ],
+        "pista": "Agrega el valor negativo al positivo",
+        "explicacion": "Restar un número negativo es como sumar su valor positivo."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.6,
+      "tokens": 96,
+      "tokens_por_segundo": 62.1,
+      "ejercicio": {
+        "expresion": "6 * (-3)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 6 por -3?",
+        "respuesta": -18,
+        "opciones": [
+          9,
+          -18,
+          18,
+          -6
+        ],
+        "pista": "Multiplicar un número positivo por un negativo da un resultado negativo.",
+        "explicacion": "Para multiplicar, multiplica los números absolutos y marca el resultado negativo."
+      },
+      "correcta": -18,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.48,
+      "tokens": 90,
+      "tokens_por_segundo": 62.8,
+      "ejercicio": {
+        "expresion": "4 * (-2)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 4 por -2?",
+        "respuesta": -8,
+        "opciones": [
+          -20,
+          -8,
+          8,
+          20
+        ],
+        "pista": "El producto de un número positivo y un número negativo es negativo.",
+        "explicacion": "Multiplicar 4 por -2 da -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.65,
+      "tokens": 103,
+      "tokens_por_segundo": 64.2,
+      "ejercicio": {
+        "expresion": "7 * (-1)",
+        "enunciado": "Si tienes 7 dólares y debes dar 1 de ellos, ¿cuánto dinero vas a tener?",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          -7,
+          7,
+          10
+        ],
+        "pista": "Una operación con un número positivo y un número negativo te da un resultado negativo.",
+        "explicacion": "Multiplica 7 por -1. El resultado es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.94,
+      "tokens": 120,
+      "tokens_por_segundo": 63.6,
+      "ejercicio": {
+        "expresion": "(-2) * 5",
+        "enunciado": "Si tienes -2 billetes y cada billete vale 5 dólares, ¿cuánto dinero tienes en total?",
+        "respuesta": -10,
+        "opciones": [
+          -20,
+          -5,
+          0,
+          10
+        ],
+        "pista": "Tú tienes un billete de menos y cada billete vale 5 dólares.",
+        "explicacion": "Multiplicamos -2 por 5. Al multiplicar un número negativo por un número positivo, el resultado es negativo."
+      },
+      "correcta": -10,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.55,
+      "tokens": 97,
+      "tokens_por_segundo": 64.3,
+      "ejercicio": {
+        "expresion": "(-4) * 2",
+        "enunciado": "¿Cuál es el resultado de (-4) multiplicado por 2?",
+        "respuesta": -8,
+        "opciones": [
+          -20,
+          -8,
+          8,
+          20
+        ],
+        "pista": "El producto es negativo, ya que uno de los números es negativo.",
+        "explicacion": "Multiplica -4 por 2. La respuesta es -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.66,
+      "tokens": 102,
+      "tokens_por_segundo": 63.0,
+      "ejercicio": {
+        "expresion": "7 * (-2)",
+        "enunciado": "Si tienes 7 manzanas y pierdes 2, ¿cuántas manzanas tienes?",
+        "respuesta": -14,
+        "opciones": [
+          -20,
+          -14,
+          10,
+          14
+        ],
+        "pista": "Multiplicar 7 por -2 da un resultado negativo.",
+        "explicacion": "Multiplica el número positivo 7 por el número negativo -2."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.91,
+      "tokens": 121,
+      "tokens_por_segundo": 64.9,
+      "ejercicio": {
+        "expresion": "-8 * (-3)",
+        "enunciado": "Si tienes -8 manzanas y ganas de salarlos, ¿cuántas manzanas salidas obtienes cuando salaste 3 grupos?",
+        "respuesta": 24,
+        "opciones": [
+          48,
+          24,
+          -24,
+          32
+        ],
+        "pista": "Multiplica el número negativo por el otro número negativo. Las manzanas negativas salen a positively.",
+        "explicacion": "Multiplica los dos números. Al multiplicar dos números negativos, el resultado es positivo."
+      },
+      "correcta": 24,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 2.36,
+      "tokens": 146,
+      "tokens_por_segundo": 63.5,
+      "ejercicio": {
+        "expresion": "(-3) * 4",
+        "enunciado": "Si tienes -3 manzanas y obtienes 4 manzanas por cada una, ¿cuántas manzanas tienes en total?",
+        "respuesta": -12,
+        "opciones": [
+          -20,
+          -12,
+          8,
+          16
+        ],
+        "pista": "Multiplica -3 por 4. Recuerda, cuando multiplicas un número negativo por un positivo, el resultado es negativo.",
+        "explicacion": "Multiplica -3 por 4. El producto de un número negativo y un positivo es negativo. Entonces, -3 multiplicado por 4 es igual a -12."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.57,
+      "tokens": 98,
+      "tokens_por_segundo": 64.2,
+      "ejercicio": {
+        "expresion": "3 * (-4)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 3 por -4?",
+        "respuesta": -12,
+        "opciones": [
+          6,
+          -12,
+          12,
+          0
+        ],
+        "pista": "El producto es negativo y el número 12 se repite.",
+        "explicacion": "Multiplicar 3 por -4 da -12. El signo negativo aparece en el resultado."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 1.6,
+      "tokens": 98,
+      "tokens_por_segundo": 63.1,
+      "ejercicio": {
+        "expresion": "(-2) * 3",
+        "enunciado": "¿Qué es el resultado de (-2) * 3?",
+        "respuesta": -6,
+        "opciones": [
+          2,
+          -6,
+          3,
+          0
+        ],
+        "pista": "Hay un negativo, lo multiplicamos, obtenemos un número negativo.",
+        "explicacion": "Cuando multiplicamos un número negativo por un número positivo, el resultado es negativo."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.52,
+      "tokens": 95,
+      "tokens_por_segundo": 64.9,
+      "ejercicio": {
+        "expresion": "48 / (-6)",
+        "enunciado": "¿Qué número obtienes cuando divides 48 por -6?",
+        "respuesta": -8,
+        "opciones": [
+          8,
+          -8,
+          6,
+          0
+        ],
+        "pista": "El resultado es negativo y el número es divisible por 6.",
+        "explicacion": "Cuantas veces 6 se multiplica por -1 para obtener -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.38,
+      "tokens": 86,
+      "tokens_por_segundo": 64.1,
+      "ejercicio": {
+        "expresion": "32 / (-4)",
+        "enunciado": "¿Cuál es el resultado de dividir 32 por -4?",
+        "respuesta": -8,
+        "opciones": [
+          8,
+          -9,
+          -10,
+          9
+        ],
+        "pista": "El resultado es un número negativo.",
+        "explicacion": "Divide 32 entre -4. El resultado es -8."
+      },
+      "correcta": -8,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 2.16,
+      "tokens": 132,
+      "tokens_por_segundo": 62.4,
+      "ejercicio": {
+        "expresion": "(-15) / 3",
+        "enunciado": "Si tienes 15 dólares y los das por 3 dólares cada uno, con qué frecuencia puedes hacerlo?",
+        "respuesta": -5,
+        "opciones": [
+          10,
+          -5,
+          -15,
+          5
+        ],
+        "pista": "Piénsalo como dividir tus 15 dólares entre 3 amigos. ¿Cuánto le queda a cada uno?",
+        "explicacion": "Para dividir dos números, divides el numerador por el denominador. Aquí, -15 se divide entre 3, lo que da -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.75,
+      "tokens": 108,
+      "tokens_por_segundo": 63.5,
+      "ejercicio": {
+        "expresion": "34 / (-2)",
+        "enunciado": "¿Cuál es el resultado de la división de 34 entre -2?",
+        "respuesta": -17,
+        "opciones": [
+          34,
+          -68,
+          17,
+          -34
+        ],
+        "pista": "El número final es negativo, por lo que la respuesta debe ser negativa.",
+        "explicacion": "Dividir 34 entre -2 nos da -17. El resultado es negativo porque dividimos por un número negativo."
+      },
+      "correcta": -17,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.68,
+      "tokens": 106,
+      "tokens_por_segundo": 64.9,
+      "ejercicio": {
+        "expresion": "(-45) / (-5)",
+        "enunciado": "¿Cuál es el resultado de dividir -45 entre -5?",
+        "respuesta": 9,
+        "opciones": [
+          10,
+          9,
+          8,
+          7
+        ],
+        "pista": "Los dos números son negativos, lo que hace que el resultado sea positivo.",
+        "explicacion": "Cuando dividimos dos números negativos, el resultado es positivo. Divide 45 entre 5 para obtener el resultado."
+      },
+      "correcta": 9,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.46,
+      "tokens": 90,
+      "tokens_por_segundo": 63.5,
+      "ejercicio": {
+        "expresion": "(-28) / 4",
+        "enunciado": "¿Cuál es el resultado de la división de -28 entre 4?",
+        "respuesta": -7,
+        "opciones": [
+          -10,
+          0,
+          5,
+          -7
+        ],
+        "pista": "El resultado es un número negativo.",
+        "explicacion": "Divide -28 entre 4. El resultado es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.72,
+      "tokens": 108,
+      "tokens_por_segundo": 64.2,
+      "ejercicio": {
+        "expresion": "(-24) / (-6)",
+        "enunciado": "Si tienes -24 dólares y divides esos -24 dólares con 6 amigos, ¿cuánto recibirá cada amigo?",
+        "respuesta": 4,
+        "opciones": [
+          2,
+          3,
+          5,
+          6
+        ],
+        "pista": "El resultado es un número positivo.",
+        "explicacion": "Dividir dos números negativos resulta en un número positivo. Dividir 24 entre 6 da 4."
+      },
+      "correcta": 4,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.66,
+      "tokens": 101,
+      "tokens_por_segundo": 62.8,
+      "ejercicio": {
+        "expresion": "-36 / 4",
+        "enunciado": "Si tienes -36 dólares y los divides entre 4 hermanos, ¿cuánto dinero cada uno recibe?",
+        "respuesta": -9,
+        "opciones": [
+          -12,
+          -15,
+          -9,
+          -10
+        ],
+        "pista": "El número es negativo y el resultado es un número entero.",
+        "explicacion": "Divide -36 por 4. Cada hermano recibe -9 dólares."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.53,
+      "tokens": 95,
+      "tokens_por_segundo": 63.8,
+      "ejercicio": {
+        "expresion": "-48 / 6",
+        "enunciado": "¿Cuál es el resultado de dividir -48 entre 6?",
+        "respuesta": -8,
+        "opciones": [
+          -10,
+          0,
+          5,
+          -8
+        ],
+        "pista": "El número es negativo y el divisor es 6.",
+        "explicacion": "Divide -48 por 6, restando 6 de -48 repetidamente."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 1.82,
+      "tokens": 113,
+      "tokens_por_segundo": 63.8,
+      "ejercicio": {
+        "expresion": "-45 / (-5)",
+        "enunciado": "¿Cuál es el resultado de dividir -45 entre -5?",
+        "respuesta": 9,
+        "opciones": [
+          9,
+          -9,
+          10,
+          -10
+        ],
+        "pista": "El dividendo y el divisor son ambos negativos, lo que hace positivo el resultado.",
+        "explicacion": "Divide -45 entre -5. Al dividir dos números negativos, obtenemos un número positivo. Por lo tanto, el resultado es 9."
+      },
+      "correcta": 9,
+      "errores": [],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.67,
+      "tokens": 103,
+      "tokens_por_segundo": 64.8,
+      "ejercicio": {
+        "expresion": "12 + (-7)",
+        "enunciado": "Hoy sale 12 grados Celsius. Quiero bajar la temperatura en 7 grados. ¿Qué temperatura obtendremos?",
+        "respuesta": 5,
+        "opciones": [
+          0,
+          3,
+          5,
+          7
+        ],
+        "pista": "Sumamos la temperatura actual con el cambio",
+        "explicacion": "Descubrimos el nuevo nivel de temperatura sumando la temperatura actual con el cambio."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.69,
+      "tokens": 104,
+      "tokens_por_segundo": 63.0,
+      "ejercicio": {
+        "expresion": "6 + (-11)",
+        "enunciado": "Juan tiene 6 dólares y pierde 11. ¿Cuánto le queda?",
+        "respuesta": 5,
+        "opciones": [
+          0,
+          10,
+          -5,
+          15
+        ],
+        "pista": "Necesitas restar 11 de 6.",
+        "explicacion": "Para averiguar cuánto dinero le queda a Juan, restamos 11 de 6. El resultado es 5 dólares."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.64,
+      "tokens": 102,
+      "tokens_por_segundo": 63.8,
+      "ejercicio": {
+        "expresion": "-10 + (-5)",
+        "enunciado": "Hoy hace -10 grados y 5 grados más, ¿cuál es la temperatura?",
+        "respuesta": -15,
+        "opciones": [
+          -20,
+          -15,
+          -25,
+          -5
+        ],
+        "pista": "Las temperaturas negativas se suman al total de grados Celsius.",
+        "explicacion": "Sumar -10 y -5 nos da -15. La temperatura es -15 grados."
+      },
+      "correcta": -15,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.86,
+      "tokens": 116,
+      "tokens_por_segundo": 63.9,
+      "ejercicio": {
+        "expresion": "-4 + (-9)",
+        "enunciado": "Enciendes el aire acondicionado para bajar la temperatura en tu habitación de 4 grados a 9 grados más frío. Cuánto frío será?",
+        "respuesta": -13,
+        "opciones": [
+          -20,
+          -19,
+          0,
+          13
+        ],
+        "pista": "Dos negativos se suman para un número más negativo.",
+        "explicacion": "Para averiguar el nuevo nivel de temperatura, sumamos -4 y -9. El resultado es -13 grados."
+      },
+      "correcta": -13,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 2.68,
+      "tokens": 167,
+      "tokens_por_segundo": 63.4,
+      "ejercicio": {
+        "expresion": "-8 + (-2)",
+        "enunciado": "Tienes 8 dólares en la cartera, pero pierdes 8 dólares en una compra y luego 2 dólares más en una pequeña compra. ¿Cuánto dinero te queda?",
+        "respuesta": -10,
+        "opciones": [
+          -20,
+          -15,
+          -5,
+          5
+        ],
+        "pista": "Necesitas restar y sumar. Comienza con 8 dólares, y los 8 y 2 dólares que gastaste lo sumas.",
+        "explicacion": "Empiezas con 8 dólares, pierdes 8 dólares y luego 2 dólares más. 8 - 8 - 2 = -2, pero el problema pide el total, entonces -2 - 8 = -10."
+      },
+      "correcta": -10,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.72,
+      "tokens": 106,
+      "tokens_por_segundo": 63.2,
+      "ejercicio": {
+        "expresion": "6 + (-11)",
+        "enunciado": "Juan tenía 6 dólares en su bolsillo. Perdió 11 dólares en un juego. ¿Cuánto le queda?",
+        "respuesta": -5,
+        "opciones": [
+          0,
+          -6,
+          -7,
+          -8
+        ],
+        "pista": "Suma dos números, uno positivo y otro negativo.",
+        "explicacion": "Encuentra el resultado de añadir el número positivo al negativo, como si los restara."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.59,
+      "tokens": 98,
+      "tokens_por_segundo": 63.1,
+      "ejercicio": {
+        "expresion": "10 + (-15)",
+        "enunciado": "Si te falta 15 dólares, ¿cuánto dinero más necesitas para llegar a 10 dólares?",
+        "respuesta": 5,
+        "opciones": [
+          10,
+          20,
+          -5,
+          -10
+        ],
+        "pista": "Necesitas un número positivo para sumar al negativo 15",
+        "explicacion": "Agrega el número negativo a su negativo correspondiente para obtener 5."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 9.44,
+      "tokens": 600,
+      "tokens_por_segundo": 63.9,
+      "ejercicio": "{ \"expresion\": \"10 + (-15)\", \"enunciado\": \"Te gusta salir con amigos y planeas ir a un restaurante. El mes pasado, gastaste 10 dólares en una comida con tus amigos. Esta semana, quieres ir de nuevo, pero tu presupuesto es el triple de lo que gastaste el mes pasado. ¿Cuánto dinero tienes ahora?\", \"respuesta\": 5, \"opciones\": [15, -5, 10, -10], \"pista\": \"Tienes 10 dólares menos de lo que gastaste el mes pasado.\", \"explicacion\": \"Si gastaste 10 dólares el mes pasado, ahora tienes 3 veces lo que gastaste, es decir, 30 dólares. Pero, ya tienes 10 dólares, así que sumas 10 dólares a 30 dólares para obtener 40 dólares. Sin embargo, te preguntas cuánto más gastaste, así que restas 10 dólares de 30 dólares para obtener 20 dólares. Pero, ya has gastado 10 dólares, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunté cuánto más gastaste, así que restas 10 dólares de 20 dólares para obtener 10 dólares. Sin embargo, ya tienes 10 dólares, así que sumas 10 dólares para obtener 20 dólares. Pero, te pregunt",
+      "correcta": null,
+      "errores": [
+        "JSON inválido: Unterminated string starting at: line 1 column 430 (char 429)"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.56,
+      "tokens": 94,
+      "tokens_por_segundo": 64.2,
+      "ejercicio": {
+        "expresion": "12 + (-4)",
+        "enunciado": "Tienes 12 dólares. Perdiste 4 dólares. ¿Cuánto tienes?",
+        "respuesta": 8,
+        "opciones": [
+          2,
+          10,
+          12,
+          15
+        ],
+        "pista": "Son dos números, uno es positivo, el otro negativo.",
+        "explicacion": "Sumas los dos números. Ten en cuenta el signo."
+      },
+      "correcta": 8,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 1.97,
+      "tokens": 122,
+      "tokens_por_segundo": 63.1,
+      "ejercicio": {
+        "expresion": "-8 + (-2)",
+        "enunciado": "Hace un día frío, tienes 8 grados y el cielo está frío al doble de eso. ¿Cuál es la temperatura en grados?",
+        "respuesta": -10,
+        "opciones": [
+          -15,
+          -9,
+          -5,
+          -12
+        ],
+        "pista": "La temperatura es 8 grados más fría",
+        "explicacion": "Sumar -8 y -2 da -10. La suma de dos temperaturas más frías es -10 grados."
+      },
+      "correcta": -10,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    }
+  ]
+}

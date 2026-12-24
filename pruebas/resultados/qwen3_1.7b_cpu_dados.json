@@ -1,0 +1,260 @@
+{
+  "modelo": "qwen3:1.7b",
+  "cpu": true,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 0,
+  "ejercicios": [
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 14.5,
+      "tokens": 103,
+      "tokens_por_segundo": 7.4,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "¿Cuál es el resultado de 1 + (-6)?",
+        "respuesta": -5,
+        "opciones": [
+          -10,
+          -5,
+          0,
+          5
+        ],
+        "pista": "El resultado es negativo porque se suma un número negativo.",
+        "explicacion": "Se suma 1 y se resta 6, lo que da -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "suma",
+      "segundos": 13.32,
+      "tokens": 103,
+      "tokens_por_segundo": 7.9,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "¿Qué resultado se obtiene al realizar esta suma?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          -7,
+          -8,
+          -9
+        ],
+        "pista": "El resultado es menor que 3.",
+        "explicacion": "Se suma un número negativo, lo que reduce el resultado. 3 + (-9) es igual a -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 19.81,
+      "tokens": 123,
+      "tokens_por_segundo": 6.4,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "Calcula 1 - (-6).",
+        "respuesta": 7,
+        "opciones": [
+          7,
+          1,
+          -5,
+          -1
+        ],
+        "pista": "El resultado es positivo, ya que se restó un número negativo.",
+        "explicacion": "Se restó un número negativo, lo que equivale a sumar su valor absoluto. Entonces, 1 - (-6) = 1 + 6 = 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "resta",
+      "segundos": 15.96,
+      "tokens": 127,
+      "tokens_por_segundo": 8.1,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "Calcula 3 - (-9). ¿Cuánto es eso?",
+        "respuesta": 12,
+        "opciones": [
+          12,
+          3,
+          9,
+          -6
+        ],
+        "pista": "El resultado es positivo, ya que se resta un número negativo.",
+        "explicacion": "Se resta un número negativo, lo que equivale a sumar su valor absoluto. 3 - (-9) = 3 + 9 = 12."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 16.22,
+      "tokens": 136,
+      "tokens_por_segundo": 8.7,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuál es el resultado de 1 multiplicado por -6? ¿Qué número es el resultado de esta operación?",
+        "respuesta": -6,
+        "opciones": [
+          -6,
+          -1,
+          6,
+          1
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. En este caso, 1 por -6 es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "multiplicacion",
+      "segundos": 10.7,
+      "tokens": 158,
+      "tokens_por_segundo": 15.0,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "¿Cuál es el resultado de 3 multiplicado por -9? (No se puede usar la palabra 'resultado' ni la respuesta directa).",
+        "respuesta": -27,
+        "opciones": [
+          -27,
+          -18,
+          -9,
+          18
+        ],
+        "pista": "El resultado es negativo porque se multiplica un número positivo por un número negativo.",
+        "explicacion": "Se multiplica un número positivo por un número negativo, el resultado es negativo. El valor absoluto es 3 * 9 = 27, por lo que el resultado es -27."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 9.01,
+      "tokens": 121,
+      "tokens_por_segundo": 14.2,
+      "ejercicio": {
+        "expresion": "-6 / (-6)",
+        "enunciado": "Divide -6 entre -6. ¿Cuál es el resultado?",
+        "respuesta": 1,
+        "opciones": [
+          1,
+          -1,
+          6,
+          -6
+        ],
+        "pista": "El resultado es positivo porque ambos números son negativos.",
+        "explicacion": "El dividendo y el divisor son negativos, y cuando se divide un número negativo entre otro negativo, el resultado es positivo. Aquí, -6 entre -6 es 1."
+      },
+      "correcta": 1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "division",
+      "segundos": 7.47,
+      "tokens": 104,
+      "tokens_por_segundo": 14.3,
+      "ejercicio": {
+        "expresion": "-27 / (-9)",
+        "enunciado": "Divide -27 entre -9. ¿Cuál es el resultado exacto?",
+        "respuesta": 3,
+        "opciones": [
+          3,
+          -3,
+          9,
+          -9
+        ],
+        "pista": "Los negativos se cancelan cuando se dividen.",
+        "explicacion": "Los dos negativos se cancelan, y 27 dividido entre 9 es 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 11.05,
+      "tokens": 157,
+      "tokens_por_segundo": 14.9,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "Un hombre compra un paquete de pan por $5 y un lápiz por $3. ¿Cuánto dinero le queda si le venden un lápiz por $2?",
+        "respuesta": 6,
+        "opciones": [
+          6,
+          5,
+          4,
+          3
+        ],
+        "pista": "El precio del lápiz cambió de $2 a $3.",
+        "explicacion": "El hombre pagó $5 por el pan y $2 por el lápiz, totalizando $7. Le vendieron el lápiz por $3, por lo que le quedó $6."
+      },
+      "correcta": -10,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:1.7b",
+      "plantilla": "problema",
+      "segundos": 10.48,
+      "tokens": 154,
+      "tokens_por_segundo": 14.9,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "Un estudiante compra un libro que cuesta $5 y un cuaderno que cuesta $3. ¿Cuánto dinero le queda si le dan un cambio de $10?",
+        "respuesta": 8,
+        "opciones": [
+          8,
+          10,
+          5,
+          3
+        ],
+        "pista": "El cambio es más que el costo total del libro y el cuaderno.",
+        "explicacion": "El costo del libro es $5 y el cuaderno es $3. El total es $8. El estudiante le da $10, así que le queda $8."
+      },
+      "correcta": -11,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    }
+  ]
+}

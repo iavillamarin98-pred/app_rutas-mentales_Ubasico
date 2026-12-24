@@ -1,0 +1,1257 @@
+{
+  "modelo": "qwen3:8b",
+  "cpu": false,
+  "numeros_dados": false,
+  "porcentaje_en_grafica": 72,
+  "ejercicios": [
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 10.44,
+      "tokens": 113,
+      "tokens_por_segundo": 11.2,
+      "ejercicio": {
+        "expresion": "3 + (-5)",
+        "enunciado": "¿Cuánto es 3 más -5?",
+        "respuesta": -2,
+        "opciones": [
+          -4,
+          -2,
+          0,
+          2
+        ],
+        "pista": "Suma 3 y -5 como si fueran dos números en la recta numérica.",
+        "explicacion": "3 + (-5) es lo mismo que 3 - 5. Restas 5 de 3 y el resultado es -2."
+      },
+      "correcta": -2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 11.27,
+      "tokens": 107,
+      "tokens_por_segundo": 9.8,
+      "ejercicio": {
+        "expresion": "7 + (-4)",
+        "enunciado": "¿Cuánto es 7 más menos 4?",
+        "respuesta": 3,
+        "opciones": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "pista": "Suma 7 y 4, luego cambia el resultado.",
+        "explicacion": "7 + (-4) es lo mismo que 7 - 4. Restas 4 de 7 y obtienes 3."
+      },
+      "correcta": 3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 10.81,
+      "tokens": 105,
+      "tokens_por_segundo": 10.0,
+      "ejercicio": {
+        "expresion": "6 + (-2)",
+        "enunciado": "¿Cuánto es seis más menos dos?",
+        "respuesta": 4,
+        "opciones": [
+          3,
+          5,
+          4,
+          7
+        ],
+        "pista": "Suma 6 y 2, luego resta 2 más.",
+        "explicacion": "6 + (-2) es lo mismo que 6 - 2. Restas 2 de 6 y obtienes 4."
+      },
+      "correcta": 4,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 11.32,
+      "tokens": 112,
+      "tokens_por_segundo": 10.1,
+      "ejercicio": {
+        "expresion": "4 + (-7)",
+        "enunciado": "¿Cuánto es 4 más -7?",
+        "respuesta": -3,
+        "opciones": [
+          -3,
+          3,
+          -11,
+          11
+        ],
+        "pista": "Suma 4 y -7. Recuerda que sumar un negativo es como restar.",
+        "explicacion": "4 + (-7) es igual a 4 - 7. 4 menos 7 es -3."
+      },
+      "correcta": -3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 10.36,
+      "tokens": 102,
+      "tokens_por_segundo": 10.1,
+      "ejercicio": {
+        "expresion": "5 + (-3)",
+        "enunciado": "¿Cuánto es 5 más -3?",
+        "respuesta": 2,
+        "opciones": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "pista": "Si tienes 5 y le quitas 3, ¿cuánto queda?",
+        "explicacion": "5 más -3 es como tener 5 y quitar 3. Queda 2."
+      },
+      "correcta": 2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 10.22,
+      "tokens": 109,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "9 + (-1)",
+        "enunciado": "¿Cuánto es 9 más -1?",
+        "respuesta": 8,
+        "opciones": [
+          7,
+          8,
+          9,
+          10
+        ],
+        "pista": "Suma 9 y -1 como si fuera 9 - 1.",
+        "explicacion": "9 + (-1) es lo mismo que 9 - 1. Restas 1 a 9 y obtienes 8."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 8.97,
+      "tokens": 96,
+      "tokens_por_segundo": 11.0,
+      "ejercicio": {
+        "expresion": "8 + (-6)",
+        "enunciado": "¿Cuánto es 8 más -6?",
+        "respuesta": 2,
+        "opciones": [
+          2,
+          4,
+          -2,
+          1
+        ],
+        "pista": "Suma 8 y -6 como si fueran dos números.",
+        "explicacion": "8 más -6 es igual a 2 porque restas 6 de 8."
+      },
+      "correcta": 2,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 9.29,
+      "tokens": 99,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "2 + (-8)",
+        "enunciado": "¿Cuánto es 2 más -8?",
+        "respuesta": -6,
+        "opciones": [
+          -10,
+          -6,
+          -4,
+          -2
+        ],
+        "pista": "Empieza con 2 y resta 8.",
+        "explicacion": "2 + (-8) es igual a 2 - 8. 2 menos 8 es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 10.7,
+      "tokens": 116,
+      "tokens_por_segundo": 11.1,
+      "ejercicio": {
+        "expresion": "2 + (-9)",
+        "enunciado": "¿Cuánto es 2 más -9?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          -6,
+          -8,
+          -5
+        ],
+        "pista": "Suma 2 y -9. Piensa en la recta numérica.",
+        "explicacion": "2 + (-9) es lo mismo que 2 - 9. Restas 9 de 2 y el resultado es -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "suma",
+      "segundos": 9.77,
+      "tokens": 104,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "5 + (-6)",
+        "enunciado": "¿Cuánto es 5 más -6?",
+        "respuesta": -1,
+        "opciones": [
+          -1,
+          1,
+          -5,
+          2
+        ],
+        "pista": "Suma 5 y -6 como si fueran 5 - 6.",
+        "explicacion": "5 + (-6) es igual a 5 - 6. 5 menos 6 es -1."
+      },
+      "correcta": -1,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 8.96,
+      "tokens": 99,
+      "tokens_por_segundo": 11.3,
+      "ejercicio": {
+        "expresion": "7 + (-4)",
+        "enunciado": "¿Cuánto es 7 más -4?",
+        "respuesta": 3,
+        "opciones": [
+          5,
+          3,
+          2,
+          4
+        ],
+        "pista": "Suma 7 y -4 como si fueran números positivos.",
+        "explicacion": "7 más -4 es lo mismo que 7 menos 4. El resultado es 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 9.36,
+      "tokens": 99,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "5 - (-3)",
+        "enunciado": "¿Cuánto es cinco menos negativo tres?",
+        "respuesta": 8,
+        "opciones": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "pista": "Restar un negativo es como sumar un positivo.",
+        "explicacion": "Quita el negativo y suma 3 a 5. 5 + 3 = 8."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 9.41,
+      "tokens": 100,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "6 - (-2)",
+        "enunciado": "¿Cuánto es 6 menos -2?",
+        "respuesta": 8,
+        "opciones": [
+          5,
+          7,
+          8,
+          9
+        ],
+        "pista": "Cuando restas un negativo, es como si sumaras el positivo.",
+        "explicacion": "6 - (-2) es igual a 6 + 2, que da 8."
+      },
+      "correcta": 8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 10.91,
+      "tokens": 105,
+      "tokens_por_segundo": 9.8,
+      "ejercicio": {
+        "expresion": "8 - (-2)",
+        "enunciado": "¿Cuánto es 8 menos negativo 2?",
+        "respuesta": 10,
+        "opciones": [
+          9,
+          10,
+          11,
+          8
+        ],
+        "pista": "Restar un negativo es como sumar positivo.",
+        "explicacion": "8 - (-2) es igual a 8 + 2. 8 + 2 es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 10.27,
+      "tokens": 99,
+      "tokens_por_segundo": 9.9,
+      "ejercicio": {
+        "expresion": "3 + (-7)",
+        "enunciado": "¿Cuánto es 3 más -7?",
+        "respuesta": -4,
+        "opciones": [
+          -4,
+          -3,
+          -5,
+          -6
+        ],
+        "pista": "Empieza con 3 y resta 7.",
+        "explicacion": "3 + (-7) es lo mismo que 3 - 7. 3 menos 7 es -4."
+      },
+      "correcta": -4,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 11.18,
+      "tokens": 108,
+      "tokens_por_segundo": 9.9,
+      "ejercicio": {
+        "expresion": "9 - (-4)",
+        "enunciado": "¿Cuánto es 9 menos negativo 4?",
+        "respuesta": 13,
+        "opciones": [
+          12,
+          13,
+          14,
+          15
+        ],
+        "pista": "Restar un negativo es como sumar el positivo.",
+        "explicacion": "9 - (-4) es igual a 9 + 4. 9 + 4 = 13."
+      },
+      "correcta": 13,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 11.21,
+      "tokens": 109,
+      "tokens_por_segundo": 10.0,
+      "ejercicio": {
+        "expresion": "4 - (-6)",
+        "enunciado": "¿Cuánto es 4 menos -6?",
+        "respuesta": 10,
+        "opciones": [
+          8,
+          10,
+          12,
+          14
+        ],
+        "pista": "Cuando restas un negativo, es como si sumaras un positivo.",
+        "explicacion": "4 - (-6) es igual a 4 + 6. 4 + 6 es 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 10.83,
+      "tokens": 111,
+      "tokens_por_segundo": 10.5,
+      "ejercicio": {
+        "expresion": "5 - (-2)",
+        "enunciado": "¿Cuánto es cinco menos negativo dos?",
+        "respuesta": 7,
+        "opciones": [
+          6,
+          7,
+          8,
+          9
+        ],
+        "pista": "Cuando restas un negativo, es como si sumaras el positivo.",
+        "explicacion": "Restar un negativo es igual a sumar el positivo. 5 - (-2) = 5 + 2 = 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 10.26,
+      "tokens": 108,
+      "tokens_por_segundo": 10.8,
+      "ejercicio": {
+        "expresion": "9 + (-6)",
+        "enunciado": "¿Cuánto es 9 más -6?",
+        "respuesta": 3,
+        "opciones": [
+          2,
+          3,
+          4,
+          5
+        ],
+        "pista": "Suma 9 y -6 como si fueran números positivos.",
+        "explicacion": "9 + (-6) es lo mismo que 9 - 6. Restas 6 de 9 y el resultado es 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "no usa la operación pedida"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "resta",
+      "segundos": 10.45,
+      "tokens": 108,
+      "tokens_por_segundo": 10.6,
+      "ejercicio": {
+        "expresion": "6 - (-4)",
+        "enunciado": "¿Cuánto es seis menos negativo cuatro?",
+        "respuesta": 10,
+        "opciones": [
+          8,
+          10,
+          12,
+          14
+        ],
+        "pista": "Cuando restas un negativo, es como sumar el positivo.",
+        "explicacion": "Restar un negativo es igual a sumar el positivo. 6 + 4 = 10."
+      },
+      "correcta": 10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 10.56,
+      "tokens": 112,
+      "tokens_por_segundo": 11.0,
+      "ejercicio": {
+        "expresion": "(-4) * 3",
+        "enunciado": "¿Cuánto es menos cuatro multiplicado por tres?",
+        "respuesta": -12,
+        "opciones": [
+          -12,
+          -6,
+          6,
+          12
+        ],
+        "pista": "Multiplica los números y luego cambia el signo.",
+        "explicacion": "Multiplicas 4 por 3, que es 12. Luego cambias el signo porque uno de los números es negativo."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 10.28,
+      "tokens": 99,
+      "tokens_por_segundo": 9.9,
+      "ejercicio": {
+        "expresion": "(-6) * 2",
+        "enunciado": "¿Cuánto es menos seis multiplicado por dos?",
+        "respuesta": -12,
+        "opciones": [
+          -24,
+          -12,
+          -6,
+          -8
+        ],
+        "pista": "Multiplica el número y luego cambia el signo.",
+        "explicacion": "Multiplicas 6 por 2 y luego pones el signo negativo."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 11.4,
+      "tokens": 111,
+      "tokens_por_segundo": 9.9,
+      "ejercicio": {
+        "expresion": "(-7) * 2",
+        "enunciado": "¿Cuánto es menos siete multiplicado por dos?",
+        "respuesta": -14,
+        "opciones": [
+          -28,
+          -14,
+          -7,
+          -2
+        ],
+        "pista": "Multiplica el número y luego cambia el signo.",
+        "explicacion": "Multiplicas 7 por 2, que es 14. Luego cambias el signo porque hay un negativo."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 13.06,
+      "tokens": 122,
+      "tokens_por_segundo": 9.5,
+      "ejercicio": {
+        "expresion": "(-5) * 2",
+        "enunciado": "¿Cuánto es menos cinco multiplicado por dos?",
+        "respuesta": -10,
+        "opciones": [
+          -20,
+          -5,
+          -10,
+          10
+        ],
+        "pista": "Cuando multiplicas un número negativo por un positivo, el resultado es negativo.",
+        "explicacion": "Multiplicas 5 por 2, que es 10. Luego pones el signo negativo porque uno de los números es negativo."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 11.12,
+      "tokens": 110,
+      "tokens_por_segundo": 10.1,
+      "ejercicio": {
+        "expresion": "(-3) * 4",
+        "enunciado": "¿Cuánto es menos tres multiplicado por cuatro?",
+        "respuesta": -12,
+        "opciones": [
+          -12,
+          -8,
+          12,
+          8
+        ],
+        "pista": "Multiplica el número y luego cambia el signo.",
+        "explicacion": "Multiplicas 3 por 4, que da 12. Luego cambias el signo porque hay un negativo."
+      },
+      "correcta": -12,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 11.45,
+      "tokens": 115,
+      "tokens_por_segundo": 10.3,
+      "ejercicio": {
+        "expresion": "-8 * 5",
+        "enunciado": "¿Cuánto es menos ocho multiplicado por cinco?",
+        "respuesta": -40,
+        "opciones": [
+          -30,
+          -40,
+          -50,
+          -60
+        ],
+        "pista": "Multiplica los números y recuerda que el resultado es negativo.",
+        "explicacion": "Multiplicas -8 por 5. El resultado es -40 porque un número negativo multiplicado por positivo da negativo."
+      },
+      "correcta": -40,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 12.22,
+      "tokens": 122,
+      "tokens_por_segundo": 10.2,
+      "ejercicio": {
+        "expresion": "-9 * 4",
+        "enunciado": "¿Cuánto es menos nueve multiplicado por cuatro?",
+        "respuesta": -36,
+        "opciones": [
+          -32,
+          -36,
+          -40,
+          -44
+        ],
+        "pista": "Multiplica el número sin signo por el otro y luego pone el signo negativo.",
+        "explicacion": "Multiplicas 9 por 4, que es 36. Luego pones el signo negativo, que da -36."
+      },
+      "correcta": -36,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 10.89,
+      "tokens": 114,
+      "tokens_por_segundo": 10.7,
+      "ejercicio": {
+        "expresion": "-7 * 3",
+        "enunciado": "¿Cuánto es menos siete multiplicado por tres?",
+        "respuesta": -21,
+        "opciones": [
+          -18,
+          -21,
+          -15,
+          -24
+        ],
+        "pista": "Multiplica el número y luego cambia el signo.",
+        "explicacion": "Multiplicas 7 por 3, que es 21. Luego cambias el signo porque uno de los números es negativo."
+      },
+      "correcta": -21,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 11.48,
+      "tokens": 118,
+      "tokens_por_segundo": 10.5,
+      "ejercicio": {
+        "expresion": "-6 * 4",
+        "enunciado": "¿Cuánto es menos seis multiplicado por cuatro?",
+        "respuesta": -24,
+        "opciones": [
+          -24,
+          -12,
+          24,
+          12
+        ],
+        "pista": "Multiplica los números y recuerda que el resultado es negativo.",
+        "explicacion": "Multiplicas 6 por 4, que es 24. Como uno de los números es negativo, el resultado es negativo: -24."
+      },
+      "correcta": -24,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "multiplicacion",
+      "segundos": 10.11,
+      "tokens": 105,
+      "tokens_por_segundo": 10.6,
+      "ejercicio": {
+        "expresion": "-2 * 7",
+        "enunciado": "¿Cuánto es menos dos multiplicado por siete?",
+        "respuesta": -14,
+        "opciones": [
+          -14,
+          -12,
+          -10,
+          -8
+        ],
+        "pista": "Multiplica los números y el resultado es negativo.",
+        "explicacion": "Multiplicas 2 por 7, que da 14. Luego pones el signo negativo."
+      },
+      "correcta": -14,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 10.29,
+      "tokens": 110,
+      "tokens_por_segundo": 11.1,
+      "ejercicio": {
+        "expresion": "(-20) / (-4)",
+        "enunciado": "¿Cuánto es menos veinte dividido entre menos cuatro?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          10,
+          -5,
+          -10
+        ],
+        "pista": "Divide el número sin signo y luego mira los signos.",
+        "explicacion": "Divides 20 entre 4 y luego los signos negativos se cancelan, dando 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 12.01,
+      "tokens": 119,
+      "tokens_por_segundo": 10.1,
+      "ejercicio": {
+        "expresion": "(-60) / (-5)",
+        "enunciado": "¿Cuánto es -60 dividido entre -5?",
+        "respuesta": 12,
+        "opciones": [
+          10,
+          12,
+          15,
+          20
+        ],
+        "pista": "Divide el número sin signo y luego el signo es positivo.",
+        "explicacion": "Divides 60 entre 5, que da 12. Como ambos números son negativos, el resultado es positivo."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 12.51,
+      "tokens": 128,
+      "tokens_por_segundo": 10.5,
+      "ejercicio": {
+        "expresion": "(-30) / 5",
+        "enunciado": "¿Cuánto es menos treinta dividido entre cinco?",
+        "respuesta": -6,
+        "opciones": [
+          -5,
+          -6,
+          -7,
+          -8
+        ],
+        "pista": "El resultado es negativo porque uno de los números es negativo y el otro es positivo.",
+        "explicacion": "Divides -30 entre 5. Como uno es negativo y el otro positivo, el resultado es negativo. -30 dividido entre 5 es -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 12.64,
+      "tokens": 126,
+      "tokens_por_segundo": 10.2,
+      "ejercicio": {
+        "expresion": "(-40) / 5",
+        "enunciado": "¿Cuánto es -40 dividido entre 5?",
+        "respuesta": -8,
+        "opciones": [
+          -8,
+          8,
+          -4,
+          -10
+        ],
+        "pista": "Divide -40 entre 5 y recuerda que el resultado es negativo.",
+        "explicacion": "Divides -40 entre 5. Como uno es negativo y el otro positivo, el resultado es negativo. -40 / 5 = -8."
+      },
+      "correcta": -8,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 11.27,
+      "tokens": 114,
+      "tokens_por_segundo": 10.3,
+      "ejercicio": {
+        "expresion": "(-60) / 6",
+        "enunciado": "¿Cuánto es -60 entre 6?",
+        "respuesta": -10,
+        "opciones": [
+          -5,
+          -10,
+          -15,
+          -20
+        ],
+        "pista": "El resultado es negativo porque uno de los números es negativo.",
+        "explicacion": "Divides -60 entre 6. El resultado es -10 porque 6 veces -10 es -60."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 11.42,
+      "tokens": 120,
+      "tokens_por_segundo": 10.7,
+      "ejercicio": {
+        "expresion": "(-30) / 6",
+        "enunciado": "¿Cuánto es menos treinta entre seis?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          5,
+          -6,
+          -4
+        ],
+        "pista": "El resultado es negativo porque divides un negativo entre un positivo.",
+        "explicacion": "Divides -30 entre 6. Al dividir un negativo entre un positivo, el resultado es negativo. -30 dividido entre 6 es -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 12.83,
+      "tokens": 138,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "(-80) / 8",
+        "enunciado": "¿Cuánto es menos ochenta dividido entre ocho?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -5,
+          5,
+          10
+        ],
+        "pista": "El resultado es negativo porque el dividendo es negativo y el divisor es positivo.",
+        "explicacion": "Divides -80 entre 8. Como -80 es negativo y 8 es positivo, el resultado es negativo. -80 entre 8 es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 10.99,
+      "tokens": 119,
+      "tokens_por_segundo": 11.0,
+      "ejercicio": {
+        "expresion": "(-45) / 5",
+        "enunciado": "¿Cuánto es menos cuarenta y cinco entre cinco?",
+        "respuesta": -9,
+        "opciones": [
+          -9,
+          -8,
+          9,
+          8
+        ],
+        "pista": "Divide 45 entre 5, luego pone el signo negativo.",
+        "explicacion": "Divides 45 entre 5 que es 9. Luego pones el signo negativo porque uno de los números es negativo."
+      },
+      "correcta": -9,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 11.53,
+      "tokens": 122,
+      "tokens_por_segundo": 10.8,
+      "ejercicio": {
+        "expresion": "(-60) / 6",
+        "enunciado": "¿Cuánto es menos sesenta entre seis?",
+        "respuesta": -10,
+        "opciones": [
+          -10,
+          -5,
+          5,
+          10
+        ],
+        "pista": "El resultado es negativo porque divides un negativo entre un positivo.",
+        "explicacion": "Divides -60 entre 6. Al dividir un negativo entre un positivo, el resultado es negativo. -60 entre 6 es -10."
+      },
+      "correcta": -10,
+      "errores": [],
+      "avisos": [
+        "los números del enunciado no son los de la expresión"
+      ],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "division",
+      "segundos": 9.74,
+      "tokens": 110,
+      "tokens_por_segundo": 11.5,
+      "ejercicio": {
+        "expresion": "(-45) / 9",
+        "enunciado": "¿Cuánto es -45 entre 9?",
+        "respuesta": -5,
+        "opciones": [
+          -5,
+          5,
+          -4,
+          -6
+        ],
+        "pista": "El resultado es negativo porque divides un negativo entre un positivo.",
+        "explicacion": "Divides -45 entre 9. Como 45 entre 9 es 5, el resultado es -5."
+      },
+      "correcta": -5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.87,
+      "tokens": 125,
+      "tokens_por_segundo": 11.9,
+      "ejercicio": {
+        "expresion": "10 + (-5)",
+        "enunciado": "La temperatura subió 10 grados, luego bajó 5 grados. ¿Cuál fue el cambio total?",
+        "respuesta": 5,
+        "opciones": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "pista": "Si sube 10 y baja 5, el total es más que 0.",
+        "explicacion": "Sumamos 10 y -5. 10 + (-5) = 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.1,
+      "tokens": 112,
+      "tokens_por_segundo": 11.4,
+      "ejercicio": {
+        "expresion": "12 + (-7)",
+        "enunciado": "La temperatura subió 12 grados y luego bajó 7 grados. ¿Cuánto hizo en total?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          8,
+          3,
+          10
+        ],
+        "pista": "Suma los grados que subió y los que bajó.",
+        "explicacion": "Primero sumas 12 y -7. El resultado es 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.37,
+      "tokens": 109,
+      "tokens_por_segundo": 10.8,
+      "ejercicio": {
+        "expresion": "5 + (-12)",
+        "enunciado": "La temperatura fue de 5°C y luego bajó 12°C. ¿Cuál fue la temperatura final?",
+        "respuesta": -7,
+        "opciones": [
+          -7,
+          7,
+          -5,
+          12
+        ],
+        "pista": "La temperatura baja, por eso se resta.",
+        "explicacion": "Sumamos 5 y -12. 5 + (-12) = -7."
+      },
+      "correcta": -7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.78,
+      "tokens": 117,
+      "tokens_por_segundo": 11.1,
+      "ejercicio": {
+        "expresion": "5 + (-8)",
+        "enunciado": "La temperatura hoy es 5 grados, pero luego baja 8 grados. ¿Cuál es la temperatura final?",
+        "respuesta": -3,
+        "opciones": [
+          -5,
+          -3,
+          -1,
+          -10
+        ],
+        "pista": "Cuando la temperatura baja, se resta.",
+        "explicacion": "Sumamos 5 y -8. Al sumar un número negativo, restamos. 5 - 8 = -3."
+      },
+      "correcta": -3,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.74,
+      "tokens": 115,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "15 + (-10)",
+        "enunciado": "La temperatura hoy es 15°C, pero luego baja 10°C. ¿Cuál es la temperatura final?",
+        "respuesta": 5,
+        "opciones": [
+          5,
+          10,
+          -5,
+          25
+        ],
+        "pista": "Resta 10 de 15.",
+        "explicacion": "Sumas 15 y -10. Esto es igual a 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.38,
+      "tokens": 118,
+      "tokens_por_segundo": 11.6,
+      "ejercicio": {
+        "expresion": "14 + (-9)",
+        "enunciado": "La temperatura fue de 14 grados y luego bajó 9 grados. ¿Cuál fue la temperatura final?",
+        "respuesta": 5,
+        "opciones": [
+          3,
+          5,
+          7,
+          9
+        ],
+        "pista": "Si la temperatura baja, se resta.",
+        "explicacion": "Sumamos 14 y -9. Al restar 9 a 14, obtenemos 5."
+      },
+      "correcta": 5,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 10.68,
+      "tokens": 114,
+      "tokens_por_segundo": 10.9,
+      "ejercicio": {
+        "expresion": "13 + (-6)",
+        "enunciado": "La temperatura hoy es 13 grados, pero bajó 6 grados. ¿Cuál es la temperatura ahora?",
+        "respuesta": 7,
+        "opciones": [
+          8,
+          5,
+          7,
+          9
+        ],
+        "pista": "Resta 6 de 13.",
+        "explicacion": "Sumas 13 y -6. 13 menos 6 es 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 11.06,
+      "tokens": 122,
+      "tokens_por_segundo": 11.2,
+      "ejercicio": {
+        "expresion": "16 + (-9)",
+        "enunciado": "La temperatura hoy es 16°C, pero bajó 9°C. ¿Cuál es la temperatura ahora?",
+        "respuesta": 7,
+        "opciones": [
+          5,
+          7,
+          9,
+          11
+        ],
+        "pista": "Resta 9 de 16.",
+        "explicacion": "Sumas 16 y -9. Esto es igual a restar 9 de 16. El resultado es 7."
+      },
+      "correcta": 7,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 12.94,
+      "tokens": 145,
+      "tokens_por_segundo": 11.4,
+      "ejercicio": {
+        "expresion": "12 + (-7)",
+        "enunciado": "La temperatura hoy es 12 grados. La temperatura ayer fue -7 grados. ¿Cuánto más fue la temperatura hoy que ayer?",
+        "respuesta": 19,
+        "opciones": [
+          19,
+          20,
+          18,
+          21
+        ],
+        "pista": "Suma la temperatura de hoy con el valor absoluto de la temperatura de ayer.",
+        "explicacion": "Suma 12 + 7 porque el -7 se convierte en +7 al sumar. El resultado es 19."
+      },
+      "correcta": 5,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": true
+    },
+    {
+      "modelo": "qwen3:8b",
+      "plantilla": "problema",
+      "segundos": 11.39,
+      "tokens": 121,
+      "tokens_por_segundo": 10.8,
+      "ejercicio": {
+        "expresion": "18 + (-4)",
+        "enunciado": "La temperatura hoy es 18°C, pero bajó 4°C. ¿Cuál es la temperatura ahora?",
+        "respuesta": 14,
+        "opciones": [
+          12,
+          14,
+          16,
+          18
+        ],
+        "pista": "Resta 4 a 18.",
+        "explicacion": "Sumas 18 + (-4) es lo mismo que restar 4 a 18. El resultado es 14."
+      },
+      "correcta": 14,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

@@ -1,0 +1,261 @@
+{
+  "modelo": "phi4-mini:latest",
+  "cpu": true,
+  "numeros_dados": true,
+  "porcentaje_en_grafica": 0,
+  "ejercicios": [
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 8.04,
+      "tokens": 100,
+      "tokens_por_segundo": 13.1,
+      "ejercicio": {
+        "expresion": "1 + (-6)",
+        "enunciado": "¿Cuál es el resultado de la expresión 1 + (-6)?",
+        "respuesta": 5,
+        "opciones": [
+          0,
+          2,
+          10,
+          11
+        ],
+        "pista": "Sumar 1 y un número negativo que es 6 más pequeño.",
+        "explicacion": "Añadir 1 a un número negativo resta 1 del número negativo."
+      },
+      "correcta": -5,
+      "errores": [
+        "la respuesta no coincide con SymPy",
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "suma",
+      "segundos": 8.78,
+      "tokens": 112,
+      "tokens_por_segundo": 13.0,
+      "ejercicio": {
+        "expresion": "3 + (-9)",
+        "enunciado": "¿Cuál es el resultado de 3 + (-9)?",
+        "respuesta": -6,
+        "opciones": [
+          2,
+          -7,
+          -5,
+          -9
+        ],
+        "pista": "Sumar 3 y 9, pero de 9 restamos",
+        "explicacion": "Para encontrar el resultado, sumamos 3 y 9, pero como el segundo número es negativo, lo restamos de 3."
+      },
+      "correcta": -6,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 8.78,
+      "tokens": 107,
+      "tokens_por_segundo": 12.7,
+      "ejercicio": {
+        "expresion": "1 - (-6)",
+        "enunciado": "¿Cuál es el resultado de restar -6 de 1?",
+        "respuesta": 7,
+        "opciones": [
+          1,
+          6,
+          -1,
+          -6
+        ],
+        "pista": "Cuando restas un número negativo, es como añadir su valor positivo.",
+        "explicacion": "Cambias el signo del número negativo a positivo. Así, 1 - (-6) se convierte en 1 + 6."
+      },
+      "correcta": 7,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "resta",
+      "segundos": 8.91,
+      "tokens": 115,
+      "tokens_por_segundo": 13.2,
+      "ejercicio": {
+        "expresion": "3 - (-9)",
+        "enunciado": "¿Cuál es el resultado de restar 3 y un negativo de 9?",
+        "respuesta": 12,
+        "opciones": [
+          2,
+          12,
+          22,
+          32
+        ],
+        "pista": "Cuando restas un número negativo, es como sumar su positivo.",
+        "explicacion": "Cuando restas un número negativo, es lo mismo que sumar su positivo. Entonces, 3 - (-9) se convierte en 3 + 9."
+      },
+      "correcta": 12,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 8.93,
+      "tokens": 110,
+      "tokens_por_segundo": 12.9,
+      "ejercicio": {
+        "expresion": "1 * (-6)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 1 por -6?",
+        "respuesta": -6,
+        "opciones": [
+          2,
+          -6,
+          -5,
+          5
+        ],
+        "pista": "El resultado es negativo y se obtiene multiplicando 1 por 6.",
+        "explicacion": "Multiplicar cualquier número por 1 no cambia su valor. Así, 1 * (-6) es igual a -6."
+      },
+      "correcta": -6,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "multiplicacion",
+      "segundos": 7.4,
+      "tokens": 93,
+      "tokens_por_segundo": 12.9,
+      "ejercicio": {
+        "expresion": "3 * (-9)",
+        "enunciado": "¿Cuál es el resultado de multiplicar 3 por -9?",
+        "respuesta": -27,
+        "opciones": [
+          54,
+          -27,
+          27,
+          -54
+        ],
+        "pista": "Multiplicar un número positivo por un negativo da un resultado negativo.",
+        "explicacion": "Multiplicar 3 por -9 da -27."
+      },
+      "correcta": -27,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 9.39,
+      "tokens": 116,
+      "tokens_por_segundo": 13.1,
+      "ejercicio": {
+        "expresion": "-6 / (-6)",
+        "enunciado": "¿Cuál es el resultado de dividir -6 entre -6?",
+        "respuesta": 1,
+        "opciones": [
+          2,
+          -1,
+          0,
+          -3
+        ],
+        "pista": "El resultado es un número positivo porque dividir dos números negativos da un número positivo.",
+        "explicacion": "Dividir dos números con el mismo valor pero signos opuestos resulta en un número positivo. Por lo tanto, -6 dividido por -6 es igual a 1."
+      },
+      "correcta": 1,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "division",
+      "segundos": 7.96,
+      "tokens": 101,
+      "tokens_por_segundo": 13.0,
+      "ejercicio": {
+        "expresion": "-27 / (-9)",
+        "enunciado": "¿Qué número es el resultado de dividir -27 entre -9?",
+        "respuesta": 3,
+        "opciones": [
+          2,
+          4,
+          5,
+          -6
+        ],
+        "pista": "Cuando divides un número negativo entre otro negativo, el resultado es positivo.",
+        "explicacion": "Dividir -27 entre -9 nos da un número positivo. El cociente es 3."
+      },
+      "correcta": 3,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 8.94,
+      "tokens": 109,
+      "tokens_por_segundo": 13.1,
+      "ejercicio": {
+        "expresion": "1 + (-11)",
+        "enunciado": "Juan tiene 1 dólar. Perdió 11 dólares en un día. ¿Cuánto le queda?",
+        "respuesta": -10,
+        "opciones": [
+          -20,
+          -9,
+          -11,
+          -15
+        ],
+        "pista": "Sumar el número positivo con el negativo",
+        "explicacion": "Para saber cuánto le queda al Juan, sumamos 1 dólar con -11 dólares. El resultado es -10 dólares."
+      },
+      "correcta": -10,
+      "errores": [
+        "la respuesta correcta no está en las opciones"
+      ],
+      "avisos": [],
+      "repetido": false
+    },
+    {
+      "modelo": "phi4-mini:latest",
+      "plantilla": "problema",
+      "segundos": 8.83,
+      "tokens": 108,
+      "tokens_por_segundo": 12.5,
+      "ejercicio": {
+        "expresion": "6 + (-17)",
+        "enunciado": "Tienes 6 dólares en el bolsillo. Pierdes 17 dólares en una tienda. ¿Cuánto dinero tienes ahora?",
+        "respuesta": -11,
+        "opciones": [
+          5,
+          -11,
+          -12,
+          -13
+        ],
+        "pista": "Sumas dos cantidades de dinero.",
+        "explicacion": "Pides 6 dólares. Pierdes 17 dólares. Calcula la diferencia: 6 - 17."
+      },
+      "correcta": -11,
+      "errores": [],
+      "avisos": [],
+      "repetido": false
+    }
+  ]
+}

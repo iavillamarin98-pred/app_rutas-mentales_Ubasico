@@ -1,0 +1,63 @@
+[
+  {
+    "forma": "escena",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 20.4,
+    "problemas": [
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": -4,
+    "cambio": 6,
+    "descripcion": "El dibujo muestra una línea numérica con un punto que comienza en -4 y se mueve hacia la derecha hasta 2, representando un aumento de temperatura."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 14.2,
+    "problemas": [
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": 3,
+    "cambio": -5,
+    "descripcion": "El dibujo muestra una línea numérica con un punto de inicio en el número 3. Desde allí, se mueve hacia la izquierda a través de cinco unidades, representando la bajada del ascensor."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 22.5,
+    "problemas": [],
+    "tipo": "mar",
+    "inicio": -2,
+    "cambio": -3,
+    "descripcion": "El dibujo muestra una línea numérica con un punto que comienza a 2 metros bajo el nivel del mar, representado por el número -2. Desde este punto, el dibujo indica un movimiento hacia abajo de 3 metros adicionales, mostrando una flecha que se dirige hacia la izquierda, hacia números más negativos, para representar la disminución en la altura."
+  },
+  {
+    "forma": "svg",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 29.2,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\" viewBox=\"0 0 300 300\" style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n  <rect width=\"100%\" height=\"100%\" fill=\"white\" />\n  <text x=\"10\" y=\"30\">La temperatura es de -4 grados.</text>\n  <text x=\"10\" y=\"60\">Sube 6 grados.</text>\n  <text x=\"10\" y=\"90\">¿Qué temperatura hay ahora?</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 41.8,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\" viewBox=\"0 0 300 300\" xmlns:xlink=\"http://www.w3.org/1999/xlink\">\n  <style>\n    .text {\n      font-family: Arial, sans-serif;\n      font-size: 20px;\n      fill: black;\n    }\n  </style>\n  <rect width=\"100%\" height=\"100%\" fill=\"white\" />\n  <text x=\"50\" y=\"40\" class=\"text\">Estás en el piso 3.</text>\n  <text x=\"50\" y=\"80\" class=\"text\">El ascensor baja 5 pisos.</text>\n  <text x=\"50\" y=\"120\" class=\"text\">¿A qué piso llegas?</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 35.0,
+    "problemas": [],
+    "svg": "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"300\" height=\"300\" viewBox=\"0 0 300 300\" style=\"font-family: Arial, sans-serif; font-size: 14px;\">\n  <rect width=\"100%\" height=\"100%\" fill=\"lightblue\" />\n  <text x=\"10\" y=\"20\" fill=\"black\">Un buzo está a 2 metros bajo el agua.</text>\n  <text x=\"10\" y=\"40\" fill=\"black\">Baja 3 metros más.</text>\n  <text x=\"10\" y=\"60\" fill=\"black\">¿Dónde está?</text>\n</svg>"
+  }
+]

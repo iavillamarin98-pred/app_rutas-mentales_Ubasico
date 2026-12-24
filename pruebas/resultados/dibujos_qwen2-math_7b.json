@@ -1,0 +1,68 @@
+[
+  {
+    "forma": "escena",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 8.3,
+    "problemas": [
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": -4,
+    "cambio": 6,
+    "descripcion": "La temperatura sube 6 grados, pasando de -4 a 2 grados."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 2.0,
+    "problemas": [],
+    "tipo": "ascensor",
+    "inicio": 3,
+    "cambio": -5,
+    "descripcion": "Llegas al piso 3 al bajar 5 pisos del ascensor."
+  },
+  {
+    "forma": "escena",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 2.0,
+    "problemas": [
+      "las cantidades no son las del ejercicio",
+      "tipo de dibujo equivocado"
+    ],
+    "tipo": "recta",
+    "inicio": 2,
+    "cambio": -3,
+    "descripcion": "El buzo sube 2 metros y luego baja 3 metros, finalmente está a -1 metro."
+  },
+  {
+    "forma": "svg",
+    "enunciado": "La temperatura es de -4 grados. Sube 6 grados. ¿Qué temperatura hay ahora?",
+    "expresion": "-4 + 6",
+    "segundos": 25.6,
+    "problemas": [
+      "SVG roto: not well-formed (invalid token): line 5, column 46"
+    ],
+    "svg": "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' >\n  <text x='100' y='280' font-family='Arial' font-size='36' fill='blue' >-4</text>\n  <text x='100' y='240' font-family='Arial' font-size='36' fill='blue' >Sube 6 grados</text>\n  <text x='100' y='200' font-family='Arial' font-size='36' fill='blue' >¿Qué temperatura hay ahora?</text>\n  <circle r='50' cx='150' cy='150' fill='red' }\n  <text x='200' y='150' font-family='Arial' font-size='36' fill='red' >6</text>\n  <circle r='50' cx='150' cy='100' fill='blue' }\n  <text x='200' y='100' font-family='Arial' font-size='36' fill='blue' >-4</text>\n  <circle r='50' cx='150' cy='50' fill='green' }\n  <text x='200' y='50' font-family='Arial' font-size='36' fill='green' >2</text>\n  <circle r='50' cx='100' cy='150' fill='green' }\n  <text x='140' y='150' font-family='Arial' font-size='36' fill='green' >4</text>\n  <circle r='50' cx='200' cy='150' fill='green' }\n  <text x='160' y='150' font-family='Arial' font-size='36' fill='green' >10</text>\n  <circle r='50' cx='150' cy='75' fill='yellow' }\n  <text x='150' y='75' font-family='Arial' font-size='36' fill='yellow' >12</text>\n  <circle r='50' cx='150' cy='225' fill='yellow' }\n  <text x='150' y='225' font-family='Arial' font-size='36' fill='yellow' >18</text>\n  <circle r='50' cx='100' cy='250' fill='yellow' }\n  <text x='140' y='250' font-family='Arial' font-size='36' fill='yellow' >22</text>\n  <circle r='50' cx='200' cy='250' fill='yellow' }\n  <text x='160' y='250' font-family='Arial' font-size='36' fill='yellow' >26</text>\n  <circle r='50' cx='150' cy='300' fill='yellow' }\n  <text x='150' y='300' font-family='Arial' font-size='36' fill='yellow' >30</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Estás en el piso 3. El ascensor baja 5 pisos. ¿A qué piso llegas?",
+    "expresion": "3 + (-5)",
+    "segundos": 5.5,
+    "problemas": [],
+    "svg": "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' >\n  <text x='100' y='280' font-family='Arial' font-size='24' fill='black' >Piso 3</text>\n  <text x='100' y='240' font-family='Arial' font-size='24' fill='black' >Baja 5 pisos</text>\n  <text x='100' y='200' font-family='Arial' font-size='24' fill='black' >¿A qué piso llegas？</text>\n</svg>"
+  },
+  {
+    "forma": "svg",
+    "enunciado": "Un buzo está a 2 metros bajo el agua. Baja 3 metros más. ¿Dónde está?",
+    "expresion": "-2 + (-3)",
+    "segundos": 7.0,
+    "problemas": [
+      "SVG roto: not well-formed (invalid token): line 2, column 57"
+    ],
+    "svg": "<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300' >\n  <rect x='0' y='0' width='300' height='300' fill='blue' }\n  <text x='150' y='250' font-size='20' fill='white' >Bajo la superficie del agua</text>\n  <text x='150' y='220' font-size='20' fill='white' >2 metros</text>\n  <text x='150' y='190' font-size='20' fill='white' >Baja 3 metros más</text>\n  <text x='150' y='160' font-size='20' fill='white' >Está a 5 metros bajo el agua</text>\n</svg>"
+  }
+]
