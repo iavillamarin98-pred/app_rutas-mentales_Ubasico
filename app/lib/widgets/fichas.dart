@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../pantallas/reto.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 
@@ -18,7 +19,16 @@ class FichasDeSaldo extends StatelessWidget {
       runSpacing: 12,
       children: [
         _Ficha(Icons.local_fire_department, 'Racha', sesion.cuenta['racha'], Colores.coral),
-        _Ficha(Icons.paid, 'Dracmas', sesion.cuenta['dracmas'], Colores.amarillo),
+        if (sesion.reto == null)
+          _Ficha(Icons.paid, 'Dracmas', sesion.cuenta['dracmas'], Colores.amarillo)
+        else
+          // El total es la respuesta del reto: en su lugar va el botón para resolverlo.
+          FilledButton.icon(
+            onPressed: () => abrirReto(context, sesion),
+            style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
+            icon: const Icon(Icons.paid),
+            label: const Text('Reto de dracmas'),
+          ),
       ],
     ),
   );

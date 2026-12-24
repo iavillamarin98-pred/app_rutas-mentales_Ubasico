@@ -40,11 +40,13 @@ class Api {
     required String correo,
     required String contrasena,
     required String codigo,
+    required String grado,
   }) async => await _pedir('POST', '/cuentas/estudiantes', {
     'apodo': apodo,
     'correo': correo,
     'contrasena': contrasena,
     'codigo': codigo,
+    'grado': grado,
   });
 
   Future<Map<String, dynamic>> iniciarSesion(String usuario, String contrasena) async =>
@@ -70,7 +72,13 @@ class Api {
   Future<Map<String, dynamic>> elegirCompanero(String companero) async =>
       await _pedir('PATCH', '/yo/perfil', {'companero': companero});
 
-  /// Las islas en el orden del mapa, con los ejercicios resueltos en cada una.
+  /// Los grados escolares. No necesita sesión: se usa antes de registrarse.
+  Future<List<dynamic>> grados() async => await _pedir('GET', '/grados');
+
+  Future<Map<String, dynamic>> cambiarGrado(String grado) async =>
+      await _pedir('PATCH', '/yo/perfil', {'grado': grado});
+
+  /// Las islas de su grado en el orden del mapa, con los ejercicios resueltos en cada una.
   Future<List<dynamic>> miAvance() async => await _pedir('GET', '/yo/avance');
 
   Future<List<dynamic>> misCursos() async => await _pedir('GET', '/inscripciones');
@@ -99,7 +107,28 @@ class Api {
   Future<Map<String, dynamic>> pedirPista(int id) async =>
       await _pedir('POST', '/ejercicios/$id/pista');
 
-  Future<dynamic> _pedir(String metodo, String ruta, [Map<String, dynamic>? datos]) async {
+  /// El reto de dracmas sin responder, o null.
+  Future<Map<String, dynamic>?> retoPendiente() async =>
+      (await _pedir('GET', '/retos/pendiente'))['reto'];
+
+  Future<Map<String, dynamic>> responderReto(int id, int total) async =>
+      await _pedir('POST', '/retos/$id/respuesta', {'total': total});
+
+  Future<List<dynamic>> verTienda() async => (await _pedir('GET', '/tienda'))['articulos'];
+
+  Future<Map<String, dynamic>> comprar(String articulo) async =>
+      await _pedir('POST', '/tienda/${Uri.encodeComponent(articulo)}/compra');
+
+  /// Reemplaza el avatar completo: hay que enviar todas sus partes.
+  Future<Map<String, dynamic>> cambiarAvatar(Map<String, dynamic> avatar) async =>
+      await _pedir('PATCH', '/yo/perfil', {'avatar': avatar});
+
+  Future<dynamic> _pedir(
+    String metodo,
+    String ruta, [
+    Map<String, dynamic>? datos,
+    Duration espera = const Duration(seconds: 20),
+  ]) async {
     final pedido = http.Request(metodo, Uri.parse('$direccion$ruta'));
     if (token != null) pedido.headers['Authorization'] = 'Bearer $token';
     if (datos != null) {
@@ -110,10 +139,7 @@ class Api {
     final int codigo;
     final Object? contenido;
     try {
-      final respuesta = await _cliente
-          .send(pedido)
-          .then(http.Response.fromStream)
-          .timeout(const Duration(seconds: 20));
+      final respuesta = await _cliente.send(pedido).then(http.Response.fromStream).timeout(espera);
       codigo = respuesta.statusCode;
       // utf8.decode: así las tildes y la ñ llegan bien.
       final texto = utf8.decode(respuesta.bodyBytes);

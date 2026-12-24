@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tema.dart';
+import 'articulos.dart';
 
 /// Los tres compañeros. El nombre de cada uno es el que espera el backend.
 enum Companero {
@@ -19,21 +20,29 @@ enum Companero {
 
 /// Dibujo provisional del compañero, hecho con figuras simples.
 class DibujoCompanero extends StatelessWidget {
-  const DibujoCompanero(this.companero, {super.key, this.tamano = 88});
+  const DibujoCompanero(this.companero, {super.key, this.tamano = 88, this.accesorio});
 
   final Companero companero;
   final double tamano;
 
+  /// Lo que lleva puesto de la tienda.
+  final Articulo? accesorio;
+
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
-    child: CustomPaint(size: Size.square(tamano), painter: _Pintor(companero)),
+    child: CustomPaint(size: Size.square(tamano), painter: _Pintor(companero, accesorio)),
   );
 }
 
+/// Pinta al compañero en una hoja de 100 x 100, para ponerlo dentro de otra escena.
+void pintarCompanero(Canvas canvas, Companero companero, Articulo? accesorio) =>
+    _Pintor(companero, accesorio).paint(canvas, const Size.square(100));
+
 class _Pintor extends CustomPainter {
-  const _Pintor(this.companero);
+  const _Pintor(this.companero, this.accesorio);
 
   final Companero companero;
+  final Articulo? accesorio;
 
   static const _lila = Color(0xFFA48BD8);
   static const _naranja = Color(0xFFF2B27A);
@@ -129,8 +138,10 @@ class _Pintor extends CustomPainter {
           canvas.drawLine(Offset(70, y), Offset(86, y + 1), linea);
         }
     }
+    if (accesorio case final accesorio?) pintarAccesorio(canvas, companero, accesorio);
   }
 
   @override
-  bool shouldRepaint(_Pintor anterior) => anterior.companero != companero;
+  bool shouldRepaint(_Pintor anterior) =>
+      anterior.companero != companero || anterior.accesorio != accesorio;
 }

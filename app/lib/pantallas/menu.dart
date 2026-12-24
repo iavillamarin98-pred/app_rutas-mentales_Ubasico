@@ -5,7 +5,6 @@ import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/carga.dart';
 import '../widgets/fichas.dart';
-import '../widgets/islas.dart';
 import 'ejercicio.dart';
 import 'mapa.dart';
 import 'perfil.dart';
@@ -71,7 +70,7 @@ class _PantallaDelMenuState extends State<PantallaDelMenu> {
                   alAbrirIsla: _abrirIsla,
                   alAbrir: _abrir,
                 ),
-                2 => const Tienda(),
+                2 => Tienda(widget.sesion),
                 _ => Perfil(widget.sesion, conAvance: _conAvance, alAbrir: _abrir),
               },
             ],

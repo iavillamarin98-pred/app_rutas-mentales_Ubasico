@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/sesion.dart';
 import '../widgets/escena_barco.dart';
 import 'ingreso.dart';
+import 'grado.dart';
 import 'registro.dart';
 
 class PantallaDeBienvenida extends StatelessWidget {
@@ -35,7 +36,17 @@ class PantallaDeBienvenida extends StatelessWidget {
               const Text('Cada isla guarda un misterio. ¿Me ayudas a resolverlo?'),
               const SizedBox(height: 24),
               FilledButton(
-                onPressed: () => abrir(PantallaDeRegistro(sesion)),
+                onPressed: () => abrir(
+                  Builder(
+                    builder: (context) => PantallaDeGrado(
+                      sesion,
+                      alElegir: (grado) => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(builder: (_) => PantallaDeRegistro(sesion, grado)),
+                      ),
+                    ),
+                  ),
+                ),
                 child: const Text('Empezar'),
               ),
               const SizedBox(height: 12),

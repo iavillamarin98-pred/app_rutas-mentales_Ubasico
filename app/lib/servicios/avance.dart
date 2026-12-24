@@ -1,25 +1,60 @@
-import '../widgets/islas.dart';
+import 'dart:ui' show Color;
 
-/// Lo que el estudiante lleva resuelto en cada isla, según el backend.
-class Avance {
-  Avance(List<dynamic> filas) : _porTema = {for (final fila in filas) fila['tema'] as String: fila};
+/// Una isla del mapa. El tema, los nombres y el avance vienen del backend; el color, de la app.
+class Isla {
+  Isla(Map<String, dynamic> fila, this.color)
+    : tema = fila['tema'],
+      nombre = fila['nombre'],
+      lugar = fila['lugar'],
+      simbolo = fila['simbolo'],
+      abierta = fila['abierta'],
+      resueltos = fila['resueltos'],
+      alPrimerIntento = fila['al_primer_intento'];
 
-  /// Ejercicios resueltos para ganar la medalla de una isla.
+  /// Ejercicios resueltos para ganar la medalla.
   static const paraMedalla = 5;
 
-  final Map<String, dynamic> _porTema;
+  /// Nombre que usa el backend.
+  final String tema;
+  final String nombre;
+  final String lugar;
+  final String simbolo;
+  final Color color;
 
-  int resueltos(Isla isla) => _porTema[isla.tema]?['resueltos'] as int? ?? 0;
+  /// false = todavía no tiene ejercicios.
+  final bool abierta;
+  final int resueltos;
+  final int alPrimerIntento;
 
-  int alPrimerIntento(Isla isla) => _porTema[isla.tema]?['al_primer_intento'] as int? ?? 0;
+  bool get tieneMedalla => resueltos >= paraMedalla;
+}
 
-  bool tieneMedalla(Isla isla) => resueltos(isla) >= paraMedalla;
+/// Las islas del grado del estudiante, en el orden del mapa. Cada grado tiene las suyas.
+class Avance {
+  Avance(List<dynamic> filas)
+    : islas = [for (final (i, fila) in filas.indexed) Isla(fila, _colores[i % _colores.length])];
 
-  int get visitadas => Isla.values.where((isla) => resueltos(isla) > 0).length;
+  static const _colores = [
+    Color(0xFFBFDCC3),
+    Color(0xFFD9CCF3),
+    Color(0xFFF7DE9A),
+    Color(0xFFF6C8B8),
+    Color(0xFFBBD8F0),
+  ];
+
+  final List<Isla> islas;
+
+  Iterable<Isla> get abiertas => islas.where((isla) => isla.abierta);
+
+  int get visitadas => islas.where((isla) => isla.resueltos > 0).length;
 
   /// Dónde conviene seguir: la primera isla sin medalla. Con todas, la menos practicada.
-  Isla get siguiente => Isla.values.firstWhere(
-    (isla) => !tieneMedalla(isla),
-    orElse: () => Isla.values.reduce((a, b) => resueltos(b) < resueltos(a) ? b : a),
-  );
+  /// null si todavía no hay islas abiertas.
+  Isla? get siguiente {
+    if (abiertas.isEmpty) return null;
+    return abiertas.firstWhere(
+      (isla) => !isla.tieneMedalla,
+      orElse: () => abiertas.reduce((a, b) => b.resueltos < a.resueltos ? b : a),
+    );
+  }
 }

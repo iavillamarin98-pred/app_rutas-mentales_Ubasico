@@ -3,10 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
+import '../widgets/articulos.dart';
 import '../widgets/dibujo_companero.dart';
-import '../widgets/islas.dart';
 import '../widgets/tarjeta.dart';
 import 'companero.dart';
+import 'grado.dart';
 import 'menu.dart';
 
 /// Quién es, sus logros y su cuenta.
@@ -28,7 +29,14 @@ class Perfil extends StatelessWidget {
           color: Colores.lila,
           child: Column(
             children: [
-              if (companero != null) DibujoCompanero(companero, tamano: 150),
+              if (companero != null)
+                Center(
+                  child: DibujoCompanero(
+                    companero,
+                    tamano: 150,
+                    accesorio: Articulo.puesto(sesion.cuenta, TipoDeArticulo.accesorio),
+                  ),
+                ).conFondo(Articulo.puesto(sesion.cuenta, TipoDeArticulo.fondo)),
               const SizedBox(height: 12),
               Semantics(
                 header: true,
@@ -48,16 +56,32 @@ class Perfil extends StatelessWidget {
           onPressed: () => alAbrir(PantallaDeCompanero(sesion)),
           child: const Text('Cambiar compañero'),
         ),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => alAbrir(
+            Builder(
+              builder: (context) => PantallaDeGrado(
+                sesion,
+                actual: sesion.cuenta['grado'] as String?,
+                alElegir: (grado) async {
+                  await sesion.cambiarGrado(grado);
+                  if (context.mounted) Navigator.pop(context);
+                },
+              ),
+            ),
+          ),
+          child: const Text('Cambiar mi grado'),
+        ),
         const SizedBox(height: 28),
         Semantics(header: true, child: Text('Tus logros', style: letras.headlineMedium)),
         const SizedBox(height: 8),
-        const Text('Gana una medalla en cada isla. Resuelve ${Avance.paraMedalla} ejercicios.'),
+        const Text('Gana una medalla en cada isla. Resuelve ${Isla.paraMedalla} ejercicios.'),
         const SizedBox(height: 16),
         conAvance(
           (avance) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              for (final isla in Isla.values) ...[_Logro(isla, avance), const SizedBox(height: 16)],
+              for (final isla in avance.islas) ...[_Logro(isla), const SizedBox(height: 16)],
             ],
           ),
         ),
@@ -69,16 +93,15 @@ class Perfil extends StatelessWidget {
 }
 
 class _Logro extends StatelessWidget {
-  const _Logro(this.isla, this.avance);
+  const _Logro(this.isla);
 
   final Isla isla;
-  final Avance avance;
 
   @override
   Widget build(BuildContext context) {
-    final ganada = avance.tieneMedalla(isla);
-    final resueltos = avance.resueltos(isla);
-    final alPrimero = avance.alPrimerIntento(isla);
+    final ganada = isla.tieneMedalla;
+    final resueltos = isla.resueltos;
+    final alPrimero = isla.alPrimerIntento;
     return MergeSemantics(
       child: Tarjeta(
         color: ganada ? isla.color : Colores.tarjeta,
@@ -94,7 +117,7 @@ class _Logro extends StatelessWidget {
                   Text(
                     ganada
                         ? '¡Medalla ganada! $resueltos resueltos'
-                        : '$resueltos de ${Avance.paraMedalla} resueltos',
+                        : '$resueltos de ${Isla.paraMedalla} resueltos',
                   ),
                   if (alPrimero > 0) Text('Al primer intento: $alPrimero'),
                 ],

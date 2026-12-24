@@ -1,15 +1,20 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
 import '../tema.dart';
-import 'islas.dart';
+import 'articulos.dart';
 import 'tarjeta.dart';
 
 /// El mar con las islas, unidas por la ruta del barco.
 class RutaDeIslas extends StatelessWidget {
-  const RutaDeIslas(this.avance, {super.key, required this.alTocar});
+  const RutaDeIslas(this.avance, {super.key, required this.alTocar, this.barco});
 
   final Avance avance;
+
+  /// El barco comprado en la tienda. null = el que tienen todos.
+  final Articulo? barco;
   final void Function(Isla isla) alTocar;
 
   @override
@@ -24,27 +29,20 @@ class RutaDeIslas extends StatelessWidget {
       ),
       child: Column(
         children: [
-          for (final isla in Isla.values)
+          for (final (i, isla) in avance.islas.indexed)
             _Parada(
               simbolo: isla.simbolo,
-              color: isla.color,
+              color: isla.abierta ? isla.color : const Color(0xFFDDD6C8),
               nombre: isla.nombre,
-              detalle: _resueltos(avance.resueltos(isla)),
-              alaIzquierda: isla.index.isEven,
-              primera: isla.index == 0,
+              detalle: isla.abierta ? _resueltos(isla.resueltos) : 'Muy pronto',
+              alaIzquierda: i.isEven,
+              primera: i == 0,
+              ultima: i == avance.islas.length - 1,
               aqui: isla == siguiente,
-              medalla: avance.tieneMedalla(isla),
-              alTocar: () => alTocar(isla),
+              barco: barco,
+              medalla: isla.tieneMedalla,
+              alTocar: isla.abierta ? () => alTocar(isla) : null,
             ),
-          // Polinomios se ve en el mapa, pero queda para 9.º.
-          _Parada(
-            simbolo: 'x²',
-            color: const Color(0xFFDDD6C8),
-            nombre: 'Polinomios',
-            detalle: 'Se abre en 9.º',
-            alaIzquierda: Isla.values.length.isEven,
-            ultima: true,
-          ),
         ],
       ),
     );
@@ -67,6 +65,7 @@ class _Parada extends StatelessWidget {
     this.primera = false,
     this.ultima = false,
     this.aqui = false,
+    this.barco,
     this.medalla = false,
     this.alTocar,
   });
@@ -81,6 +80,7 @@ class _Parada extends StatelessWidget {
 
   /// La isla donde conviene seguir.
   final bool aqui;
+  final Articulo? barco;
   final bool medalla;
 
   /// null = isla cerrada.
@@ -95,7 +95,7 @@ class _Parada extends StatelessWidget {
         onTap: alTocar,
         child: CustomPaint(
           size: const Size(_ancho, 96),
-          painter: _PintorDeIsla(simbolo, color, medalla: medalla),
+          painter: _PintorDeIsla(simbolo, color, medalla: medalla, aqui: aqui, barco: barco),
         ),
       ),
     );
@@ -178,11 +178,19 @@ class _PintorDeRuta extends CustomPainter {
 
 /// Una isla con arena, una colina del color del tema y su símbolo.
 class _PintorDeIsla extends CustomPainter {
-  const _PintorDeIsla(this.simbolo, this.color, {required this.medalla});
+  const _PintorDeIsla(
+    this.simbolo,
+    this.color, {
+    required this.medalla,
+    required this.aqui,
+    required this.barco,
+  });
 
   final String simbolo;
   final Color color;
   final bool medalla;
+  final bool aqui;
+  final Articulo? barco;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -236,8 +244,25 @@ class _PintorDeIsla extends CustomPainter {
       ),
       textDirection: TextDirection.ltr,
     )..layout();
-    texto.paint(canvas, Offset(52 - texto.width / 2, 48 - texto.height / 2));
+    // Un símbolo largo, como ( )², se achica para que quepa en la colina.
+    final escala = min(1.0, 56 / texto.width);
+    canvas
+      ..save()
+      ..translate(52, 48)
+      ..scale(escala);
+    texto.paint(canvas, Offset(-texto.width / 2, -texto.height / 2));
+    canvas.restore();
     texto.dispose();
+
+    // El barco espera en la isla donde conviene seguir.
+    if (aqui) {
+      canvas
+        ..save()
+        ..translate(-4, 56)
+        ..scale(0.4);
+      pintarBarco(canvas, barco);
+      canvas.restore();
+    }
 
     if (medalla) {
       figura(
@@ -256,5 +281,9 @@ class _PintorDeIsla extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorDeIsla anterior) =>
-      anterior.simbolo != simbolo || anterior.color != color || anterior.medalla != medalla;
+      anterior.simbolo != simbolo ||
+      anterior.color != color ||
+      anterior.medalla != medalla ||
+      anterior.aqui != aqui ||
+      anterior.barco != barco;
 }

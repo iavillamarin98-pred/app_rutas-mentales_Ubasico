@@ -33,7 +33,6 @@ void main() {
     await abrir(tester, backendNormal, token: 'abc');
     expect(find.textContaining('3 ejercicios resueltos'), findsOneWidget);
     expect(find.textContaining('Aún no empiezas'), findsNWidgets(4));
-    expect(find.text('Polinomios'), findsOneWidget);
     expect(find.text('Tu ruta: 1 de 5 islas visitadas'), findsOneWidget);
   });
 
@@ -54,8 +53,8 @@ void main() {
     await abrir(tester, (pedido) {
       if (pedido.url.path == '/yo/avance') {
         return responder(200, [
-          {'tema': 'enteros', 'resueltos': 5, 'al_primer_intento': 4},
-          {'tema': 'valores', 'resueltos': 2, 'al_primer_intento': 0},
+          isla('enteros', resueltos: 5, alPrimero: 4),
+          isla('valores', resueltos: 2),
         ]);
       }
       return backendNormal(pedido);
@@ -74,7 +73,8 @@ void main() {
     await abrir(tester, (pedido) {
       if (pedido.url.path == '/yo/avance') {
         return responder(200, [
-          {'tema': 'enteros', 'resueltos': 5, 'al_primer_intento': 4},
+          isla('enteros', resueltos: 5, alPrimero: 4),
+          isla('lenguaje_algebraico'),
         ]);
       }
       return backendNormal(pedido);
@@ -87,10 +87,40 @@ void main() {
   testWidgets('el botón atrás del celular vuelve primero al mapa', (tester) async {
     await abrir(tester, backendNormal, token: 'abc');
     await tocar(tester, 'Tienda');
-    expect(find.textContaining('muy pronto'), findsOneWidget);
+    expect(find.textContaining('Elige una isla'), findsNothing);
     await tester.binding.handlePopRoute();
     await tester.pumpAndSettle();
     expect(find.textContaining('Elige una isla'), findsOneWidget);
+  });
+
+  testWidgets('cambiar de grado trae otras islas, cerradas si aún no tienen ejercicios', (
+    tester,
+  ) async {
+    var grado = '8egb';
+    await abrir(tester, (pedido) {
+      if (pedido.method == 'PATCH') {
+        expect(jsonDecode(pedido.body), {'grado': '9egb'});
+        grado = '9egb';
+        return responder(200, {'grado': grado});
+      }
+      if (grado == '9egb' && pedido.url.path == '/yo/avance') {
+        return responder(200, [isla('polinomios', abierta: false)]);
+      }
+      return backendNormal(pedido);
+    }, token: 'abc');
+    await tocar(tester, 'Perfil');
+    await tocar(tester, 'Cambiar mi grado');
+    await tocar(tester, '9.º EGB');
+    await tocar(tester, 'Mapa');
+    expect(find.text('Muy pronto'), findsOneWidget);
+    expect(find.text('Tu ruta: 0 de 1 isla visitada'), findsOneWidget);
+    expect(find.textContaining('abren muy pronto'), findsOneWidget);
+
+    // Una isla cerrada no abre nada.
+    await tocar(tester, 'Polinomios');
+    expect(find.text('Muy pronto'), findsOneWidget);
+    await tocar(tester, 'Práctica');
+    expect(find.textContaining('abren muy pronto'), findsOneWidget);
   });
 
   // Un tutor con un curso de código ABC234.

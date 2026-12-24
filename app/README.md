@@ -47,16 +47,19 @@ app/
 │   ├── servicios/
 │   │   ├── api.dart            Único lugar que envía pedidos al backend
 │   │   ├── sesion.dart         Sabe quién entró y recuerda la sesión
-│   │   └── avance.dart         Lo resuelto en cada isla y las medallas
+│   │   └── avance.dart         Las islas del grado, lo resuelto y las medallas
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
 │   │   ├── codigo.dart         Casilla del código y botón para pedir otro
 │   │   ├── aristoteles.dart    Aristóteles y su globo de diálogo
+│   │   ├── resolver_ejercicio.dart  Opciones, pistas y resultado de un ejercicio
+│   │   ├── trazos.dart         Trazos que comparten los dibujos
 │   │   ├── texto_con_x.dart    Pinta la x siempre de azul
 │   │   ├── carga.dart          Espera, error y volver a probar
 │   │   ├── fichas.dart         Racha y dracmas
+│   │   ├── articulos.dart      Dibujos de la tienda: accesorios, fondos y barcos
 │   │   ├── dracmas.dart        Lo ganado o perdido en una respuesta
-│   │   ├── islas.dart          Las cinco islas y su tarjeta
+│   │   ├── islas.dart          Tarjeta de una isla
 │   │   ├── ruta_de_islas.dart  El mar con las islas dibujadas
 │   │   ├── tarjeta.dart        Tarjeta con borde y sombra
 │   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
@@ -64,6 +67,7 @@ app/
 │   └── pantallas/
 │       ├── bienvenida.dart     Empezar o Ya tengo cuenta
 │       ├── registro.dart       Apodo, Gmail, contraseña y código del correo
+│       ├── grado.dart          Elegir el grado escolar, de 8.º a bachillerato
 │       ├── ingreso.dart        Entrar con apodo o correo
 │       ├── recuperacion.dart   Código por correo y contraseña nueva
 │       ├── inicio.dart         Decide qué ve cada persona al entrar
@@ -71,15 +75,17 @@ app/
 │       ├── menu.dart           Menú de abajo: Mapa, Práctica, Tienda y Perfil
 │       ├── mapa.dart           Saludo, avance y mar con las islas
 │       ├── practica.dart       Isla recomendada y cursos
-│       ├── tienda.dart         Aviso de que abre pronto
+│       ├── tienda.dart         Artículos: comprar, usar y dejar de usar
 │       ├── perfil.dart         Compañero, logros y cerrar sesión
-│       ├── ejercicio.dart      Ejercicio, pistas y resultado
+│       ├── reto.dart           Reto de dracmas cada 5 ejercicios
+│       ├── ejercicio.dart      Practicar una isla, un ejercicio tras otro
 │       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
-    └── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
+    ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
+    └── reto_test.dart          Pruebas del reto de dracmas y la tienda
 ```
 
 ## Ejecutar las pruebas

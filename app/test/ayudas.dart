@@ -29,11 +29,32 @@ const cuentaDeAna = {
   'tipo': 'estudiante',
   'dracmas': 40,
   'racha': 2,
+  'grado': '8egb',
   'companero': 'sofia',
   'avatar': <String, dynamic>{},
 };
 
 const temas = ['enteros', 'lenguaje_algebraico', 'terminos_semejantes', 'valores', 'balanza'];
+
+/// Una isla como la envía el backend.
+Map<String, dynamic> isla(
+  String tema, {
+  int resueltos = 0,
+  int alPrimero = 0,
+  bool abierta = true,
+}) => {
+  'tema': tema,
+  'nombre': switch (tema) {
+    'lenguaje_algebraico' => 'Lenguaje algebraico',
+    'terminos_semejantes' => 'Términos semejantes',
+    _ => tema[0].toUpperCase() + tema.substring(1),
+  },
+  'lugar': 'Un lugar',
+  'simbolo': '( )²',
+  'abierta': abierta,
+  'resueltos': resueltos,
+  'al_primer_intento': alPrimero,
+};
 
 late List<String> pedidos;
 late AlmacenDeMentira almacen;
@@ -70,9 +91,14 @@ Future<void> escribir(WidgetTester tester, List<String> textos) async {
 http.Response backendNormal(http.Request pedido) => switch (pedido.url.path) {
   '/yo' => responder(200, cuentaDeAna),
   '/yo/avance' => responder(200, [
-    for (final tema in temas)
-      {'tema': tema, 'resueltos': tema == 'enteros' ? 3 : 0, 'al_primer_intento': 0},
+    for (final tema in temas) isla(tema, resueltos: tema == 'enteros' ? 3 : 0),
   ]),
+  '/grados' => responder(200, [
+    {'id': '8egb', 'nombre': '8.º EGB'},
+    {'id': '9egb', 'nombre': '9.º EGB'},
+  ]),
+  '/retos/pendiente' => responder(200, {'reto': null}),
+  '/tienda' => responder(200, {'dracmas': 40, 'articulos': []}),
   '/recuperacion' || '/cuentas/codigo' => responder(202, {'mensaje': 'ok'}),
   '/sesiones/actual' => http.Response('', 204),
   _ => responder(201, {'token': 'abc', 'tipo': 'estudiante'}),

@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
 import '../widgets/formulario.dart';
@@ -122,11 +123,18 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
 }
 
 /// Elegir la isla para practicar con los ejercicios de un curso.
-class PantallaDeTemasDelCurso extends StatelessWidget {
+class PantallaDeTemasDelCurso extends StatefulWidget {
   const PantallaDeTemasDelCurso(this.sesion, this.curso, {super.key});
 
   final Sesion sesion;
   final Map<String, dynamic> curso;
+
+  @override
+  State<PantallaDeTemasDelCurso> createState() => _PantallaDeTemasDelCursoState();
+}
+
+class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
+  late Future<List<dynamic>> _avance = widget.sesion.api.miAvance();
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -139,21 +147,38 @@ class PantallaDeTemasDelCurso extends StatelessWidget {
           children: [
             Semantics(
               header: true,
-              child: Text('${curso['curso']}', style: Theme.of(context).textTheme.headlineMedium),
+              child: Text(
+                '${widget.curso['curso']}',
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
             ),
             const SizedBox(height: 8),
             const Text('Elige una isla para practicar en este curso.'),
             const SizedBox(height: 16),
-            for (final isla in Isla.values)
-              TarjetaDeIsla(
-                isla,
-                alTocar: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(
-                    builder: (_) => PantallaDeEjercicio(sesion, isla, cursoId: curso['id'] as int),
-                  ),
-                ),
+            Carga(
+              pedido: _avance,
+              reintentar: () => setState(() {
+                _avance = widget.sesion.api.miAvance();
+              }),
+              mostrar: (filas) => Column(
+                children: [
+                  for (final isla in Avance(filas).abiertas)
+                    TarjetaDeIsla(
+                      isla,
+                      alTocar: () => Navigator.push(
+                        context,
+                        MaterialPageRoute<void>(
+                          builder: (_) => PantallaDeEjercicio(
+                            widget.sesion,
+                            isla,
+                            cursoId: widget.curso['id'] as int,
+                          ),
+                        ),
+                      ),
+                    ),
+                ],
               ),
+            ),
           ],
         ),
       ),

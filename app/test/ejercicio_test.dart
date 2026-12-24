@@ -24,9 +24,7 @@ class BackendConEjercicio {
         : jsonDecode(pedido.body) as Map<String, dynamic>;
     switch (pedido.url.path) {
       case '/yo/avance':
-        return responder(200, [
-          for (final tema in temas) {'tema': tema, 'resueltos': 0, 'al_primer_intento': 0},
-        ]);
+        return responder(200, [for (final tema in temas) isla(tema)]);
       case '/ejercicios/siguiente':
         entregados++;
         enviados.add(datos);

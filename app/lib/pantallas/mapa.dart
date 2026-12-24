@@ -1,10 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
+import '../widgets/articulos.dart';
 import '../widgets/dibujo_companero.dart';
-import '../widgets/islas.dart';
 import '../widgets/ruta_de_islas.dart';
 import '../widgets/tarjeta.dart';
 import 'menu.dart';
@@ -25,7 +26,13 @@ class Mapa extends StatelessWidget {
       children: [
         Row(
           children: [
-            if (companero != null) ...[DibujoCompanero(companero), const SizedBox(width: 16)],
+            if (companero != null) ...[
+              DibujoCompanero(
+                companero,
+                accesorio: Articulo.puesto(sesion.cuenta, TipoDeArticulo.accesorio),
+              ),
+              const SizedBox(width: 16),
+            ],
             Expanded(
               child: Semantics(
                 header: true,
@@ -38,15 +45,23 @@ class Mapa extends StatelessWidget {
           ],
         ),
         const SizedBox(height: 16),
-        const AristotelesDice('¿Qué misterio resolvemos hoy? Elige una isla.'),
-        const SizedBox(height: 16),
         conAvance(
           (avance) => Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _Ruta(avance.visitadas),
+              AristotelesDice(
+                avance.siguiente == null
+                    ? 'Las islas de tu grado abren muy pronto. Puedes cambiar de grado en Perfil.'
+                    : '¿Qué misterio resolvemos hoy? Elige una isla.',
+              ),
+              const SizedBox(height: 16),
+              _Ruta(avance),
               const SizedBox(height: 20),
-              RutaDeIslas(avance, alTocar: alAbrirIsla),
+              RutaDeIslas(
+                avance,
+                barco: Articulo.puesto(sesion.cuenta, TipoDeArticulo.barco),
+                alTocar: alAbrirIsla,
+              ),
             ],
           ),
         ),
@@ -57,9 +72,9 @@ class Mapa extends StatelessWidget {
 
 /// Cuántas islas ya empezó. Es solo su progreso: no se compara con nadie.
 class _Ruta extends StatelessWidget {
-  const _Ruta(this.empezadas);
+  const _Ruta(this.avance);
 
-  final int empezadas;
+  final Avance avance;
 
   @override
   Widget build(BuildContext context) => Tarjeta(
@@ -68,7 +83,8 @@ class _Ruta extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Tu ruta: $empezadas de ${Isla.values.length} islas visitadas',
+          'Tu ruta: ${avance.visitadas} de ${avance.islas.length} '
+          '${avance.islas.length == 1 ? 'isla visitada' : 'islas visitadas'}',
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: 10),
@@ -83,7 +99,7 @@ class _Ruta extends StatelessWidget {
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
-              widthFactor: empezadas / Isla.values.length,
+              widthFactor: avance.visitadas / avance.islas.length,
               child: const ColoredBox(color: Colores.azul, child: SizedBox.expand()),
             ),
           ),

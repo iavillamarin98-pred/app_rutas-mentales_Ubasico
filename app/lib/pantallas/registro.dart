@@ -4,11 +4,12 @@ import '../servicios/sesion.dart';
 import '../widgets/codigo.dart';
 import '../widgets/formulario.dart';
 
-/// Paso 1: elegir apodo, correo y contraseña.
+/// Paso 1, después de elegir el grado: apodo, correo y contraseña.
 class PantallaDeRegistro extends StatefulWidget {
-  const PantallaDeRegistro(this.sesion, {super.key});
+  const PantallaDeRegistro(this.sesion, this.grado, {super.key});
 
   final Sesion sesion;
+  final String grado;
 
   @override
   State<PantallaDeRegistro> createState() => _PantallaDeRegistroState();
@@ -38,6 +39,7 @@ class _PantallaDeRegistroState extends State<PantallaDeRegistro> {
           apodo: _apodo.text.trim(),
           correo: correo,
           contrasena: _contrasena.text,
+          grado: widget.grado,
         ),
       ),
     );
@@ -86,12 +88,14 @@ class PantallaParaConfirmarCorreo extends StatefulWidget {
     required this.apodo,
     required this.correo,
     required this.contrasena,
+    required this.grado,
   });
 
   final Sesion sesion;
   final String apodo;
   final String correo;
   final String contrasena;
+  final String grado;
 
   @override
   State<PantallaParaConfirmarCorreo> createState() => _PantallaParaConfirmarCorreoState();
@@ -117,6 +121,7 @@ class _PantallaParaConfirmarCorreoState extends State<PantallaParaConfirmarCorre
       apodo: widget.apodo,
       correo: widget.correo,
       contrasena: widget.contrasena,
+      grado: widget.grado,
       codigo: _codigo.text.trim(),
     ),
     extra: BotonDeReenvio(() => widget.sesion.api.pedirCodigoDeRegistro(widget.correo)),

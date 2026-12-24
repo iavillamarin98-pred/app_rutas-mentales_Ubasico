@@ -1,4 +1,6 @@
 // Prueba las pantallas de cuentas con un backend de mentira: no necesita Docker.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -7,13 +9,21 @@ import 'ayudas.dart';
 
 void main() {
   testWidgets('registrarse guarda la sesión, y salir la borra', (tester) async {
-    await abrir(tester, backendNormal);
+    String? grado;
+    await abrir(tester, (pedido) {
+      if (pedido.url.path == '/cuentas/estudiantes') {
+        grado = (jsonDecode(pedido.body) as Map)['grado'] as String?;
+      }
+      return backendNormal(pedido);
+    });
     await tocar(tester, 'Empezar');
+    await tocar(tester, '9.º EGB');
     await escribir(tester, ['ana', 'ana@gmail.com', 'secreta123']);
     await tocar(tester, 'Continuar');
     await escribir(tester, ['123456']);
     await tocar(tester, 'Crear mi cuenta');
 
+    expect(grado, '9egb');
     expect(find.text('¡Hola, ana!'), findsOneWidget);
     expect(find.text('Dracmas: 40'), findsOneWidget);
     expect(almacen.token, 'abc');
@@ -27,26 +37,30 @@ void main() {
   testWidgets('los datos incompletos no se envían', (tester) async {
     await abrir(tester, backendNormal);
     await tocar(tester, 'Empezar');
+    await tocar(tester, '9.º EGB');
     await escribir(tester, ['a b', 'ana', '123']);
     await tocar(tester, 'Continuar');
 
     expect(find.text('Escribe 8 letras o números, o más.'), findsOneWidget);
-    expect(pedidos, isEmpty);
+    expect(pedidos, ['GET /grados']);
   });
 
   testWidgets('un correo que no es Gmail se explica en español', (tester) async {
     await abrir(
       tester,
-      (_) => responder(422, {
-        'detail': [
-          {
-            'loc': ['body', 'correo'],
-            'msg': 'Value error',
-          },
-        ],
-      }),
+      (pedido) => pedido.method == 'GET'
+          ? backendNormal(pedido)
+          : responder(422, {
+              'detail': [
+                {
+                  'loc': ['body', 'correo'],
+                  'msg': 'Value error',
+                },
+              ],
+            }),
     );
     await tocar(tester, 'Empezar');
+    await tocar(tester, '9.º EGB');
     await escribir(tester, ['ana', 'ana@otro.com', 'secreta123']);
     await tocar(tester, 'Continuar');
 
@@ -61,6 +75,7 @@ void main() {
       return backendNormal(pedido);
     });
     await tocar(tester, 'Empezar');
+    await tocar(tester, '9.º EGB');
     await escribir(tester, ['ana', 'ana@gmail.com', 'secreta123']);
     await tocar(tester, 'Continuar');
     await escribir(tester, ['123456']);
@@ -80,6 +95,7 @@ void main() {
   testWidgets('pedir otro código se activa después de 60 segundos', (tester) async {
     await abrir(tester, backendNormal);
     await tocar(tester, 'Empezar');
+    await tocar(tester, '9.º EGB');
     await escribir(tester, ['ana', 'ana@gmail.com', 'secreta123']);
     await tocar(tester, 'Continuar');
     expect(find.text('Pedir otro código'), findsNothing);
@@ -116,6 +132,7 @@ void main() {
       'POST /recuperacion',
       'POST /recuperacion/confirmar',
       'GET /yo',
+      'GET /retos/pendiente',
       'GET /yo/avance',
     ]);
   });

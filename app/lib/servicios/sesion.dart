@@ -42,6 +42,10 @@ class Sesion extends ChangeNotifier {
   /// Lo que responde GET /yo: usuario, tipo, dracmas, racha...
   Map<String, dynamic> cuenta = const {};
 
+  /// Reto de dracmas sin responder: {id, cuenta, premio}. Mientras exista, las pantallas
+  /// no muestran el total de dracmas, porque es la respuesta.
+  Map<String, dynamic>? reto;
+
   /// Al abrir la app: si había una sesión guardada, entra sin pedir la contraseña.
   Future<void> recuperar() async {
     _cambiar(Estado.cargando);
@@ -53,7 +57,7 @@ class Sesion extends ChangeNotifier {
     }
     if (api.token == null) return _cambiar(Estado.fuera);
     try {
-      cuenta = await api.miCuenta();
+      await _leerCuenta();
       _cambiar(Estado.dentro);
     } on ErrorDeApi catch (error) {
       // Sin internet no se borra la sesión: se ofrece volver a probar.
@@ -67,12 +71,14 @@ class Sesion extends ChangeNotifier {
     required String correo,
     required String contrasena,
     required String codigo,
+    required String grado,
   }) async => _entrar(
     await api.registrarEstudiante(
       apodo: apodo,
       correo: correo,
       contrasena: contrasena,
       codigo: codigo,
+      grado: grado,
     ),
   );
 
@@ -92,17 +98,47 @@ class Sesion extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<void> cambiarGrado(String grado) async {
+    cuenta = {...cuenta, ...await api.cambiarGrado(grado)};
+    notifyListeners();
+  }
+
   /// Responde y actualiza los dracmas y la racha en todas las pantallas.
   Future<Map<String, dynamic>> responder(int id, String respuesta, {int? segundos}) async {
     final resultado = await api.responder(id, respuesta, segundos: segundos);
     cuenta = {...cuenta, 'dracmas': resultado['dracmas'], 'racha': resultado['racha']};
+    reto = resultado['reto'] ?? reto;
     notifyListeners();
     return resultado;
   }
 
+  /// Solo hay un intento. El backend decide si acertó y cuánto cambia el saldo.
+  Future<Map<String, dynamic>> responderReto(int total) async {
+    final resultado = await api.responderReto(reto!['id'] as int, total);
+    cuenta = {...cuenta, 'dracmas': resultado['dracmas']};
+    reto = null;
+    notifyListeners();
+    return resultado;
+  }
+
+  Future<void> comprar(String articulo) async {
+    final resultado = await api.comprar(articulo);
+    cuenta = {...cuenta, 'dracmas': resultado['dracmas']};
+    notifyListeners();
+  }
+
+  /// Se pone un artículo de la tienda. Con articulo = null, se quita el que tenía.
+  Future<void> usar(String tipo, String? articulo) async {
+    final avatar = {...cuenta['avatar'] as Map<String, dynamic>? ?? const <String, dynamic>{}}
+      ..remove(tipo);
+    if (articulo != null) avatar[tipo] = articulo;
+    cuenta = {...cuenta, ...await api.cambiarAvatar(avatar)};
+    notifyListeners();
+  }
+
   /// Vuelve a leer la cuenta, sin mostrar la pantalla de carga.
   Future<void> refrescar() async {
-    cuenta = await api.miCuenta();
+    await _leerCuenta();
     notifyListeners();
   }
 
@@ -113,6 +149,13 @@ class Sesion extends ChangeNotifier {
       // Aunque no haya internet, en este celular la sesión se cierra igual.
     }
     await _olvidar();
+  }
+
+  Future<void> _leerCuenta() async {
+    final nueva = await api.miCuenta();
+    // Un tutor no tiene retos.
+    reto = nueva['tipo'] == 'estudiante' ? await api.retoPendiente() : null;
+    cuenta = nueva;
   }
 
   Future<void> _entrar(Map<String, dynamic> respuesta) async {
@@ -126,6 +169,7 @@ class Sesion extends ChangeNotifier {
   Future<void> _olvidar() async {
     api.token = null;
     cuenta = const {};
+    reto = null;
     await _almacen.borrar();
     _cambiar(Estado.fuera);
   }

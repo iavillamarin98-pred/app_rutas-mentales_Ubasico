@@ -1,44 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/avance.dart';
 import '../tema.dart';
 import 'tarjeta.dart';
 
-/// Las cinco islas de 8.º, en el orden del mapa. El tema es el nombre que usa el backend.
-enum Isla {
-  enteros('enteros', 'Enteros', 'Colina de los signos', '±', Color(0xFFBFDCC3)),
-  lenguaje(
-    'lenguaje_algebraico',
-    'Lenguaje algebraico',
-    'Bahía de las letras',
-    'x',
-    Color(0xFFD9CCF3),
-  ),
-  terminos(
-    'terminos_semejantes',
-    'Términos semejantes',
-    'Valle de las parejas',
-    '2x',
-    Color(0xFFF7DE9A),
-  ),
-  valores('valores', 'Valores', 'Mirador de los valores', '#', Color(0xFFF6C8B8)),
-  balanza('balanza', 'Balanza', 'La balanza mágica', '=', Color(0xFFBBD8F0));
-
-  const Isla(this.tema, this.nombre, this.lugar, this.simbolo, this.color);
-
-  final String tema;
-  final String nombre;
-  final String lugar;
-  final String simbolo;
-  final Color color;
-}
-
-/// Una isla que se puede tocar. El avance es opcional.
+/// Una isla que se puede tocar.
 class TarjetaDeIsla extends StatelessWidget {
-  const TarjetaDeIsla(this.isla, {super.key, required this.alTocar, this.avance});
+  const TarjetaDeIsla(this.isla, {super.key, required this.alTocar});
 
   final Isla isla;
   final VoidCallback alTocar;
-  final String? avance;
 
   @override
   Widget build(BuildContext context) => Padding(
@@ -47,7 +18,7 @@ class TarjetaDeIsla extends StatelessWidget {
       alTocar: alTocar,
       child: _Contenido(
         nombre: isla.nombre,
-        detalle: avance == null ? isla.lugar : '${isla.lugar}\n$avance',
+        detalle: isla.lugar,
         simbolo: isla.simbolo,
         color: isla.color,
         icono: Icons.arrow_forward,
@@ -86,10 +57,16 @@ class _Contenido extends StatelessWidget {
               border: Border.all(color: Colores.marino, width: 2),
             ),
             // El símbolo es un dibujo: no crece con la letra del celular.
-            child: Text(
-              simbolo,
-              textScaler: TextScaler.noScaling,
-              style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+            child: Padding(
+              padding: const EdgeInsets.all(6),
+              child: FittedBox(
+                fit: BoxFit.scaleDown,
+                child: Text(
+                  simbolo,
+                  textScaler: TextScaler.noScaling,
+                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                ),
+              ),
             ),
           ),
         ),

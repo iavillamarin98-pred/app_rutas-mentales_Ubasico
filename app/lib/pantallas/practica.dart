@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../widgets/islas.dart';
 import 'cursos.dart';
@@ -31,7 +32,10 @@ class Practica extends StatelessWidget {
         Text('Te toca practicar', style: letras.titleLarge),
         const SizedBox(height: 12),
         conAvance(
-          (avance) => TarjetaDeIsla(avance.siguiente, alTocar: () => alAbrirIsla(avance.siguiente)),
+          (avance) => switch (avance.siguiente) {
+            null => const Text('Las islas de tu grado abren muy pronto.'),
+            final isla => TarjetaDeIsla(isla, alTocar: () => alAbrirIsla(isla)),
+          },
         ),
         const SizedBox(height: 16),
         Text('Con tu curso', style: letras.titleLarge),
