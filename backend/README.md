@@ -14,6 +14,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 8 | Chat del tutor con la IA por curso | Hecha |
 | 9 | Límite de intentos al iniciar sesión | Hecha |
 | 10 | Correo y recuperación de la cuenta | Hecha |
+| 11 | Perfil del estudiante y avance por isla | Hecha |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -221,6 +222,17 @@ docker compose logs --tail 20 backend
 4. Ejecuta `docker compose up -d backend`.
 
 La clave va solo en el `.env`, que no se sube a GitHub. No la compartas en ningún chat.
+
+## Parte 11: perfil y avance
+
+En `app/perfil.py`, solo para estudiantes:
+
+| Ruta | Para qué |
+| --- | --- |
+| `PATCH /yo/perfil` | Guardar `companero`, `avatar` o `configuracion`; se envía solo lo que cambia |
+| `GET /yo/avance` | Ejercicios resueltos en cada isla, en el orden del mapa |
+
+Cada campo enviado reemplaza al anterior completo. Se leen también en `GET /yo`.
 
 ## Probarlo
 

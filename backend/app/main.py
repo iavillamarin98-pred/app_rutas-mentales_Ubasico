@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
 
-from app import chat, cuentas, cursos, ejercicios, recuperacion, reportes, respuestas
+from app import chat, cuentas, cursos, ejercicios, perfil, recuperacion, reportes, respuestas
 from app.banco import generador
 from app.base_de_datos import aplicar_migraciones
 from app.config import configuracion
@@ -25,6 +25,7 @@ async def al_arrancar(app: FastAPI):
 app = FastAPI(title="Aristóteles y el Mundo Algebraico", lifespan=al_arrancar)
 app.include_router(cuentas.rutas)
 app.include_router(recuperacion.rutas)
+app.include_router(perfil.rutas)
 app.include_router(cursos.rutas)
 app.include_router(ejercicios.rutas)
 app.include_router(respuestas.rutas)
