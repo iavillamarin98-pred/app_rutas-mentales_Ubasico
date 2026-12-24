@@ -4,7 +4,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
 
-from app import chat, cuentas, cursos, ejercicios, historias, perfil, recuperacion, reportes
+from app import asistente, chat, cuentas, cursos, ejercicios, historias, perfil, recuperacion, reportes
 from app import respuestas, retos, tienda
 from app.banco import generador
 from app.base_de_datos import aplicar_migraciones
@@ -35,6 +35,7 @@ app.include_router(retos.rutas)
 app.include_router(tienda.rutas)
 app.include_router(reportes.rutas)
 app.include_router(chat.rutas)
+app.include_router(asistente.rutas)
 
 
 @app.get("/salud")

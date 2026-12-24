@@ -102,7 +102,8 @@ def comprar(cliente, quien, articulo):
 def test_comprar(cliente, bd, luna):
     dar(bd, 40)
     tienda = cliente.get("/tienda", headers=luna).json()
-    assert tienda["dracmas"] == 40 and tienda["articulos"][0] == {
+    assert tienda["dracmas"] == 40 and len(tienda["articulos"]) == 9
+    assert tienda["articulos"][0] == {
         "id": "gafas", "nombre": "Gafas", "tipo": "accesorio", "precio": 15, "es_mio": False}
     assert comprar(cliente, luna, "gafas").json() == {"dracmas": 25}
     assert "Ya tienes" in comprar(cliente, luna, "gafas").json()["detail"]

@@ -19,6 +19,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
 | 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 9.º |
+| 16 | Chat del estudiante | Hecha |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -317,6 +318,21 @@ cursos de los tutores.
 | `GET /yo/avance` | El mapa del grado: nombre, lugar, símbolo, si está abierta y lo resuelto |
 
 Una isla sin ejercicios aparece cerrada y se abre sola cuando los tenga.
+
+## Parte 16: chat "Pregúntale a Aristóteles"
+
+En `app/asistente.py` y `app/migraciones/017_asistente.sql`:
+
+| Ruta (de estudiante) | Para qué |
+| --- | --- |
+| `POST /asistente` | Preguntar; con `ejercicio_id` si tiene un ejercicio abierto |
+| `GET /asistente` | Ver la conversación |
+| `DELETE /asistente` | Borrarla |
+
+- No da resultados: la IA no recibe la respuesta correcta y Python revisa lo que escribe.
+- Si alguien cuenta que está mal o en peligro, recibe un texto fijo que le anima a hablar con un
+  adulto de confianza. Si escribe datos personales, se le avisa. Ninguno de los dos se guarda.
+- Se guardan los últimos 40 mensajes. Ningún tutor los ve.
 
 ## Probarlo
 
