@@ -45,7 +45,7 @@ def _expresion(coeficiente: int, numero: int = 0) -> str:
     return f"{x} {'+' if numero > 0 else '-'} {abs(numero)}"
 
 
-def _simplificar(expresion: str) -> str:
+def simplificar(expresion: str) -> str:
     forma, n = separar(expresion, TODAS)
     coeficiente = n["a"] - n["b"] if "-" in forma else n["a"] + n["b"]
     return _expresion(coeficiente, n.get("c", 0))
@@ -60,7 +60,7 @@ def mensaje(expresion: str, parametros: dict) -> str:
 
 
 def verificar(propuesta: dict, expresion: str, parametros: dict) -> tuple[str, list[str]]:
-    correcta = _simplificar(expresion)
+    correcta = simplificar(expresion)
     if not equivalentes(correcta, expresion):  # SymPy también revisa nuestra cuenta
         raise ValueError("la simplificación de Python no coincide con SymPy")
     errores = revisar_enunciado(propuesta["enunciado"], numeros(expresion))
@@ -94,8 +94,8 @@ def crear_opciones(expresion: str, respuesta: str) -> list[str]:
             _expresion(a * b),            # multiplicar en vez de juntar
         ]
     confusiones += [_expresion(bien + 1, c), _expresion(bien + 2, c), _expresion(bien + 3, c)]
-    return armar_opciones(_simplificar(expresion), confusiones, equivalentes)
+    return armar_opciones(simplificar(expresion), confusiones, equivalentes)
 
 
 def resolver(expresion: str) -> str:
-    return f"{para_mostrar(expresion)} = {para_mostrar(_simplificar(expresion))}"
+    return f"{para_mostrar(expresion)} = {para_mostrar(simplificar(expresion))}"

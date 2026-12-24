@@ -21,11 +21,12 @@ NIVELES = {"facil": 1, "normal": None, "dificil": 2}
 SIN_ADAPTACIONES = {"dificultad": "normal", "max_pistas": None, "sin_tiempo": False}
 
 
+# Las cinco islas del mapa. Los mismos nombres que en TEMAS (banco.py).
+Tema = Literal["enteros", "lenguaje_algebraico", "terminos_semejantes", "valores", "balanza"]
+
+
 class PedidoDeEjercicio(BaseModel):
-    # Las cinco islas del mapa. Los mismos nombres que en TEMAS (banco.py).
-    tema: Literal[
-        "enteros", "lenguaje_algebraico", "terminos_semejantes", "valores", "balanza"
-    ]
+    tema: Tema
     # Sin curso = estudia por su cuenta.
     curso_id: int | None = None
 
@@ -55,18 +56,18 @@ def pedir_ejercicio(
 
     # Si dejó uno sin resolver (por ejemplo, cerró la app), sigue con ese.
     pendiente = conexion.execute(
-        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones,
-                  jsonb_array_length(p.pistas) AS pistas
+        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones, p.pistas
              FROM asignaciones a
              JOIN ejercicios e ON e.id = a.ejercicio_id
              JOIN plantillas p ON p.id = e.plantilla_id
             WHERE a.estudiante_id = %s AND a.resuelta_en IS NULL
               AND a.curso_id IS NOT DISTINCT FROM %s AND p.tema = %s
+              AND p.historia_id IS NULL
             ORDER BY a.id LIMIT 1""",
         (estudiante["id"], pedido.curso_id, pedido.tema),
     ).fetchone()
     if pendiente:
-        return _para_la_app(pedido, pendiente, adaptaciones)
+        return para_la_app(pedido.tema, pendiente, adaptaciones)
 
     ejercicio = conexion.execute(
         """
@@ -78,7 +79,7 @@ def pedir_ejercicio(
                    JOIN cursos c ON c.id = curso_id AND c.tipo = 'privado'
              WHERE mia.estudiante_id = %(estudiante)s
         )
-        SELECT e.id, e.enunciado, e.opciones, jsonb_array_length(p.pistas) AS pistas,
+        SELECT e.id, e.enunciado, e.opciones, p.pistas,
                (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos
           FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id
          WHERE e.plantilla_id = ANY(%(plantillas)s)
@@ -115,22 +116,24 @@ def pedir_ejercicio(
            VALUES (%s, %s, %s) RETURNING id""",
         (ejercicio["id"], estudiante["id"], pedido.curso_id),
     ).fetchone()
-    return _para_la_app(
-        pedido, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones
+    return para_la_app(
+        pedido.tema, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones
     )
 
 
-def _para_la_app(pedido: PedidoDeEjercicio, ejercicio: dict, adaptaciones: dict) -> dict:
+def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict) -> dict:
     # La respuesta correcta NO se envía: la app no debe conocerla antes de tiempo.
-    maximo = adaptaciones["max_pistas"]
-    pistas = ejercicio["pistas"] if maximo is None else min(ejercicio["pistas"], maximo)
+    # [:None] deja la lista completa.
+    pistas = ejercicio["pistas"][: adaptaciones["max_pistas"]]
     return {
         "id": ejercicio["id"],
-        "tema": pedido.tema,
+        "tema": tema,
         "enunciado": ejercicio["enunciado"],
         "opciones": ejercicio["opciones"],
         "pistas_usadas": ejercicio["pistas_usadas"],
-        "pistas_en_total": pistas,
+        # El texto de las que ya pidió, por si cerró la app.
+        "pistas_vistas": pistas[: ejercicio["pistas_usadas"]],
+        "pistas_en_total": len(pistas),
         "sin_tiempo": adaptaciones["sin_tiempo"],
     }
 
@@ -142,7 +145,7 @@ def _plantillas_para(conexion: Conexion, pedido: PedidoDeEjercicio) -> list[dict
     Para cambiar esa decisión, se cambia solo esta función.
     """
     consulta = """SELECT id, requiere_revision FROM plantillas
-                   WHERE estado = 'activa' AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
+                   WHERE estado = 'activa' AND historia_id IS NULL AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
     if pedido.curso_id is not None:
         del_curso = conexion.execute(consulta, (pedido.tema, pedido.curso_id)).fetchall()
         abierto = conexion.execute(

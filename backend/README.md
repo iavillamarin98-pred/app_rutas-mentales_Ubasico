@@ -16,6 +16,8 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 10 | Correo y recuperación de la cuenta | Hecha |
 | 11 | Perfil del estudiante y avance por isla | Hecha |
 | 12 | Código para confirmar el correo al registrarse | Hecha |
+| 13 | Reto de dracmas y tienda | Hecha |
+| 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -254,6 +256,47 @@ Así nadie puede registrarse con el correo de otra persona.
 
 Se envía un código por minuto y cinco al día por correo. Cinco fallos lo anulan. Si el correo
 ya tiene cuenta, la app no lo dice: se avisa en el propio correo.
+
+## Parte 13: reto de dracmas y tienda
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/014_retos.sql` y `app/retos.py` | El reto de sumar las dracmas |
+| `app/migraciones/015_tienda.sql` y `app/tienda.py` | Artículos y compras |
+
+| Ruta (todas de estudiante) | Para qué |
+| --- | --- |
+| `GET /retos/pendiente` | Retomar un reto sin responder |
+| `POST /retos/{reto_id}/respuesta` | Enviar el total |
+| `GET /tienda` | Ver los artículos y cuáles ya son suyos |
+| `POST /tienda/{articulo_id}/compra` | Comprar |
+
+Cada 5 ejercicios resueltos, la respuesta del ejercicio trae un `reto` como `95 + 65`: lo que
+tenía más lo que ganó en esos 5. Si acierta gana un 25 % de lo ganado; si falla lo pierde, sin
+bajar de 0. Un bloque sin ganancia no tiene reto.
+
+Para vender algo más, agrega una fila en `articulos` con una migración nueva.
+
+## Parte 14: historias
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/013_historias.sql` | Tablas `historias` y `aventuras`; cada escena es una plantilla |
+| `app/aventura.py` | Piezas que se dibujan, operaciones de cada escena y lo que se pide a la IA |
+| `app/historias.py` | Las rutas |
+
+| Ruta (de estudiante) | Para qué |
+| --- | --- |
+| `POST /historias/siguiente` | Empezar una historia de una isla, o seguir la que dejó a medias |
+| `GET /historias/{id}` | Volver a pedirla después de responder |
+
+La IA escribe la narración. Python escribe la frase con los números y las cantidades del dibujo a
+partir del ejercicio, así que coinciden. Cada estudiante recibe otros números. Ninguna historia
+llega sin que la apruebes:
+
+```powershell
+docker compose exec backend python -m app.revisar
+```
 
 ## Probarlo
 

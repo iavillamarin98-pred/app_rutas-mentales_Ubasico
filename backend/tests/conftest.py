@@ -48,8 +48,11 @@ def cliente(servidor):
         conexion.execute("DELETE FROM ejercicios")
         conexion.execute(
             """DELETE FROM plantillas
-                WHERE curso_id IN (SELECT id FROM cursos WHERE tipo = 'privado')"""
+                WHERE curso_id IN (SELECT id FROM cursos WHERE tipo = 'privado')
+                   OR historia_id IS NOT NULL"""
         )
+        conexion.execute("DELETE FROM aventuras")
+        conexion.execute("DELETE FROM historias")
         conexion.execute("DELETE FROM usuarios")
         conexion.execute("DELETE FROM codigos_de_correo")
     return servidor

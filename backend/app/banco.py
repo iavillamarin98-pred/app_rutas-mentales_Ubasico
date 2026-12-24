@@ -12,25 +12,21 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, valores
+from app import aventura, ia
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
 
 registro = logging.getLogger("uvicorn.error")
 
-# Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea aquí
-# y otra en ejercicios.py, y una migración con sus plantillas.
-TEMAS = {
-    "enteros": enteros,
-    "lenguaje_algebraico": lenguaje_algebraico,
-    "terminos_semejantes": terminos_semejantes,
-    "valores": valores,
-    "balanza": balanza,
-}
+# Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea en
+# aventura.py y otra en ejercicios.py, y una migración con sus plantillas.
+TEMAS = aventura.MODULOS
 
 SEGUNDOS_TRAS_UN_ERROR = 30
 SEGUNDOS_SI_SE_AGOTA = 3600
 SEGUNDOS_SIN_TRABAJO = 60
+# Cuántas historias de cada tema esperan revisión. Al revisar una, se escribe otra.
+HISTORIAS_POR_REVISAR = 2
 
 INSTRUCCIONES = """Eres Aristóteles, un profesor amable de matemáticas de 8.º EGB en Ecuador.
 Redactas ejercicios para estudiantes con discapacidad intelectual leve.
@@ -111,10 +107,22 @@ def plantillas_con_reserva() -> list[dict]:
                        AND NOT EXISTS (SELECT 1 FROM asignaciones a WHERE a.ejercicio_id = e.id)
                    ) AS reserva
               FROM plantillas p
-             WHERE p.estado = 'activa'
+             WHERE p.estado = 'activa' AND p.historia_id IS NULL
              ORDER BY reserva, p.id
             """
         ).fetchall()
+
+
+def temas_sin_historias() -> list[str]:
+    """Temas con pocas historias esperando revisión, primero el que menos tiene."""
+    with abrir_conexion() as conexion:
+        filas = conexion.execute(
+            """SELECT tema, count(*) AS n FROM historias
+                WHERE estado = 'por_revisar' GROUP BY tema"""
+        ).fetchall()
+    cuantas = {fila["tema"]: fila["n"] for fila in filas}
+    faltan = [tema for tema in TEMAS if cuantas.get(tema, 0) < HISTORIAS_POR_REVISAR]
+    return sorted(faltan, key=lambda tema: cuantas.get(tema, 0))
 
 
 class Generador(threading.Thread):
@@ -126,7 +134,8 @@ class Generador(threading.Thread):
         self._terminar = False
         # Parejas (plantilla, nivel). Nivel None = cualquiera.
         self._urgentes: set[tuple[int, int | None]] = set()
-        self._en_pausa: dict[int, float] = {}
+        # Hasta cuándo descansa cada plantilla (por su id) o cada tema de historias.
+        self._en_pausa: dict[int | str, float] = {}
 
     def pedir_mas(self, plantilla_ids: list[int], nivel: int | None = None) -> None:
         """Lo llama la ruta de ejercicios cuando a alguien no le queda ninguno."""
@@ -162,6 +171,11 @@ class Generador(threading.Thread):
             (p, None) for p in listas if p["reserva"] < configuracion.reserva_por_plantilla
         ]
         if not faltan:
+            # Los ejercicios van primero. Las historias, cuando no hay nada más que hacer.
+            for tema in temas_sin_historias():
+                if self._en_pausa.get(tema, 0) <= ahora:
+                    self._escribir_historia(tema)
+                    return 0
             return SEGUNDOS_TRAS_UN_ERROR if self._en_pausa else SEGUNDOS_SIN_TRABAJO
 
         plantilla, nivel = faltan[0]
@@ -175,6 +189,14 @@ class Generador(threading.Thread):
         else:
             self._en_pausa.pop(plantilla["id"], None)
         return 0
+
+    def _escribir_historia(self, tema: str) -> None:
+        errores = aventura.escribir_historia(tema)
+        if errores:
+            registro.info("Historia descartada (%s): %s", tema, "; ".join(errores))
+            self._en_pausa[tema] = time.monotonic() + SEGUNDOS_TRAS_UN_ERROR
+        else:
+            self._en_pausa.pop(tema, None)
 
 
 generador = Generador()

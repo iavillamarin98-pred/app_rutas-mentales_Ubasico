@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
+from app.retos import anotar_en_el_bloque
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["respuestas"])
@@ -100,6 +101,8 @@ def responder(
             (-cambio, asignacion_id),
         )
 
+    reto = anotar_en_el_bloque(conexion, estudiante["id"], cambio, resuelto=correcto)
+
     return {
         "correcto": correcto,
         "mensaje": "¡Muy bien!" if correcto else "Casi. Inténtalo otra vez o pide una pista.",
@@ -108,6 +111,9 @@ def responder(
         "cambio_de_dracmas": cambio,
         "dracmas": saldo["dracmas"] + cambio,
         "racha": racha,
+        # Cada 5 ejercicios resueltos; si no toca, null. Ojo: "dracmas" ya es el resultado,
+        # así que la app muestra el reto antes que el saldo nuevo.
+        "reto": reto,
     }
 
 
