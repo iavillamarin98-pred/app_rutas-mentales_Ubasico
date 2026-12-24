@@ -1,17 +1,69 @@
-# aristoteles
+# App de Aristóteles y el Mundo Algebraico
 
-A new Flutter project.
+App en Flutter. Solo habla con el backend, nunca directo con Ollama.
 
-## Getting Started
+## Probarla en el emulador
 
-This project is a starting point for a Flutter application.
+1. Abre Docker Desktop. En la carpeta `aristoteles`, ejecuta `docker compose up -d`.
+2. Abre <http://localhost:8000/salud> y comprueba que diga `ok`.
+3. Entra en la carpeta de la app y mira el nombre de tu emulador:
 
-A few resources to get you started if this is your first Flutter project:
+   ```powershell
+   cd app
+   flutter emulators
+   ```
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+4. Enciende el emulador (cambia el nombre si el tuyo es otro) y ejecuta la app:
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+   ```powershell
+   flutter emulators --launch Medium_Phone_API_37.0
+   flutter run
+   ```
+
+Mientras la app está abierta, `r` aplica los cambios del código, `R` la reinicia y `q` la cierra.
+
+## Cambiar la dirección del backend
+
+Sin indicar nada, la app usa `http://10.0.2.2:8000`: dentro del emulador, esa dirección es tu laptop. Para un celular real o el miniservidor, la dirección se da al ejecutar o compilar, sin tocar el código:
+
+```powershell
+flutter run --dart-define=API_URL=http://192.168.1.20:8000
+flutter build apk --dart-define=API_URL=http://192.168.1.20:8000
+```
+
+Cambia `192.168.1.20` por la IP de tu laptop (`ipconfig`) o del servidor. El celular y la laptop deben estar en la misma red WiFi.
+
+La versión web todavía no puede usar el backend: falta que el backend dé permiso a páginas web (CORS).
+
+## Qué hay en cada archivo
+
+```
+app/
+├── lib/
+│   ├── main.dart               Arranca la app y elige la primera pantalla
+│   ├── configuracion.dart      Dirección del backend (API_URL)
+│   ├── tema.dart               Colores, tamaño de letra y forma de los botones
+│   ├── servicios/
+│   │   ├── api.dart            Único lugar que envía pedidos al backend
+│   │   └── sesion.dart         Sabe quién entró y recuerda la sesión
+│   ├── widgets/
+│   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
+│   │   ├── codigo.dart         Casilla del código y botón para pedir otro
+│   │   └── escena_barco.dart   Dibujo de la bienvenida
+│   └── pantallas/
+│       ├── bienvenida.dart     Empezar o Ya tengo cuenta
+│       ├── registro.dart       Apodo, Gmail, contraseña y código del correo
+│       ├── ingreso.dart        Entrar con apodo o correo
+│       ├── recuperacion.dart   Código por correo y contraseña nueva
+│       └── inicio.dart         Provisional, hasta tener el mapa
+└── test/
+    ├── ayudas.dart             Backend de mentira para las pruebas
+    └── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
+```
+
+## Ejecutar las pruebas
+
+```powershell
+flutter analyze
+flutter test
+```

@@ -1,0 +1,120 @@
+import 'dart:async';
+import 'dart:convert';
+
+import 'package:http/http.dart' as http;
+
+/// Un problema que se le puede explicar a la persona con palabras simples.
+class ErrorDeApi implements Exception {
+  const ErrorDeApi(this.mensaje, {this.codigo, this.campo});
+
+  final String mensaje;
+
+  /// Código HTTP, o null si no hubo respuesta del backend.
+  final int? codigo;
+
+  /// Nombre del dato que el backend no aceptó: "correo", "apodo"...
+  final String? campo;
+
+  bool get sesionVencida => codigo == 401;
+}
+
+/// Único lugar de la app que habla con el backend.
+class Api {
+  Api({required this.direccion, http.Client? cliente}) : _cliente = cliente ?? http.Client();
+
+  final String direccion;
+  final http.Client _cliente;
+
+  /// Pase que entrega el backend al iniciar sesión. Se envía en cada pedido.
+  String? token;
+
+  /// Envía un código a un correo que todavía no tiene cuenta.
+  Future<void> pedirCodigoDeRegistro(String correo) =>
+      _pedir('POST', '/cuentas/codigo', {'correo': correo});
+
+  Future<Map<String, dynamic>> registrarEstudiante({
+    required String apodo,
+    required String correo,
+    required String contrasena,
+    required String codigo,
+  }) async => await _pedir('POST', '/cuentas/estudiantes', {
+    'apodo': apodo,
+    'correo': correo,
+    'contrasena': contrasena,
+    'codigo': codigo,
+  });
+
+  Future<Map<String, dynamic>> iniciarSesion(String usuario, String contrasena) async =>
+      await _pedir('POST', '/sesiones', {'usuario': usuario, 'contrasena': contrasena});
+
+  Future<void> cerrarSesion() => _pedir('DELETE', '/sesiones/actual');
+
+  Future<Map<String, dynamic>> miCuenta() async => await _pedir('GET', '/yo');
+
+  Future<void> pedirCodigo(String correo) => _pedir('POST', '/recuperacion', {'correo': correo});
+
+  Future<Map<String, dynamic>> cambiarContrasena({
+    required String correo,
+    required String codigo,
+    required String contrasenaNueva,
+  }) async => await _pedir('POST', '/recuperacion/confirmar', {
+    'correo': correo,
+    'codigo': codigo,
+    'contrasena_nueva': contrasenaNueva,
+  });
+
+  Future<dynamic> _pedir(String metodo, String ruta, [Map<String, dynamic>? datos]) async {
+    final pedido = http.Request(metodo, Uri.parse('$direccion$ruta'));
+    if (token != null) pedido.headers['Authorization'] = 'Bearer $token';
+    if (datos != null) {
+      pedido.headers['Content-Type'] = 'application/json';
+      pedido.body = jsonEncode(datos);
+    }
+
+    final int codigo;
+    final Object? contenido;
+    try {
+      final respuesta = await _cliente
+          .send(pedido)
+          .then(http.Response.fromStream)
+          .timeout(const Duration(seconds: 20));
+      codigo = respuesta.statusCode;
+      // utf8.decode: así las tildes y la ñ llegan bien.
+      final texto = utf8.decode(respuesta.bodyBytes);
+      contenido = texto.isEmpty ? null : jsonDecode(texto);
+    } on http.ClientException {
+      throw const ErrorDeApi('No pudimos conectarnos. Revisa tu internet y vuelve a probar.');
+    } on TimeoutException {
+      throw const ErrorDeApi('Está tardando mucho. Vuelve a probar en un momento.');
+    } on FormatException {
+      throw const ErrorDeApi('Algo falló de nuestro lado. Vuelve a probar en un momento.');
+    }
+
+    if (codigo >= 200 && codigo < 300) {
+      return contenido;
+    }
+    throw _explicar(codigo, contenido);
+  }
+
+  static ErrorDeApi _explicar(int codigo, Object? contenido) {
+    final detalle = contenido is Map ? contenido['detail'] : null;
+    // Nuestros errores traen una frase ya escrita para la persona.
+    if (detalle is String && codigo < 500) return ErrorDeApi(detalle, codigo: codigo);
+
+    // Un 422 de FastAPI trae una lista en inglés: solo usamos qué dato falló.
+    if (codigo == 422 && detalle is List && detalle.isNotEmpty) {
+      final primero = detalle.first;
+      final lugar = primero is Map ? primero['loc'] : null;
+      final campo = lugar is List && lugar.isNotEmpty ? '${lugar.last}' : null;
+      final mensaje = switch (campo) {
+        'correo' => 'Usa un correo de Gmail. Ejemplo: nombre@gmail.com',
+        'apodo' => 'Usa de 3 a 20 letras o números, sin espacios.',
+        'codigo' => 'El código tiene 6 números.',
+        'contrasena' || 'contrasena_nueva' => 'Usa 8 letras o números, o más.',
+        _ => 'Revisa lo que escribiste y vuelve a probar.',
+      };
+      return ErrorDeApi(mensaje, codigo: codigo, campo: campo);
+    }
+    return ErrorDeApi('Algo falló de nuestro lado. Vuelve a probar en un momento.', codigo: codigo);
+  }
+}

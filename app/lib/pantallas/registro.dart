@@ -1,0 +1,125 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../servicios/sesion.dart';
+import '../widgets/codigo.dart';
+import '../widgets/formulario.dart';
+
+/// Paso 1: elegir apodo, correo y contraseña.
+class PantallaDeRegistro extends StatefulWidget {
+  const PantallaDeRegistro(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  State<PantallaDeRegistro> createState() => _PantallaDeRegistroState();
+}
+
+class _PantallaDeRegistroState extends State<PantallaDeRegistro> {
+  final _apodo = TextEditingController();
+  final _correo = TextEditingController();
+  final _contrasena = TextEditingController();
+
+  /// Correo al que ya le enviamos un código. Si la persona vuelve atrás solo para
+  /// cambiar el apodo, el mismo código sigue sirviendo.
+  String? _correoConCodigo;
+
+  Future<void> _continuar() async {
+    final correo = _correo.text.trim();
+    if (correo != _correoConCodigo) {
+      await widget.sesion.api.pedirCodigoDeRegistro(correo);
+      _correoConCodigo = correo;
+    }
+    if (!mounted) return;
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(
+        builder: (_) => PantallaParaConfirmarCorreo(
+          widget.sesion,
+          apodo: _apodo.text.trim(),
+          correo: correo,
+          contrasena: _contrasena.text,
+        ),
+      ),
+    );
+  }
+
+  @override
+  void dispose() {
+    _apodo.dispose();
+    _correo.dispose();
+    _contrasena.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PantallaDeFormulario(
+    titulo: 'Crea tu cuenta',
+    instruccion: 'Llena estos tres datos.',
+    boton: 'Continuar',
+    alEnviar: _continuar,
+    campos: [
+      Campo(
+        nombre: 'Apodo',
+        control: _apodo,
+        ayuda: 'Los demás verán este nombre. No uses tu nombre completo.',
+        sugerencias: const [AutofillHints.newUsername],
+        revisar: revisarApodo,
+      ),
+      Campo(
+        nombre: 'Correo de Gmail',
+        control: _correo,
+        ayuda: 'Es privado. Te enviaremos un código.',
+        teclado: TextInputType.emailAddress,
+        sugerencias: const [AutofillHints.email],
+        revisar: revisarCorreo,
+      ),
+      CampoDeContrasena(control: _contrasena, nueva: true),
+    ],
+  );
+}
+
+/// Paso 2: escribir el código que llegó al correo.
+class PantallaParaConfirmarCorreo extends StatefulWidget {
+  const PantallaParaConfirmarCorreo(
+    this.sesion, {
+    super.key,
+    required this.apodo,
+    required this.correo,
+    required this.contrasena,
+  });
+
+  final Sesion sesion;
+  final String apodo;
+  final String correo;
+  final String contrasena;
+
+  @override
+  State<PantallaParaConfirmarCorreo> createState() => _PantallaParaConfirmarCorreoState();
+}
+
+class _PantallaParaConfirmarCorreoState extends State<PantallaParaConfirmarCorreo> {
+  final _codigo = TextEditingController();
+
+  @override
+  void dispose() {
+    _codigo.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => PantallaDeFormulario(
+    titulo: 'Revisa tu correo',
+    instruccion:
+        'Enviamos un código de 6 números a ${widget.correo}. '
+        'Si no lo ves, busca en Spam.',
+    boton: 'Crear mi cuenta',
+    alEnviar: () => widget.sesion.registrar(
+      apodo: widget.apodo,
+      correo: widget.correo,
+      contrasena: widget.contrasena,
+      codigo: _codigo.text.trim(),
+    ),
+    extra: BotonDeReenvio(() => widget.sesion.api.pedirCodigoDeRegistro(widget.correo)),
+    campos: [CampoDeCodigo(_codigo)],
+  );
+}

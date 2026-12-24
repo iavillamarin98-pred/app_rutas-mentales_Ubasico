@@ -1,0 +1,52 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../servicios/sesion.dart';
+import '../widgets/escena_barco.dart';
+import 'ingreso.dart';
+import 'registro.dart';
+
+class PantallaDeBienvenida extends StatelessWidget {
+  const PantallaDeBienvenida(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  Widget build(BuildContext context) {
+    void abrir(Widget pantalla) =>
+        Navigator.push(context, MaterialPageRoute<void>(builder: (_) => pantalla));
+
+    return Scaffold(
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  'Aristóteles y el Mundo Algebraico',
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const EscenaBarco(),
+              const SizedBox(height: 20),
+              const Text('Cada isla guarda un misterio. ¿Me ayudas a resolverlo?'),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () => abrir(PantallaDeRegistro(sesion)),
+                child: const Text('Empezar'),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => abrir(PantallaDeIngreso(sesion)),
+                child: const Text('Ya tengo cuenta'),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
