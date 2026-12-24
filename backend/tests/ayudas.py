@@ -1,17 +1,32 @@
 """Funciones que comparten las pruebas."""
 
+from app.base_de_datos import abrir_conexion
+from app.seguridad import cifrar_contrasena
+
 CLAVE = "clave-de-prueba"
+CODIGO = "123456"
+_HASH_DEL_CODIGO = cifrar_contrasena(CODIGO)
+
+
+def con_codigo(correo):
+    """Deja el correo listo para registrarse, como si ya hubiera recibido el CODIGO."""
+    with abrir_conexion() as conexion:
+        conexion.execute(
+            """INSERT INTO codigos_de_correo (correo, uso, codigo_hash, vence_en)
+               VALUES (lower(%s), 'confirmar', %s, now() + interval '15 minutes')""",
+            (correo, _HASH_DEL_CODIGO),
+        )
+    return {"correo": correo, "codigo": CODIGO}
 
 
 def crear_estudiante(cliente, apodo="Luna"):
-    datos = {"apodo": apodo, "correo": f"{apodo}@gmail.com", "contrasena": CLAVE}
+    datos = {"apodo": apodo, "contrasena": CLAVE} | con_codigo(f"{apodo}@gmail.com")
     return cliente.post("/cuentas/estudiantes", json=datos)
 
 
 def crear_tutor(cliente, correo="tutora@gmail.com", rol="docente"):
-    return cliente.post(
-        "/cuentas/tutores", json={"correo": correo, "contrasena": CLAVE, "rol": rol}
-    )
+    datos = {"contrasena": CLAVE, "rol": rol} | con_codigo(correo)
+    return cliente.post("/cuentas/tutores", json=datos)
 
 
 def resolver(cliente, bd, alumno, ejercicio, bien=True):

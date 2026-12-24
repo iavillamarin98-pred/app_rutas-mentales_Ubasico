@@ -15,6 +15,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 9 | Límite de intentos al iniciar sesión | Hecha |
 | 10 | Correo y recuperación de la cuenta | Hecha |
 | 11 | Perfil del estudiante y avance por isla | Hecha |
+| 12 | Código para confirmar el correo al registrarse | Hecha |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -28,8 +29,8 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 
 | Ruta | Para qué |
 | --- | --- |
-| `POST /cuentas/estudiantes` | Registrarse con apodo, correo y contraseña |
-| `POST /cuentas/tutores` | Registrarse con correo, contraseña y rol |
+| `POST /cuentas/estudiantes` | Registrarse con apodo, correo, contraseña y código |
+| `POST /cuentas/tutores` | Registrarse con correo, contraseña, rol y código |
 | `POST /sesiones` | Iniciar sesión |
 | `GET /yo` | Ver la cuenta propia (pide token) |
 | `DELETE /sesiones/actual` | Cerrar sesión (pide token) |
@@ -205,7 +206,7 @@ El correo es privado: el tutor y los compañeros solo ven el apodo.
 | --- | --- |
 | `POST /recuperacion` | Pedir un código de 6 cifras; vence en 15 minutos |
 | `POST /recuperacion/confirmar` | Cambiar la contraseña con el código |
-| `PUT /yo/correo` | Poner o cambiar el correo (pide la contraseña) |
+| `PUT /yo/correo` | Poner o cambiar el correo (pide la contraseña y el código) |
 
 **Modo de prueba.** Si `SMTP_USUARIO` y `SMTP_CLAVE` están vacías, no se envía nada. El código
 aparece en los registros:
@@ -233,6 +234,22 @@ En `app/perfil.py`, solo para estudiantes:
 | `GET /yo/avance` | Ejercicios resueltos en cada isla, en el orden del mapa |
 
 Cada campo enviado reemplaza al anterior completo. Se leen también en `GET /yo`.
+
+## Parte 12: código al registrarse
+
+Así nadie puede registrarse con el correo de otra persona.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/012_codigos_de_correo.sql` | Tabla `codigos_de_correo`; reemplaza a `codigos_recuperacion` |
+| `app/codigos.py` | Crea y comprueba los códigos, para registrarse y para recuperar la cuenta |
+| `app/cuentas.py` | Ruta nueva y registro con código |
+
+1. `POST /cuentas/codigo` con el correo: llega un código que vence en 15 minutos.
+2. `POST /cuentas/estudiantes` o `POST /cuentas/tutores` con los datos y ese `codigo`.
+
+Se envía un código por minuto y cinco al día por correo. Cinco fallos lo anulan. Si el correo
+ya tiene cuenta, la app no lo dice: se avisa en el propio correo.
 
 ## Probarlo
 

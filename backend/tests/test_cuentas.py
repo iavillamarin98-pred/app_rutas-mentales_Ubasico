@@ -87,7 +87,8 @@ def test_datos_de_tutor_no_permitidos(cliente):
 
 
 def test_contrasena_corta_no_permitida(cliente):
-    datos = {"apodo": "Luna", "correo": "luna@gmail.com", "contrasena": "1234567"}
+    datos = {"apodo": "Luna", "correo": "luna@gmail.com", "codigo": "123456",
+             "contrasena": "1234567"}
     assert cliente.post("/cuentas/estudiantes", json=datos).status_code == 422
 
 

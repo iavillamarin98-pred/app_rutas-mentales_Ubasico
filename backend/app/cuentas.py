@@ -4,11 +4,13 @@ import unicodedata
 from typing import Annotated, Literal
 
 import psycopg
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException
 from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from app.base_de_datos import Conexion
+from app.codigos import MINUTOS_DE_VALIDEZ, CodigoEscrito, crear_codigo, usar_codigo
 from app.config import configuracion
+from app.correo import enviar
 from app.seguridad import (
     UsuarioActual,
     cerrar_sesion,
@@ -52,22 +54,29 @@ Correo = Annotated[
 Contrasena = Annotated[str, Field(min_length=8, max_length=128)]
 
 
+class CorreoPorConfirmar(BaseModel):
+    correo: Correo
+
+
 class EstudianteNuevo(BaseModel):
     apodo: Apodo
     # Solo para recuperar la cuenta. No lo ven ni el tutor ni los compañeros.
     correo: Correo
     contrasena: Contrasena
+    codigo: CodigoEscrito  # el que llegó al correo (POST /cuentas/codigo)
 
 
 class TutorNuevo(BaseModel):
     correo: Correo
     contrasena: Contrasena
+    codigo: CodigoEscrito
     rol: Literal["docente", "familiar", "especialista"]
 
 
 class CambioDeCorreo(BaseModel):
     correo: Correo
     contrasena: Annotated[str, Field(max_length=128)]
+    codigo: CodigoEscrito  # enviado al correo nuevo
 
 
 class DatosDeIngreso(BaseModel):
@@ -84,14 +93,50 @@ class SesionIniciada(BaseModel):
 # ---------- Rutas ----------
 
 
+@rutas.post("/cuentas/codigo", status_code=202)
+def confirmar_correo(
+    datos: CorreoPorConfirmar, tareas: BackgroundTasks, conexion: Conexion
+) -> dict:
+    """Envía un código al correo. Se escribe al registrarse o al cambiar de correo."""
+    codigo = crear_codigo(conexion, datos.correo, "confirmar")
+    cuenta = conexion.execute(
+        "SELECT usuario FROM usuarios WHERE lower(correo) = lower(%s)", (datos.correo,)
+    ).fetchone()
+    if codigo and cuenta:
+        # Se le cuenta solo al dueño del correo, no a quien está frente a la app.
+        tareas.add_task(
+            enviar,
+            datos.correo,
+            "Ya tienes una cuenta en Aristóteles",
+            f"Hola, {cuenta['usuario']}.\n\nEste correo ya tiene una cuenta. Entra con él o, "
+            "si olvidaste la contraseña, usa la opción de recuperar la cuenta.\n"
+            "Si no fuiste tú, ignora este correo.",
+        )
+    elif codigo:
+        tareas.add_task(
+            enviar,
+            datos.correo,
+            "Tu código para confirmar el correo",
+            f"Hola.\n\nTu código es: {codigo}\n\n"
+            f"Sirve durante {MINUTOS_DE_VALIDEZ} minutos. No lo compartas con nadie.\n"
+            "Si no lo pediste, ignora este correo.",
+        )
+    return {
+        "mensaje": "Te enviamos un correo. Si no llega en un minuto, revisa la carpeta de spam."
+    }
+
+
 def _crear_usuario(
-    conexion: psycopg.Connection, usuario: str, correo: str, contrasena: str, tipo: str
+    conexion: psycopg.Connection, datos: EstudianteNuevo | TutorNuevo, usuario: str, tipo: str
 ) -> int:
+    # Primero el código: así solo el dueño del correo sabe si ya tiene cuenta. Si el apodo
+    # está ocupado (409) el código no se gasta y se puede probar con otro.
+    usar_codigo(conexion, datos.correo, "confirmar", datos.codigo)
     try:
         fila = conexion.execute(
             """INSERT INTO usuarios (usuario, correo, contrasena_hash, tipo)
                VALUES (%s, %s, %s, %s) RETURNING id""",
-            (usuario, correo, cifrar_contrasena(contrasena), tipo),
+            (usuario, datos.correo, cifrar_contrasena(datos.contrasena), tipo),
         ).fetchone()
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Ese apodo o ese correo ya está registrado.")
@@ -100,18 +145,14 @@ def _crear_usuario(
 
 @rutas.post("/cuentas/estudiantes", status_code=201)
 def registrar_estudiante(datos: EstudianteNuevo, conexion: Conexion) -> SesionIniciada:
-    usuario_id = _crear_usuario(
-        conexion, datos.apodo, datos.correo, datos.contrasena, "estudiante"
-    )
+    usuario_id = _crear_usuario(conexion, datos, datos.apodo, "estudiante")
     conexion.execute("INSERT INTO estudiantes (usuario_id) VALUES (%s)", (usuario_id,))
     return SesionIniciada(token=crear_sesion(conexion, usuario_id), tipo="estudiante")
 
 
 @rutas.post("/cuentas/tutores", status_code=201)
 def registrar_tutor(datos: TutorNuevo, conexion: Conexion) -> SesionIniciada:
-    usuario_id = _crear_usuario(
-        conexion, datos.correo, datos.correo, datos.contrasena, "tutor"
-    )
+    usuario_id = _crear_usuario(conexion, datos, datos.correo, "tutor")
     conexion.execute(
         "INSERT INTO tutores (usuario_id, rol) VALUES (%s, %s)", (usuario_id, datos.rol)
     )
@@ -192,6 +233,7 @@ def cambiar_mi_correo(datos: CambioDeCorreo, usuario: UsuarioActual, conexion: C
     ).fetchone()
     if not contrasena_correcta(datos.contrasena, cuenta["contrasena_hash"]):
         raise HTTPException(403, "La contraseña no es correcta.")
+    usar_codigo(conexion, datos.correo, "confirmar", datos.codigo)
     try:
         # El tutor entra con su correo, así que cambia también su usuario.
         conexion.execute(
@@ -202,5 +244,3 @@ def cambiar_mi_correo(datos: CambioDeCorreo, usuario: UsuarioActual, conexion: C
         )
     except psycopg.errors.UniqueViolation:
         raise HTTPException(409, "Ese correo ya está registrado.")
-    # Un código enviado al correo anterior deja de servir.
-    conexion.execute("DELETE FROM codigos_recuperacion WHERE usuario_id = %s", (usuario["id"],))

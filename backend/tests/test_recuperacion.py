@@ -3,22 +3,10 @@
 import re
 import smtplib
 
-import pytest
-
-from app import correo, recuperacion
-from ayudas import CLAVE, con_token, crear_estudiante, crear_tutor
+from app import codigos, correo
+from ayudas import CLAVE, CODIGO, con_codigo, con_token, crear_estudiante, crear_tutor
 
 NUEVA = "clave-nueva-123"
-
-
-@pytest.fixture
-def buzon(monkeypatch):
-    """Guarda los correos en vez de enviarlos."""
-    enviados = []
-    monkeypatch.setattr(
-        recuperacion, "enviar", lambda destino, asunto, texto: enviados.append((destino, texto))
-    )
-    return enviados
 
 
 def pedir(cliente, direccion="luna@gmail.com"):
@@ -42,7 +30,7 @@ def entrar(cliente, usuario, contrasena):
 
 
 def permitir_otro_codigo(bd):
-    bd.execute("UPDATE codigos_recuperacion SET creado_en = creado_en - interval '2 minutes'")
+    bd.execute("UPDATE codigos_de_correo SET creado_en = creado_en - interval '2 minutes'")
     bd.commit()
 
 
@@ -88,7 +76,7 @@ def test_el_codigo_vence_y_solo_vale_el_ultimo(cliente, bd, buzon):
     segundo = codigo_de(buzon)
     if primero != segundo:
         assert confirmar(cliente, primero).status_code == 400
-    bd.execute("UPDATE codigos_recuperacion SET vence_en = now()")
+    bd.execute("UPDATE codigos_de_correo SET vence_en = now()")
     bd.commit()
     assert confirmar(cliente, segundo).status_code == 400
 
@@ -101,7 +89,7 @@ def test_limite_de_correos(cliente, bd, buzon):
     for _ in range(6):
         permitir_otro_codigo(bd)
         pedir(cliente)
-    assert len(buzon) == recuperacion.CODIGOS_POR_DIA
+    assert len(buzon) == codigos.CODIGOS_POR_DIA
 
 
 def test_recuperar_quita_el_bloqueo_por_fallos(cliente, buzon):
@@ -117,18 +105,18 @@ def test_recuperar_quita_el_bloqueo_por_fallos(cliente, buzon):
 def test_el_codigo_no_se_guarda_tal_cual(cliente, bd, buzon):
     crear_estudiante(cliente)
     pedir(cliente)
-    guardado = bd.execute("SELECT codigo_hash FROM codigos_recuperacion").fetchone()["codigo_hash"]
+    guardado = bd.execute("SELECT codigo_hash FROM codigos_de_correo WHERE uso = 'recuperar'").fetchone()["codigo_hash"]
     assert guardado.startswith("$argon2") and codigo_de(buzon) not in guardado[:20]
 
 
 def test_registro_pide_gmail_y_no_lo_repite(cliente, monkeypatch):
-    datos = {"apodo": "Luna", "contrasena": CLAVE}
+    datos = {"apodo": "Luna", "contrasena": CLAVE, "codigo": CODIGO}
     assert cliente.post("/cuentas/estudiantes", json=datos).status_code == 422
     otro_dominio = datos | {"correo": "luna@otro.com"}
     assert cliente.post("/cuentas/estudiantes", json=otro_dominio).status_code == 422
     assert crear_tutor(cliente, correo="ana@otro.com").status_code == 422
     crear_estudiante(cliente)
-    repetido = datos | {"apodo": "Sol", "correo": "LUNA@gmail.com"}
+    repetido = datos | {"apodo": "Sol"} | con_codigo("LUNA@gmail.com")
     assert cliente.post("/cuentas/estudiantes", json=repetido).status_code == 409
     # Con la lista vacía en el .env vale cualquier dominio.
     monkeypatch.setattr("app.cuentas.configuracion.dominios_de_correo", "")
@@ -140,9 +128,11 @@ def test_cuenta_antigua_sin_correo_lo_agrega(cliente, bd, buzon):
     bd.execute("UPDATE usuarios SET correo = NULL")
     bd.commit()
     assert cliente.get("/yo", headers=luna).json()["correo"] is None
-    datos = {"correo": "nuevo@gmail.com", "contrasena": "no-es-la-clave"}
+    datos = con_codigo("nuevo@gmail.com") | {"contrasena": "no-es-la-clave"}
     assert cliente.put("/yo/correo", json=datos, headers=luna).status_code == 403
     datos["contrasena"] = CLAVE
+    sin_confirmar = datos | {"correo": "ajeno@gmail.com"}
+    assert cliente.put("/yo/correo", json=sin_confirmar, headers=luna).status_code == 400
     assert cliente.put("/yo/correo", json=datos, headers=luna).status_code == 204
     pedir(cliente, "nuevo@gmail.com")
     assert len(buzon) == 1

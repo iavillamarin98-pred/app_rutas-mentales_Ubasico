@@ -7,7 +7,8 @@ import pytest
 from psycopg import sql
 from psycopg.conninfo import conninfo_to_dict, make_conninfo
 
-BASE_DE_PRUEBAS = "aristoteles_pruebas"
+# Con otro nombre se pueden ejecutar varios grupos de pruebas a la vez.
+BASE_DE_PRUEBAS = os.environ.get("BASE_DE_PRUEBAS", "aristoteles_pruebas")
 
 # Esto va antes de importar "app": el backend lee DATABASE_URL al importarse.
 _original = os.environ["DATABASE_URL"]
@@ -22,6 +23,7 @@ os.environ["DOMINIOS_DE_CORREO"] = "gmail.com"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
+from app import cuentas, recuperacion  # noqa: E402
 from app.base_de_datos import abrir_conexion  # noqa: E402
 from app.main import app  # noqa: E402
 
@@ -49,6 +51,7 @@ def cliente(servidor):
                 WHERE curso_id IN (SELECT id FROM cursos WHERE tipo = 'privado')"""
         )
         conexion.execute("DELETE FROM usuarios")
+        conexion.execute("DELETE FROM codigos_de_correo")
     return servidor
 
 
@@ -56,3 +59,14 @@ def cliente(servidor):
 def bd(cliente):
     with abrir_conexion() as conexion:
         yield conexion
+
+
+@pytest.fixture
+def buzon(monkeypatch):
+    """Guarda los correos en vez de enviarlos."""
+    enviados = []
+    for modulo in (cuentas, recuperacion):
+        monkeypatch.setattr(
+            modulo, "enviar", lambda destino, asunto, texto: enviados.append((destino, texto))
+        )
+    return enviados
