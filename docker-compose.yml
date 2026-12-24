@@ -35,9 +35,11 @@ services:
 
   # ---------- Backend (FastAPI) ----------
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      target: produccion
     restart: unless-stopped
-    environment:
+    environment: &variables_backend
       DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL en el archivo .env}
       OLLAMA_URL: ${OLLAMA_URL:?Falta OLLAMA_URL en el archivo .env}
       OLLAMA_MODELO: ${OLLAMA_MODELO:?Falta OLLAMA_MODELO en el archivo .env}
@@ -47,6 +49,19 @@ services:
     extra_hosts:
       # Permite llegar a un Ollama instalado directamente en el servidor Ubuntu.
       - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # ---------- Pruebas automáticas del backend ----------
+  # No arranca con "up". Se ejecuta con: docker compose run --rm --build pruebas-backend
+  # Usa una base aparte (aristoteles_pruebas), así que no toca tus datos.
+  pruebas-backend:
+    build:
+      context: ./backend
+      target: pruebas
+    profiles: ["pruebas"]
+    environment: *variables_backend
     depends_on:
       db:
         condition: service_healthy

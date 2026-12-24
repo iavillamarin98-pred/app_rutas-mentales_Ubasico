@@ -1,10 +1,23 @@
 """Punto de entrada del backend de Aristóteles y el Mundo Algebraico."""
 
+from contextlib import asynccontextmanager
+
 from fastapi import FastAPI, Response
 
+from app import cuentas
+from app.base_de_datos import aplicar_migraciones
 from app.salud import revisar_base_de_datos, revisar_ollama
 
-app = FastAPI(title="Aristóteles y el Mundo Algebraico")
+
+@asynccontextmanager
+async def al_arrancar(app: FastAPI):
+    # Lo que va antes del "yield" se ejecuta una vez, antes de atender a nadie.
+    aplicar_migraciones()
+    yield
+
+
+app = FastAPI(title="Aristóteles y el Mundo Algebraico", lifespan=al_arrancar)
+app.include_router(cuentas.rutas)
 
 
 @app.get("/salud")

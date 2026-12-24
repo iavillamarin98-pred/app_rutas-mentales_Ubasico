@@ -1,0 +1,46 @@
+"""Prepara una base de datos aparte para las pruebas. pytest lee este archivo solo."""
+
+import os
+
+import psycopg
+import pytest
+from psycopg import sql
+from psycopg.conninfo import conninfo_to_dict, make_conninfo
+
+BASE_DE_PRUEBAS = "aristoteles_pruebas"
+
+# Esto va antes de importar "app": el backend lee DATABASE_URL al importarse.
+_original = os.environ["DATABASE_URL"]
+if conninfo_to_dict(_original).get("dbname") == BASE_DE_PRUEBAS:
+    raise RuntimeError("DATABASE_URL ya apunta a la base de pruebas; revisa el .env")
+os.environ["DATABASE_URL"] = make_conninfo(_original, dbname=BASE_DE_PRUEBAS)
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from app.base_de_datos import abrir_conexion  # noqa: E402
+from app.main import app  # noqa: E402
+
+
+@pytest.fixture(scope="session")
+def servidor():
+    """Crea la base vacía una vez y arranca el backend, que crea las tablas."""
+    nombre = sql.Identifier(BASE_DE_PRUEBAS)
+    with psycopg.connect(_original, autocommit=True) as conexion:
+        conexion.execute(sql.SQL("DROP DATABASE IF EXISTS {} WITH (FORCE)").format(nombre))
+        conexion.execute(sql.SQL("CREATE DATABASE {}").format(nombre))
+    with TestClient(app) as cliente:
+        yield cliente
+
+
+@pytest.fixture
+def cliente(servidor):
+    """Cada prueba empieza sin cuentas."""
+    with abrir_conexion() as conexion:
+        conexion.execute("TRUNCATE usuarios CASCADE")
+    return servidor
+
+
+@pytest.fixture
+def bd(cliente):
+    with abrir_conexion() as conexion:
+        yield conexion

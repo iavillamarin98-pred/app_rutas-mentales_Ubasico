@@ -1,0 +1,2 @@
+# Solo para las pruebas automáticas: no se instala en el backend normal.
+pytest==9.2.0
