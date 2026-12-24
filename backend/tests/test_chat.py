@@ -120,7 +120,7 @@ def test_cada_curso_tiene_su_chat(cliente, aula, ia_falsa):
 def test_solo_el_tutor_del_curso(cliente, aula, ia_falsa):
     ia_falsa.elegir("suma")
     propuesta = escribir(cliente, aula)["propuestas"][0]["id"]
-    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    otro = con_token(crear_tutor(cliente, correo="otro@gmail.com"))
     curso_ajeno = cliente.post("/cursos", json={"nombre": "X"}, headers=otro).json()["id"]
     ruta = aula["ruta"]
     for quien, codigo in ((otro, 404), (aula["luna"], 403)):

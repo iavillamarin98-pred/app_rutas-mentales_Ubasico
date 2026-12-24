@@ -16,6 +16,9 @@ if conninfo_to_dict(_original).get("dbname") == BASE_DE_PRUEBAS:
 os.environ["DATABASE_URL"] = make_conninfo(_original, dbname=BASE_DE_PRUEBAS)
 # Las pruebas no llaman a la IA real: el generador no arranca.
 os.environ["RESERVA_POR_PLANTILLA"] = "0"
+# Tampoco envían correos de verdad, aunque el .env tenga la cuenta.
+os.environ["SMTP_USUARIO"] = os.environ["SMTP_CLAVE"] = ""
+os.environ["DOMINIOS_DE_CORREO"] = "gmail.com"
 
 from fastapi.testclient import TestClient  # noqa: E402
 

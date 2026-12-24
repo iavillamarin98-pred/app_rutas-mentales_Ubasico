@@ -17,7 +17,7 @@ def aula(cliente, bd, monkeypatch):
         assert banco.generar_uno(plantilla(bd, "suma"), nivel) == "guardado"
     curso, (luna, sol) = crear_curso_con(cliente, "Luna", "Sol")
     tutor = con_token(
-        cliente.post("/sesiones", json={"usuario": "tutora@example.com", "contrasena": "clave-de-prueba"})
+        cliente.post("/sesiones", json={"usuario": "tutora@gmail.com", "contrasena": "clave-de-prueba"})
     )
     lista = cliente.get(f"/cursos/{curso}/estudiantes", headers=tutor).json()
     ids = {e["apodo"]: e["id"] for e in lista}
@@ -55,7 +55,7 @@ def test_reporte_del_curso(cliente, bd, aula):
 
 
 def test_solo_el_tutor_del_curso_ve_reportes_y_adapta(cliente, aula):
-    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    otro = con_token(crear_tutor(cliente, correo="otro@gmail.com"))
     base = f"/cursos/{aula['curso']}"
     individual = f"{base}/estudiantes/{aula['ids']['Luna']}/reporte"
     for quien, codigo in ((otro, 404), (aula["luna"], 403)):

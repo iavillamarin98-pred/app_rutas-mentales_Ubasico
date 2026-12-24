@@ -83,7 +83,7 @@ def test_codigo_inexistente(cliente, estudiante):
 
 def test_un_tutor_no_ve_los_cursos_de_otro(cliente, tutor):
     curso = crear_curso(cliente, tutor)
-    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    otro = con_token(crear_tutor(cliente, correo="otro@gmail.com"))
     assert cliente.get("/cursos", headers=otro).json() == []
     assert cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=otro).status_code == 404
 
@@ -124,7 +124,7 @@ def test_solo_el_tutor_del_curso_saca_estudiantes(cliente, tutor, estudiante):
     unirse(cliente, estudiante, curso["codigo"])
     lista = f"/cursos/{curso['id']}/estudiantes"
     ruta = f"{lista}/{cliente.get(lista, headers=tutor).json()[0]['id']}"
-    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    otro = con_token(crear_tutor(cliente, correo="otro@gmail.com"))
     assert cliente.delete(ruta, headers=otro).status_code == 404
     assert cliente.delete(ruta, headers=estudiante).status_code == 403
     assert len(cliente.get(lista, headers=tutor).json()) == 1

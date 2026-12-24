@@ -13,7 +13,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 7 | Temas Términos semejantes, Valores y Balanza | Hecha |
 | 8 | Chat del tutor con la IA por curso | Hecha |
 | 9 | Límite de intentos al iniciar sesión | Hecha |
-| 10 | Recuperación de contraseña | Pendiente |
+| 10 | Correo y recuperación de la cuenta | Hecha |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -27,7 +27,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 
 | Ruta | Para qué |
 | --- | --- |
-| `POST /cuentas/estudiantes` | Registrarse con apodo y contraseña |
+| `POST /cuentas/estudiantes` | Registrarse con apodo, correo y contraseña |
 | `POST /cuentas/tutores` | Registrarse con correo, contraseña y rol |
 | `POST /sesiones` | Iniciar sesión |
 | `GET /yo` | Ver la cuenta propia (pide token) |
@@ -188,6 +188,39 @@ En los demás siguen con el banco general. Los tipos que se pueden pedir están 
 `app/migraciones/010_limite_de_ingreso.sql` y `iniciar_sesion` en `app/cuentas.py`. Tras 5
 contraseñas malas seguidas hay que esperar 1 minuto; tras 10, 5 minutos; desde 15, 15 minutos
 cada 5 fallos. Mientras espera, responde 429. Entrar bien borra la cuenta de fallos.
+
+## Parte 10: correo y recuperación de la cuenta
+
+Todos se registran con una cuenta de Gmail (se cambia con `DOMINIOS_DE_CORREO` en el `.env`).
+El correo es privado: el tutor y los compañeros solo ven el apodo.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/011_recuperacion.sql` | Columna `correo` y tabla `codigos_recuperacion` |
+| `app/recuperacion.py` | Pide el código y cambia la contraseña |
+| `app/correo.py` | Envía el correo |
+
+| Ruta | Para qué |
+| --- | --- |
+| `POST /recuperacion` | Pedir un código de 6 cifras; vence en 15 minutos |
+| `POST /recuperacion/confirmar` | Cambiar la contraseña con el código |
+| `PUT /yo/correo` | Poner o cambiar el correo (pide la contraseña) |
+
+**Modo de prueba.** Si `SMTP_USUARIO` y `SMTP_CLAVE` están vacías, no se envía nada. El código
+aparece en los registros:
+
+```powershell
+docker compose logs --tail 20 backend
+```
+
+**Enviar de verdad.** Hace falta una cuenta de Gmail que envíe los códigos, mejor una solo para la app:
+
+1. Activa la verificación en dos pasos de esa cuenta.
+2. Crea una contraseña de aplicación en <https://myaccount.google.com/apppasswords>.
+3. En tu `.env`, escribe `SMTP_USUARIO=tu_cuenta@gmail.com` y `SMTP_CLAVE='la clave de 16 letras'`.
+4. Ejecuta `docker compose up -d backend`.
+
+La clave va solo en el `.env`, que no se sube a GitHub. No la compartas en ningún chat.
 
 ## Probarlo
 

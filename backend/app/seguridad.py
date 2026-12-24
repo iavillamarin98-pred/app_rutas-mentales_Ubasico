@@ -63,7 +63,7 @@ def _usuario_actual(credenciales: Credenciales, conexion: Conexion) -> dict:
     usuario = None
     if credenciales:
         usuario = conexion.execute(
-            """SELECT u.id, u.usuario, u.tipo
+            """SELECT u.id, u.usuario, u.correo, u.tipo
                  FROM sesiones s JOIN usuarios u ON u.id = s.usuario_id
                 WHERE s.token_hash = %s AND s.vence_en > now()""",
             (_huella(credenciales.credentials),),

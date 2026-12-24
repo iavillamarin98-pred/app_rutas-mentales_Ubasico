@@ -5,9 +5,10 @@ from typing import Annotated, Literal
 
 import psycopg
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel, BeforeValidator, Field
+from pydantic import AfterValidator, BaseModel, BeforeValidator, Field
 
 from app.base_de_datos import Conexion
+from app.config import configuracion
 from app.seguridad import (
     UsuarioActual,
     cerrar_sesion,
@@ -23,28 +24,38 @@ FALLOS_PERMITIDOS = 5
 MINUTOS_DE_ESPERA = [1, 5, 15]
 
 
-def _limpiar(texto: object) -> object:
+def limpiar(texto: object) -> object:
     # Quita espacios sobrantes y unifica las tildes: "é" se puede escribir de dos formas.
     return unicodedata.normalize("NFC", texto.strip()) if isinstance(texto, str) else texto
+
+
+def _dominio_permitido(correo: str) -> str:
+    dominios = [d.strip().lower() for d in configuracion.dominios_de_correo.split(",") if d.strip()]
+    if dominios and correo.rsplit("@", 1)[1].lower() not in dominios:
+        raise ValueError(f"El correo debe ser de: {', '.join(dominios)}")
+    return correo
 
 
 # ---------- Qué datos acepta cada ruta ----------
 # Si algo no cumple estas reglas, FastAPI responde 422 sin llegar a nuestro código.
 
-# Letras, números y guion bajo. Sin "@": así no guardamos correos de estudiantes.
+# Letras, números y guion bajo. Sin "@": es lo que ven los demás, no puede ser un correo.
 Apodo = Annotated[
-    str, BeforeValidator(_limpiar), Field(min_length=3, max_length=20, pattern=r"^\w+$")
+    str, BeforeValidator(limpiar), Field(min_length=3, max_length=20, pattern=r"^\w+$")
 ]
 Correo = Annotated[
     str,
-    BeforeValidator(_limpiar),
+    BeforeValidator(limpiar),
     Field(max_length=254, pattern=r"^[^@\s]+@[^@\s]+\.[^@\s]+$"),
+    AfterValidator(_dominio_permitido),
 ]
 Contrasena = Annotated[str, Field(min_length=8, max_length=128)]
 
 
 class EstudianteNuevo(BaseModel):
     apodo: Apodo
+    # Solo para recuperar la cuenta. No lo ven ni el tutor ni los compañeros.
+    correo: Correo
     contrasena: Contrasena
 
 
@@ -54,8 +65,14 @@ class TutorNuevo(BaseModel):
     rol: Literal["docente", "familiar", "especialista"]
 
 
+class CambioDeCorreo(BaseModel):
+    correo: Correo
+    contrasena: Annotated[str, Field(max_length=128)]
+
+
 class DatosDeIngreso(BaseModel):
-    usuario: Annotated[str, BeforeValidator(_limpiar), Field(max_length=254)]
+    # El apodo o el correo.
+    usuario: Annotated[str, BeforeValidator(limpiar), Field(max_length=254)]
     contrasena: Annotated[str, Field(max_length=128)]
 
 
@@ -68,29 +85,33 @@ class SesionIniciada(BaseModel):
 
 
 def _crear_usuario(
-    conexion: psycopg.Connection, usuario: str, contrasena: str, tipo: str
+    conexion: psycopg.Connection, usuario: str, correo: str, contrasena: str, tipo: str
 ) -> int:
     try:
         fila = conexion.execute(
-            """INSERT INTO usuarios (usuario, contrasena_hash, tipo)
-               VALUES (%s, %s, %s) RETURNING id""",
-            (usuario, cifrar_contrasena(contrasena), tipo),
+            """INSERT INTO usuarios (usuario, correo, contrasena_hash, tipo)
+               VALUES (%s, %s, %s, %s) RETURNING id""",
+            (usuario, correo, cifrar_contrasena(contrasena), tipo),
         ).fetchone()
     except psycopg.errors.UniqueViolation:
-        raise HTTPException(409, "Ese nombre de usuario ya existe. Prueba con otro.")
+        raise HTTPException(409, "Ese apodo o ese correo ya está registrado.")
     return fila["id"]
 
 
 @rutas.post("/cuentas/estudiantes", status_code=201)
 def registrar_estudiante(datos: EstudianteNuevo, conexion: Conexion) -> SesionIniciada:
-    usuario_id = _crear_usuario(conexion, datos.apodo, datos.contrasena, "estudiante")
+    usuario_id = _crear_usuario(
+        conexion, datos.apodo, datos.correo, datos.contrasena, "estudiante"
+    )
     conexion.execute("INSERT INTO estudiantes (usuario_id) VALUES (%s)", (usuario_id,))
     return SesionIniciada(token=crear_sesion(conexion, usuario_id), tipo="estudiante")
 
 
 @rutas.post("/cuentas/tutores", status_code=201)
 def registrar_tutor(datos: TutorNuevo, conexion: Conexion) -> SesionIniciada:
-    usuario_id = _crear_usuario(conexion, datos.correo, datos.contrasena, "tutor")
+    usuario_id = _crear_usuario(
+        conexion, datos.correo, datos.correo, datos.contrasena, "tutor"
+    )
     conexion.execute(
         "INSERT INTO tutores (usuario_id, rol) VALUES (%s, %s)", (usuario_id, datos.rol)
     )
@@ -103,8 +124,10 @@ def iniciar_sesion(datos: DatosDeIngreso, conexion: Conexion) -> SesionIniciada:
     cuenta = conexion.execute(
         """SELECT id, contrasena_hash, tipo, fallos_seguidos,
                   ceil(extract(epoch FROM bloqueado_hasta - now()))::int AS segundos
-             FROM usuarios WHERE lower(usuario) = lower(%s) FOR UPDATE""",
-        (datos.usuario,),
+             FROM usuarios
+            WHERE lower(usuario) = lower(%(u)s) OR lower(correo) = lower(%(u)s)
+              FOR UPDATE""",
+        {"u": datos.usuario},
     ).fetchone()
     if cuenta and cuenta["segundos"] and cuenta["segundos"] > 0:
         raise HTTPException(
@@ -152,4 +175,32 @@ def ver_mi_cuenta(usuario: UsuarioActual, conexion: Conexion) -> dict:
     else:
         consulta = "SELECT rol FROM tutores WHERE usuario_id = %s"
     detalle = conexion.execute(consulta, (usuario["id"],)).fetchone()
-    return {"usuario": usuario["usuario"], "tipo": usuario["tipo"], **detalle}
+    return {
+        "usuario": usuario["usuario"],
+        # null = cuenta antigua sin correo: la app debe pedirlo (PUT /yo/correo).
+        "correo": usuario["correo"],
+        "tipo": usuario["tipo"],
+        **detalle,
+    }
+
+
+@rutas.put("/yo/correo", status_code=204)
+def cambiar_mi_correo(datos: CambioDeCorreo, usuario: UsuarioActual, conexion: Conexion) -> None:
+    """Pide la contraseña: quien encuentre el celular abierto no puede quedarse la cuenta."""
+    cuenta = conexion.execute(
+        "SELECT contrasena_hash FROM usuarios WHERE id = %s", (usuario["id"],)
+    ).fetchone()
+    if not contrasena_correcta(datos.contrasena, cuenta["contrasena_hash"]):
+        raise HTTPException(403, "La contraseña no es correcta.")
+    try:
+        # El tutor entra con su correo, así que cambia también su usuario.
+        conexion.execute(
+            """UPDATE usuarios SET correo = %(correo)s,
+                      usuario = CASE WHEN tipo = 'tutor' THEN %(correo)s ELSE usuario END
+                WHERE id = %(id)s""",
+            {"correo": datos.correo, "id": usuario["id"]},
+        )
+    except psycopg.errors.UniqueViolation:
+        raise HTTPException(409, "Ese correo ya está registrado.")
+    # Un código enviado al correo anterior deja de servir.
+    conexion.execute("DELETE FROM codigos_recuperacion WHERE usuario_id = %s", (usuario["id"],))

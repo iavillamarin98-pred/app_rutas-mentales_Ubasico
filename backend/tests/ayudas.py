@@ -4,10 +4,11 @@ CLAVE = "clave-de-prueba"
 
 
 def crear_estudiante(cliente, apodo="Luna"):
-    return cliente.post("/cuentas/estudiantes", json={"apodo": apodo, "contrasena": CLAVE})
+    datos = {"apodo": apodo, "correo": f"{apodo}@gmail.com", "contrasena": CLAVE}
+    return cliente.post("/cuentas/estudiantes", json=datos)
 
 
-def crear_tutor(cliente, correo="tutora@example.com", rol="docente"):
+def crear_tutor(cliente, correo="tutora@gmail.com", rol="docente"):
     return cliente.post(
         "/cuentas/tutores", json={"correo": correo, "contrasena": CLAVE, "rol": rol}
     )

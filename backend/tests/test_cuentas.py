@@ -14,7 +14,7 @@ def test_estudiante_se_registra_y_ve_su_cuenta(cliente):
     assert registro.status_code == 201
     yo = cliente.get("/yo", headers=con_token(registro))
     assert yo.json() == {
-        "usuario": "Luna", "tipo": "estudiante", "companero": None,
+        "usuario": "Luna", "correo": "Luna@gmail.com", "tipo": "estudiante", "companero": None,
         "avatar": {}, "dracmas": 0, "racha": 0, "configuracion": {},
     }
 
@@ -23,7 +23,10 @@ def test_tutor_se_registra_y_ve_su_cuenta(cliente):
     registro = crear_tutor(cliente, rol="familiar")
     assert registro.status_code == 201
     yo = cliente.get("/yo", headers=con_token(registro))
-    assert yo.json() == {"usuario": "tutora@example.com", "tipo": "tutor", "rol": "familiar"}
+    assert yo.json() == {
+        "usuario": "tutora@gmail.com", "correo": "tutora@gmail.com",
+        "tipo": "tutor", "rol": "familiar",
+    }
 
 
 def test_no_se_repite_el_usuario_ni_con_otras_mayusculas(cliente):
@@ -84,7 +87,7 @@ def test_datos_de_tutor_no_permitidos(cliente):
 
 
 def test_contrasena_corta_no_permitida(cliente):
-    datos = {"apodo": "Luna", "contrasena": "1234567"}
+    datos = {"apodo": "Luna", "correo": "luna@gmail.com", "contrasena": "1234567"}
     assert cliente.post("/cuentas/estudiantes", json=datos).status_code == 422
 
 

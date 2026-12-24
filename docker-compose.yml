@@ -44,6 +44,12 @@ services:
       OLLAMA_URL: ${OLLAMA_URL:?Falta OLLAMA_URL en el archivo .env}
       OLLAMA_MODELO: ${OLLAMA_MODELO:?Falta OLLAMA_MODELO en el archivo .env}
       RESERVA_POR_PLANTILLA: ${RESERVA_POR_PLANTILLA:-10}
+      # Con "-" y no ":-", dejarlo vacío en el .env significa "cualquier dominio".
+      DOMINIOS_DE_CORREO: ${DOMINIOS_DE_CORREO-gmail.com}
+      SMTP_SERVIDOR: ${SMTP_SERVIDOR:-smtp.gmail.com}
+      SMTP_PUERTO: ${SMTP_PUERTO:-587}
+      SMTP_USUARIO: ${SMTP_USUARIO:-}
+      SMTP_CLAVE: ${SMTP_CLAVE:-}
     ports:
       # Sin 127.0.0.1: así el celular puede entrar por la red WiFi.
       - "${BACKEND_PUERTO:-8000}:8000"

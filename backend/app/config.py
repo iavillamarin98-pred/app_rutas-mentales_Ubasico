@@ -11,6 +11,13 @@ class Configuracion(BaseSettings):
     ollama_modelo: str
     # Cuántos ejercicios sin usar se mantienen listos por plantilla. 0 = no generar.
     reserva_por_plantilla: int = 10
+    # Dominios con los que se puede registrar, separados por comas. Vacío = cualquiera.
+    dominios_de_correo: str = "gmail.com"
+    # Cuenta que envía los códigos. Vacía = modo de prueba (ver correo.py).
+    smtp_servidor: str = "smtp.gmail.com"
+    smtp_puerto: int = 587
+    smtp_usuario: str = ""
+    smtp_clave: str = ""
 
 
 configuracion = Configuracion()
