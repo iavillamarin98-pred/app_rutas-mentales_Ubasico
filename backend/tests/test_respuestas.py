@@ -19,9 +19,9 @@ def llenar(bd, plantilla="suma", cantidad=6):
         bd.execute(
             """INSERT INTO ejercicios (plantilla_id, expresion, enunciado, opciones,
                                        respuesta, explicacion, modelo, estado, nivel)
-               SELECT id, %s, %s, %s, 1, 'Porque es 1.', 'prueba', 'disponible', 2
+               SELECT id, %s, %s, %s, '1', 'Porque es 1.', 'prueba', 'disponible', 2
                  FROM plantillas WHERE nombre = %s""",
-            (f"e{n}", f"Ejercicio {n}", Jsonb([1, 2, 3, 4]), plantilla),
+            (f"e{n}", f"Ejercicio {n}", Jsonb(["1", "2", "3", "4"]), plantilla),
         )
     bd.commit()
 
@@ -79,7 +79,7 @@ def test_tocar_varias_veces_paga_una(cliente, bd, luna):
     ruta = f"/ejercicios/{ejercicio['id']}/respuesta"
     with ThreadPoolExecutor(5) as grupo:
         codigos = list(grupo.map(
-            lambda _: cliente.post(ruta, json={"respuesta": 1}, headers=luna).status_code,
+            lambda _: cliente.post(ruta, json={"respuesta": "1"}, headers=luna).status_code,
             range(5),
         ))
     assert sorted(codigos) == [200, 409, 409, 409, 409]
@@ -112,9 +112,9 @@ def test_no_se_responde_lo_ajeno_ni_algo_que_no_es_opcion(cliente, bd, luna):
     ejercicio = pedir(cliente, luna)
     sol = con_token(crear_estudiante(cliente, "Sol"))
     ruta = f"/ejercicios/{ejercicio['id']}"
-    assert cliente.post(f"{ruta}/respuesta", json={"respuesta": 1}, headers=sol).status_code == 404
+    assert cliente.post(f"{ruta}/respuesta", json={"respuesta": "1"}, headers=sol).status_code == 404
     assert cliente.post(f"{ruta}/pista", headers=sol).status_code == 404
-    assert cliente.post(f"{ruta}/respuesta", json={"respuesta": 99}, headers=luna).status_code == 422
+    assert cliente.post(f"{ruta}/respuesta", json={"respuesta": "99"}, headers=luna).status_code == 422
     assert bd.execute("SELECT count(*) AS n FROM intentos").fetchone()["n"] == 0
 
 

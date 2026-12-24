@@ -23,7 +23,7 @@ SIN_ADAPTACIONES = {"dificultad": "normal", "max_pistas": None, "sin_tiempo": Fa
 
 class PedidoDeEjercicio(BaseModel):
     # Los demás temas se agregan aquí cuando tengan plantillas.
-    tema: Literal["enteros"]
+    tema: Literal["enteros", "lenguaje_algebraico"]
     # Sin curso = estudia por su cuenta.
     curso_id: int | None = None
 
@@ -44,6 +44,8 @@ def pedir_ejercicio(
     nivel = NIVELES[adaptaciones["dificultad"]]
 
     plantillas = _plantillas_para(conexion, pedido)
+    if not plantillas:
+        raise HTTPException(404, "Este curso todavía no tiene ese tema.")
 
     # Reparte de uno en uno: dos estudiantes a la vez no pueden recibir el mismo.
     # El candado se suelta solo al terminar la petición.
@@ -136,7 +138,12 @@ def _plantillas_para(conexion: Conexion, pedido: PedidoDeEjercicio) -> list[dict
     """
     consulta = """SELECT id, requiere_revision FROM plantillas
                    WHERE activa AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
-    del_curso = []
     if pedido.curso_id is not None:
         del_curso = conexion.execute(consulta, (pedido.tema, pedido.curso_id)).fetchall()
-    return del_curso or conexion.execute(consulta, (pedido.tema, None)).fetchall()
+        abierto = conexion.execute(
+            "SELECT 1 FROM cursos WHERE id = %s AND tipo = 'abierto'", (pedido.curso_id,)
+        ).fetchone()
+        # Los abiertos van aparte del banco general: solo usan sus propias plantillas.
+        if del_curso or abierto:
+            return del_curso
+    return conexion.execute(consulta, (pedido.tema, None)).fetchall()

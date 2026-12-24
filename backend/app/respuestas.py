@@ -19,7 +19,8 @@ PUESTOS_EN_LA_TABLA = 10
 
 
 class Respuesta(BaseModel):
-    respuesta: int
+    # El texto de la opción elegida, tal como llegó: "-7" o "2x + 5".
+    respuesta: Annotated[str, Field(max_length=60)]
     # Segundos que tardó en ESTE intento, medidos por la app. Se omite en modo sin tiempo.
     segundos: Annotated[int, Field(ge=0, le=86400)] | None = None
 

@@ -5,7 +5,6 @@ aunque entren 30 estudiantes a la vez, Ollama solo recibe un pedido.
 """
 
 import logging
-import random
 import threading
 import time
 
@@ -13,15 +12,15 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app import enteros, ia
+from app import enteros, ia, lenguaje_algebraico
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
-from app.verificador import verificar
 
 registro = logging.getLogger("uvicorn.error")
 
-# Para agregar un tema: un archivo como enteros.py, una línea aquí y sus plantillas.
-TEMAS = {"enteros": enteros}
+# Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea aquí
+# y otra en ejercicios.py, y una migración con sus plantillas.
+TEMAS = {"enteros": enteros, "lenguaje_algebraico": lenguaje_algebraico}
 
 SEGUNDOS_TRAS_UN_ERROR = 30
 SEGUNDOS_SI_SE_AGOTA = 3600
@@ -32,18 +31,9 @@ Redactas ejercicios para estudiantes con discapacidad intelectual leve.
 Reglas:
 - Escribe en español, con frases cortas y palabras fáciles.
 - "enunciado": la pregunta completa para el estudiante, entre signos ¿ y ?. Usa cifras, no palabras, para los números.
-- Usa solo los números de la operación y no digas el resultado.
+- Usa solo los números que te damos.
 - Si hay dinero, usa dólares.
-- "respuesta": el resultado exacto, un número entero."""
-
-ESQUEMA = {
-    "type": "object",
-    "properties": {
-        "enunciado": {"type": "string"},
-        "respuesta": {"type": "integer"},
-    },
-    "required": ["enunciado", "respuesta"],
-}
+- """
 
 
 def generar_uno(plantilla: dict, nivel: int | None = None) -> str:
@@ -62,18 +52,21 @@ def generar_uno(plantilla: dict, nivel: int | None = None) -> str:
     ]
     if not libres:
         return "agotada"
-    expresion = random.choice(libres)
+    expresion = tema.elegir(libres)
 
     # La conexión ya está cerrada: no la ocupamos mientras la IA piensa.
-    mensaje = f"{plantilla['instrucciones']}\nOperación: {tema.para_mostrar(expresion)}"
-    if parametros["formato"] == "calculo":
-        mensaje += (
-            "\nEl enunciado es una pregunta que contiene la operación copiada exactamente "
-            "así, con sus signos. Por ejemplo: ¿Cuánto es (operación)?"
-        )
+    esquema = {
+        "type": "object",
+        "properties": {"enunciado": {"type": "string"}, "respuesta": tema.RESPUESTA_DE_LA_IA},
+        "required": ["enunciado", "respuesta"],
+    }
     try:
-        propuesta = ia.pedir_json(INSTRUCCIONES, mensaje, ESQUEMA)
-        respuesta, errores = verificar(propuesta, expresion, parametros["formato"])
+        propuesta = ia.pedir_json(
+            INSTRUCCIONES + tema.REGLA_DE_RESPUESTA,
+            f"{plantilla['instrucciones']}\n{tema.mensaje(expresion, parametros)}",
+            esquema,
+        )
+        respuesta, errores = tema.verificar(propuesta, expresion, parametros)
     except (ValueError, KeyError, TypeError, AttributeError) as error:
         errores = [f"respuesta inservible: {error}"]
     if errores:

@@ -5,12 +5,22 @@ from concurrent.futures import ThreadPoolExecutor
 import httpx
 import pytest
 
-from app import banco, enteros, ia
-from app.verificador import calcular, verificar
+from app import banco, enteros, ia, lenguaje_algebraico
+from app.verificador import calcular
 from ayudas import con_token, crear_estudiante, crear_tutor, resolver
 
 
+TRADUCCIONES = {
+    lenguaje_algebraico.frase(e): e
+    for parametros in ({"pasos": 1, "maximo": 50}, {"pasos": 2, "maximo": 20})
+    for e in lenguaje_algebraico.expresiones_posibles(parametros)
+}
+
+
 def ia_buena(instrucciones, mensaje, esquema):
+    if "Frase: " in mensaje:
+        frase = mensaje.split("Frase: ")[1].splitlines()[0]
+        return {"enunciado": f"¿Cómo se escribe «{frase}»?", "respuesta": TRADUCCIONES[frase]}
     operacion = mensaje.split("Operación: ")[1].splitlines()[0]
     expresion = operacion.replace("×", "*").replace("÷", "/")
     return {"enunciado": f"¿Cuánto es {operacion}?", "respuesta": calcular(expresion)}
@@ -53,14 +63,14 @@ def pedir(cliente, alumno, curso_id=None):
 
 
 def test_todas_las_expresiones_y_opciones_son_validas(cliente, bd):
-    filas = bd.execute("SELECT * FROM plantillas").fetchall()
+    filas = bd.execute("SELECT * FROM plantillas WHERE tema = 'enteros'").fetchall()
     assert len(filas) == 9  # 5 del banco general y 4 del curso abierto
     for fila in filas:
         expresiones = enteros.expresiones_posibles(fila["parametros"])
         assert len(expresiones) == len(set(expresiones)) >= 200
         for expresion in expresiones:
             assert "-" in expresion.replace(" - ", " ")  # hay un negativo
-            respuesta = calcular(expresion)  # falla si no es entero
+            respuesta = str(calcular(expresion))  # falla si no es entero
             opciones = enteros.crear_opciones(expresion, respuesta)
             assert len(set(opciones)) == 4 and respuesta in opciones
 
@@ -82,8 +92,8 @@ def test_todas_las_expresiones_y_opciones_son_validas(cliente, bd):
 )
 def test_verificar(enunciado, respuesta, formato, sirve):
     propuesta = {"enunciado": enunciado, "respuesta": respuesta}
-    correcta, errores = verificar(propuesta, "3 + (-5)", formato)
-    assert correcta == -2
+    correcta, errores = enteros.verificar(propuesta, "3 + (-5)", {"formato": formato})
+    assert correcta == "-2"
     assert (errores == []) is sirve
 
 
@@ -117,10 +127,10 @@ def test_no_repite_expresiones_y_avisa_al_agotarse(cliente, bd, ia_falsa):
 def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monkeypatch):
     monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
     hilo = banco.Generador()  # no se arranca: se avanza paso a paso
-    for _ in range(18):
+    for _ in range(22):
         assert hilo._un_paso() == 0
     assert hilo._un_paso() > 0
-    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 9
+    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 11
     # Un pedido urgente genera uno más aunque la reserva esté llena.
     hilo.pedir_mas([plantilla(bd, "resta")["id"]])
     assert hilo._un_paso() == 0

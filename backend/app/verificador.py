@@ -2,6 +2,7 @@
 
 import re
 
+from sympy import Symbol, expand
 from sympy.parsing.sympy_parser import parse_expr
 
 # La IA a veces escribe símbolos bonitos; SymPy necesita los de programación.
@@ -55,23 +56,32 @@ def numeros(texto: str) -> set[int]:
     return {int(n) for n in re.findall(r"\d+", texto)}
 
 
-def verificar(propuesta: dict, expresion: str, formato: str) -> tuple[int, list[str]]:
-    """Compara lo que respondió la IA con la expresión que pidió el backend.
+def equivalentes(una: str, otra: str) -> bool:
+    """True si dos expresiones con x valen siempre lo mismo: 2(x + 3) y 6 + 2x."""
+    return expand(_leer_expresion(una) - _leer_expresion(otra)) == 0
 
-    Devuelve la respuesta de SymPy y la lista de errores. Lista vacía = se puede usar.
-    """
-    correcta = calcular(expresion)
+
+def _leer_expresion(texto: str):
+    for viejo, nuevo in CAMBIOS.items():
+        texto = texto.replace(viejo, nuevo)
+    # Igual que en calcular(): se filtra ANTES de que parse_expr lo ejecute.
+    if not re.fullmatch(r"[0-9x+\-*/() ]{1,60}", texto) or "**" in texto or "//" in texto:
+        raise ValueError("expresión no permitida")
+    # 2x -> 2*x, 2(x + 1) -> 2*(x + 1)
+    texto = re.sub(r"(?<=[0-9)])\s*(?=[x(])", "*", texto)
+    try:
+        return parse_expr(texto, local_dict={"x": Symbol("x")})
+    except Exception as error:
+        raise ValueError("expresión mal escrita") from error
+
+
+def revisar_enunciado(enunciado: str, numeros_esperados: set[int]) -> list[str]:
+    """Lo que debe cumplir el texto de la IA en cualquier tema. Lista vacía = bien."""
     errores = []
-    if propuesta["respuesta"] != correcta:
-        errores.append("la respuesta de la IA no coincide con SymPy")
-    enunciado = propuesta["enunciado"].strip()
-    if not 5 <= len(enunciado) <= 300:
+    if not 5 <= len(enunciado.strip()) <= 300:
         errores.append("el enunciado es demasiado corto o demasiado largo")
     if "¿" not in enunciado or "?" not in enunciado:
         errores.append("el enunciado no hace una pregunta")
-    if numeros(enunciado) != numeros(expresion):
-        errores.append("los números del enunciado no son los de la expresión")
-    # En un cálculo directo, el estudiante debe ver la operación tal cual, con sus signos.
-    if formato == "calculo" and normalizar(expresion) not in normalizar(enunciado):
-        errores.append("el enunciado no muestra la operación pedida")
-    return correcta, errores
+    if numeros(enunciado) != numeros_esperados:
+        errores.append("los números del enunciado no son los pedidos")
+    return errores

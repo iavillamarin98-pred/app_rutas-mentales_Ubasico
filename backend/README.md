@@ -9,7 +9,9 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 3 | Plantillas provisionales, banco de ejercicios de Enteros (Ollama + SymPy) y cursos abiertos | Hecha |
 | 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Hecha |
 | 5 | Reportes y adaptaciones del tutor | Hecha |
-| 6 | Los otros temas y el chat del tutor con la IA por curso | Pendiente |
+| 6 | Tema Lenguaje algebraico | Hecha |
+| 7 | Términos semejantes, Valores y Balanza | Pendiente |
+| 8 | Chat del tutor con la IA por curso | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -128,6 +130,22 @@ El tutor solo ve lo que el estudiante hizo en ese curso, no lo que practica por 
 
 `facil` da números en la mitad baja del rango de cada plantilla (hasta 5 si llega a 10),
 `dificil` da los demás y `normal` mezcla los dos. En modo sin tiempo no se guardan los segundos.
+
+## Parte 6: tema Lenguaje algebraico
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/007_lenguaje_algebraico.sql` | Respuestas como texto y dos plantillas provisionales |
+| `app/lenguaje_algebraico.py` | Frases, opciones y verificación del tema |
+
+Python escribe la frase ("al doble de un número se le suma 5"). La IA redacta la pregunta y
+traduce la frase por su cuenta. SymPy comprueba que su expresión equivalga a la nuestra.
+
+Las opciones y la respuesta ahora son texto en todos los temas: `"-7"` o `"2x + 5"`.
+La app envía de vuelta la opción elegida tal como la recibió.
+
+Para agregar otro tema: un archivo con las mismas funciones, una línea en `TEMAS` (`app/banco.py`),
+otra en `PedidoDeEjercicio` (`app/ejercicios.py`) y una migración con sus plantillas.
 
 ## Probarlo
 
