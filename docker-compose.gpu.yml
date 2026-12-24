@@ -1,0 +1,11 @@
+# Extra opcional: deja que Ollama use una tarjeta gráfica NVIDIA.
+# Se activa desde el .env, con la línea COMPOSE_FILE.
+services:
+  ollama:
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

@@ -1,0 +1,56 @@
+# Levanta los tres servicios del servidor: base de datos, IA y backend.
+# Aquí no hay claves ni direcciones fijas: todo eso se cambia en el archivo .env.
+name: aristoteles
+
+services:
+  # ---------- Base de datos ----------
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?Falta POSTGRES_USER en el archivo .env}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Falta POSTGRES_PASSWORD en el archivo .env}
+      POSTGRES_DB: ${POSTGRES_DB:?Falta POSTGRES_DB en el archivo .env}
+    volumes:
+      # Desde PostgreSQL 18 el volumen va en /var/lib/postgresql (sin /data).
+      - datos_postgres:/var/lib/postgresql
+    ports:
+      # 127.0.0.1 = solo se puede entrar desde esta misma computadora (por ejemplo, con pgAdmin).
+      - "127.0.0.1:${POSTGRES_PUERTO:-5433}:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+  # ---------- IA local ----------
+  # Solo arranca si COMPOSE_PROFILES=ollama en el .env.
+  # No tiene "ports" a propósito: solo el backend puede hablar con Ollama.
+  ollama:
+    image: ollama/ollama:${OLLAMA_VERSION:-0.40.25}
+    profiles: ["ollama"]
+    restart: unless-stopped
+    volumes:
+      - modelos_ollama:/root/.ollama
+
+  # ---------- Backend (FastAPI) ----------
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:?Falta DATABASE_URL en el archivo .env}
+      OLLAMA_URL: ${OLLAMA_URL:?Falta OLLAMA_URL en el archivo .env}
+      OLLAMA_MODELO: ${OLLAMA_MODELO:?Falta OLLAMA_MODELO en el archivo .env}
+    ports:
+      # Sin 127.0.0.1: así el celular puede entrar por la red WiFi.
+      - "${BACKEND_PUERTO:-8000}:8000"
+    extra_hosts:
+      # Permite llegar a un Ollama instalado directamente en el servidor Ubuntu.
+      - "host.docker.internal:host-gateway"
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  datos_postgres:
+  modelos_ollama:

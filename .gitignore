@@ -1,0 +1,8 @@
+# Contraseñas y configuración propia de cada computadora
+.env
+
+# Archivos que Python genera solo
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
