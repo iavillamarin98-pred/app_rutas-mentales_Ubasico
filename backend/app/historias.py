@@ -14,6 +14,8 @@ from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["historias"])
 
+IDIOMA = "es"  # todavía no hay historias aprobadas en otros idiomas
+
 
 class PedidoDeHistoria(BaseModel):
     tema: Tema
@@ -116,6 +118,7 @@ def _mostrar(conexion: psycopg.Connection, aventura_id: int, estudiante_id: int)
         "id": aventura_id,
         "tema": filas[0]["tema"],
         "titulo": filas[0]["titulo"],
+        "idioma": IDIOMA,
         "escena_actual": actual,  # null = ya terminó las cinco
         "escenas": [
             {
@@ -123,7 +126,7 @@ def _mostrar(conexion: psycopg.Connection, aventura_id: int, estudiante_id: int)
                 "resuelta": f["resuelta_en"] is not None,
                 **aventura.mostrar_escena(f["parametros"], f["expresion"]),
                 # Solo la escena actual lleva ejercicio: van en orden.
-                "ejercicio": para_la_app(f["tema"], f, SIN_ADAPTACIONES)
+                "ejercicio": para_la_app(f["tema"], f, SIN_ADAPTACIONES, IDIOMA)
                 if f["escena"] == actual else None,
             }
             for f in filas

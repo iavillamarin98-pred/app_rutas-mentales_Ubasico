@@ -2,13 +2,15 @@
 
 from contextlib import asynccontextmanager
 
-from fastapi import FastAPI, Response
+from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.exception_handlers import http_exception_handler
 
 from app import asistente, chat, cuentas, cursos, ejercicios, historias, perfil, recuperacion, reportes
 from app import respuestas, retos, tienda
 from app.banco import generador
 from app.base_de_datos import aplicar_migraciones
 from app.config import configuracion
+from app.idiomas import elegir_idioma, traducir
 from app.salud import revisar_base_de_datos, revisar_ollama
 
 
@@ -24,6 +26,17 @@ async def al_arrancar(app: FastAPI):
 
 
 app = FastAPI(title="Aristóteles y el Mundo Algebraico", lifespan=al_arrancar)
+
+
+@app.exception_handler(HTTPException)
+async def error_en_su_idioma(peticion: Request, error: HTTPException) -> Response:
+    """Las rutas escriben sus errores en español; aquí se traducen todos."""
+    if isinstance(error.detail, str):
+        idioma = elegir_idioma(peticion.headers.get("accept-language"))
+        error.detail = traducir(error.detail, idioma)
+    return await http_exception_handler(peticion, error)
+
+
 app.include_router(cuentas.rutas)
 app.include_router(recuperacion.rutas)
 app.include_router(perfil.rutas)

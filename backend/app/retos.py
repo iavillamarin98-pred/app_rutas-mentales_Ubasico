@@ -7,6 +7,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
+from app.idiomas import Idioma, traducir
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["reto de dracmas"])
@@ -75,7 +76,8 @@ def ver_reto_pendiente(estudiante: EstudianteActual, conexion: Conexion) -> dict
 
 @rutas.post("/retos/{reto_id}/respuesta")
 def responder_reto(
-    reto_id: int, datos: TotalEscrito, estudiante: EstudianteActual, conexion: Conexion
+    reto_id: int, datos: TotalEscrito, estudiante: EstudianteActual, conexion: Conexion,
+    idioma: Idioma,
 ) -> dict:
     # Primero el saldo y luego el reto, en el mismo orden que al responder un ejercicio.
     # FOR UPDATE: dos toques seguidos no cobran dos veces.
@@ -105,7 +107,10 @@ def responder_reto(
     cuenta = f"{reto['tenia']} + {reto['ganado']} = {total}"
     return {
         "correcto": correcto,
-        "mensaje": f"¡Muy bien! {cuenta}." if correcto else f"Casi. {cuenta}. La próxima te saldrá.",
+        "mensaje": traducir(
+            "¡Muy bien! {cuenta}." if correcto else "Casi. {cuenta}. La próxima te saldrá.",
+            idioma, cuenta=cuenta,
+        ),
         "cambio_de_dracmas": cambio,
         "dracmas": saldo + cambio,
     }

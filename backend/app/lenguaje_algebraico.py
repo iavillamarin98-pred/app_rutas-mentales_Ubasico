@@ -50,8 +50,45 @@ def nivel(expresion: str, parametros: dict) -> int:
     return 2 if _separar(expresion)[0] in FORMAS_DIFICILES else 1
 
 
-def frase(expresion: str) -> str:
+def _frases_en(a: int, b: int) -> dict[str, str]:
+    veces = {2: "twice", 3: "three times"}.get(a, f"{a} times")
+    return {
+        "x + {b}": f"a number plus {b}",
+        "x - {b}": f"a number minus {b}",
+        "{b} - x": f"{b} minus a number",
+        "{a}*x": f"{veces} a number",
+        "x/{a}": {2: "half of a number", 3: "one third of a number"}.get(a, f"a number divided by {a}"),
+        "{a}*x + {b}": f"{veces} a number, and then add {b}",
+        "{a}*x - {b}": f"{veces} a number, and then subtract {b}",
+        "{a}*(x + {b})": f"{veces} the sum of a number and {b}",
+        "{a}*(x - {b})": f"{veces} the result of a number minus {b}",
+    }
+
+
+def _frases_pt(a: int, b: int) -> dict[str, str]:
+    dobro = {2: "o dobro", 3: "o triplo"}.get(a)
+    veces, de_la = (f"{dobro} de", f"{dobro} da") if dobro else (f"{a} vezes", f"{a} vezes a")
+    return {
+        "x + {b}": f"um número mais {b}",
+        "x - {b}": f"um número menos {b}",
+        "{b} - x": f"{b} menos um número",
+        "{a}*x": f"{veces} um número",
+        "x/{a}": {2: "a metade de um número", 3: "a terça parte de um número"}.get(
+            a, f"um número dividido por {a}"),
+        "{a}*x + {b}": f"{veces} um número, e depois somar {b}",
+        "{a}*x - {b}": f"{veces} um número, e depois subtrair {b}",
+        "{a}*(x + {b})": f"{de_la} soma de um número e {b}",
+        "{a}*(x - {b})": f"{de_la} diferença entre um número e {b}",
+    }
+
+
+FRASES = {"en": _frases_en, "pt": _frases_pt}
+
+
+def frase(expresion: str, idioma: str = "es") -> str:
     forma, a, b = _separar(expresion)
+    if idioma != "es":
+        return FRASES[idioma](a, b)[forma]
     veces = VECES.get(a, f"{a} veces")
     # "a" + "el doble" se escribe "al doble".
     a_veces = f"a{veces[1:]}" if veces.startswith("el ") else f"a {veces}"

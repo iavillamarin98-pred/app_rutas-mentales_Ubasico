@@ -7,6 +7,7 @@ from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
+from app.idiomas import Idioma, traducir
 from app.islas import GRADOS, Grado, islas_de
 from app.seguridad import EstudianteActual
 
@@ -72,7 +73,9 @@ def cambiar_mi_perfil(
 
 
 @rutas.get("/yo/avance")
-def ver_mi_avance(estudiante: EstudianteActual, conexion: Conexion) -> list[AvanceDeIsla]:
+def ver_mi_avance(
+    estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> list[AvanceDeIsla]:
     """El mapa: las islas de su grado, en orden, con lo que resolvió por su cuenta y en cursos."""
     grado = conexion.execute(
         "SELECT grado FROM estudiantes WHERE usuario_id = %s", (estudiante["id"],)
@@ -91,10 +94,10 @@ def ver_mi_avance(estudiante: EstudianteActual, conexion: Conexion) -> list[Avan
     ).fetchall()
     por_tema = {fila["tema"]: fila for fila in filas}
     vacia = {"resueltos": 0, "al_primer_intento": 0}
-    return [vacia | por_tema.get(isla["tema"], {}) | isla for isla in islas_de(conexion, grado)]
+    return [vacia | por_tema.get(isla["tema"], {}) | isla for isla in islas_de(conexion, grado, idioma)]
 
 
 @rutas.get("/grados")
-def ver_grados() -> list[dict]:
+def ver_grados(idioma: Idioma) -> list[dict]:
     """Sin token: la app lo necesita antes de registrarse."""
-    return [{"id": grado, "nombre": nombre} for grado, nombre in GRADOS.items()]
+    return [{"id": grado, "nombre": traducir(nombre, idioma)} for grado, nombre in GRADOS.items()]

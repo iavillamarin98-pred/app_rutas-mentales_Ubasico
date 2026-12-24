@@ -8,6 +8,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field, StringConstraints
 
 from app.base_de_datos import Conexion
+from app.idiomas import Idioma, traducir
 from app.seguridad import EstudianteActual, TutorActual
 
 rutas = APIRouter(tags=["cursos"])
@@ -168,13 +169,15 @@ def sacar_estudiante(
 
 
 @rutas.get("/invitaciones/{codigo}")
-def ver_invitacion(codigo: str, estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def ver_invitacion(
+    codigo: str, estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> dict:
     """Lo que la app muestra ANTES de unirse. No inscribe a nadie."""
     curso = _buscar_por_codigo(conexion, codigo)
     return {
         "curso": curso["nombre"],
         "rol_del_tutor": curso["rol_del_tutor"],
-        "que_vera_el_tutor": QUE_VERA_EL_TUTOR,
+        "que_vera_el_tutor": [traducir(cosa, idioma) for cosa in QUE_VERA_EL_TUTOR],
     }
 
 
@@ -186,7 +189,9 @@ def unirse_a_un_curso(datos: UnirseACurso, estudiante: EstudianteActual, conexio
 
 
 @rutas.get("/cursos-abiertos")
-def ver_cursos_abiertos(estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def ver_cursos_abiertos(
+    estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> dict:
     """La lista para elegir, con el aviso que se muestra ANTES de entrar."""
     cursos = conexion.execute(
         """SELECT c.id, c.nombre AS curso,
@@ -195,7 +200,10 @@ def ver_cursos_abiertos(estudiante: EstudianteActual, conexion: Conexion) -> dic
              FROM cursos c WHERE c.tipo = 'abierto' ORDER BY c.id""",
         (estudiante["id"],),
     ).fetchall()
-    return {"cursos": cursos, "que_veran_los_demas": QUE_VERAN_LOS_DEMAS}
+    return {
+        "cursos": [c | {"curso": traducir(c["curso"], idioma)} for c in cursos],
+        "que_veran_los_demas": [traducir(cosa, idioma) for cosa in QUE_VERAN_LOS_DEMAS],
+    }
 
 
 @rutas.post("/cursos-abiertos/{curso_id}/inscripcion", status_code=201)

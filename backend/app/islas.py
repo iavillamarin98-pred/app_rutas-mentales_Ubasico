@@ -9,6 +9,8 @@ from typing import Literal
 
 import psycopg
 
+from app.idiomas import traducir
+
 GRADOS = {
     "8egb": "8.º EGB",
     "9egb": "9.º EGB",
@@ -56,7 +58,7 @@ def nombre_del_grado(tema: str) -> str:
     return next(GRADOS[g] for g, islas in ISLAS.items() if tema in [isla[0] for isla in islas])
 
 
-def islas_de(conexion: psycopg.Connection, grado: str) -> list[dict]:
+def islas_de(conexion: psycopg.Connection, grado: str, idioma: str = "es") -> list[dict]:
     """Las islas del grado. "abierta" es false mientras no haya ejercicios que entregar."""
     con_ejercicios = {
         fila["tema"] for fila in conexion.execute(
@@ -66,7 +68,7 @@ def islas_de(conexion: psycopg.Connection, grado: str) -> list[dict]:
         )
     }
     return [
-        {"tema": tema, "nombre": nombre, "lugar": lugar, "simbolo": simbolo,
-         "abierta": tema in con_ejercicios}
+        {"tema": tema, "nombre": traducir(nombre, idioma), "lugar": traducir(lugar, idioma),
+         "simbolo": simbolo, "abierta": tema in con_ejercicios}
         for tema, nombre, lugar, simbolo in ISLAS[grado]
     ]

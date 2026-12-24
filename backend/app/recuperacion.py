@@ -9,6 +9,7 @@ from app.base_de_datos import Conexion
 from app.codigos import MINUTOS_DE_VALIDEZ, CodigoEscrito, crear_codigo, usar_codigo
 from app.correo import enviar
 from app.cuentas import Contrasena, SesionIniciada, limpiar
+from app.idiomas import Idioma, traducir
 from app.seguridad import cifrar_contrasena, crear_sesion
 
 rutas = APIRouter(tags=["recuperar la cuenta"])
@@ -27,7 +28,9 @@ class ContrasenaNueva(BaseModel):
 
 
 @rutas.post("/recuperacion", status_code=202)
-def pedir_codigo(datos: PedidoDeCodigo, tareas: BackgroundTasks, conexion: Conexion) -> dict:
+def pedir_codigo(
+    datos: PedidoDeCodigo, tareas: BackgroundTasks, conexion: Conexion, idioma: Idioma
+) -> dict:
     # Se crea siempre, exista o no la cuenta, para tardar lo mismo.
     codigo = crear_codigo(conexion, datos.correo, "recuperar")
     cuenta = conexion.execute(
@@ -38,17 +41,19 @@ def pedir_codigo(datos: PedidoDeCodigo, tareas: BackgroundTasks, conexion: Conex
         tareas.add_task(
             enviar,
             cuenta["correo"],
-            "Tu código para recuperar la cuenta",
-            f"Hola, {cuenta['usuario']}.\n\n"
-            f"Tu código es: {codigo}\n\n"
-            f"Sirve durante {MINUTOS_DE_VALIDEZ} minutos. No lo compartas con nadie.\n"
-            "Si no lo pediste, ignora este correo: tu contraseña no cambia.",
+            traducir("Tu código para recuperar la cuenta", idioma),
+            traducir(
+                "Hola, {usuario}.\n\nTu código es: {codigo}\n\n"
+                "Sirve durante {minutos} minutos. No lo compartas con nadie.\n"
+                "Si no lo pediste, ignora este correo: tu contraseña no cambia.",
+                idioma, usuario=cuenta["usuario"], codigo=codigo, minutos=MINUTOS_DE_VALIDEZ,
+            ),
         )
     # La misma respuesta en todos los casos: no revela si el correo tiene cuenta.
-    return {
-        "mensaje": "Si ese correo tiene una cuenta, te enviamos un código. "
-        "Si no llega en un minuto, revisa la carpeta de spam."
-    }
+    return {"mensaje": traducir(
+        "Si ese correo tiene una cuenta, te enviamos un código. "
+        "Si no llega en un minuto, revisa la carpeta de spam.", idioma
+    )}
 
 
 @rutas.post("/recuperacion/confirmar")

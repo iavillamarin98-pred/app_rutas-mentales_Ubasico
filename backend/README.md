@@ -21,6 +21,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 10.º |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
+| 18 | Español, inglés y portugués | Hecha; faltan las historias y que alguien revise las traducciones |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -343,6 +344,20 @@ solución y sus errores comunes. SymPy comprueba que la solución equivalga a la
 ninguna otra opción también sea correcta. La IA redacta la pregunta.
 
 Lo que lleva potencias se envía en LaTeX, entre signos `$`: `$x^2 + 6x + 9$`.
+
+## Parte 18: español, inglés y portugués
+
+La app envía el idioma en cada petición con la cabecera `Accept-Language: es`, `en` o `pt`. Sin ella,
+todo sale en español.
+
+- `app/idiomas.py`: elige el idioma y traduce. `app/traducciones.py`: cada texto con sus versiones.
+- `app/contenido.py`: el enunciado en inglés y portugués es una pregunta fija con la misma expresión
+  que comprobó SymPy. No lo traduce la IA.
+- El chat responde en el idioma elegido, y las señales de malestar se buscan siempre en los tres.
+- Los problemas con historia y las historias de Aventura siguen solo en español.
+
+`tests/test_idiomas.py` avisa si falta traducir algún texto. Las traducciones, sobre todo las de
+seguridad, las debe revisar una persona que domine cada idioma.
 
 ## Probarlo
 

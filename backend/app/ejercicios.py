@@ -7,6 +7,8 @@ from pydantic import BaseModel
 
 from app.banco import TEMAS, generador
 from app.base_de_datos import Conexion
+from app.contenido import enunciado, solo_en_español
+from app.idiomas import Idioma, traducir
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["ejercicios"])
@@ -33,7 +35,7 @@ class PedidoDeEjercicio(BaseModel):
 
 @rutas.post("/ejercicios/siguiente", status_code=201)
 def pedir_ejercicio(
-    pedido: PedidoDeEjercicio, estudiante: EstudianteActual, conexion: Conexion
+    pedido: PedidoDeEjercicio, estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
 ) -> dict:
     adaptaciones = SIN_ADAPTACIONES
     if pedido.curso_id is not None:
@@ -47,6 +49,9 @@ def pedir_ejercicio(
     nivel = NIVELES[adaptaciones["dificultad"]]
 
     plantillas = _plantillas_para(conexion, pedido)
+    if idioma != "es":
+        # Las historias están solo en español: se evitan si hay otra cosa que dar.
+        plantillas = [p for p in plantillas if not solo_en_español(p["parametros"])] or plantillas
     if not plantillas:
         raise HTTPException(404, "Este curso todavía no tiene ese tema.")
 
@@ -56,7 +61,8 @@ def pedir_ejercicio(
 
     # Si dejó uno sin resolver (por ejemplo, cerró la app), sigue con ese.
     pendiente = conexion.execute(
-        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones, p.pistas
+        """SELECT a.id, a.pistas_usadas, e.enunciado, e.expresion, e.opciones, p.pistas,
+                  p.parametros
              FROM asignaciones a
              JOIN ejercicios e ON e.id = a.ejercicio_id
              JOIN plantillas p ON p.id = e.plantilla_id
@@ -67,7 +73,7 @@ def pedir_ejercicio(
         (estudiante["id"], pedido.curso_id, pedido.tema),
     ).fetchone()
     if pendiente:
-        return para_la_app(pedido.tema, pendiente, adaptaciones)
+        return para_la_app(pedido.tema, pendiente, adaptaciones, idioma)
 
     ejercicio = conexion.execute(
         """
@@ -79,7 +85,7 @@ def pedir_ejercicio(
                    JOIN cursos c ON c.id = curso_id AND c.tipo = 'privado'
              WHERE mia.estudiante_id = %(estudiante)s
         )
-        SELECT e.id, e.enunciado, e.opciones, p.pistas,
+        SELECT e.id, e.enunciado, e.expresion, e.opciones, p.pistas, p.parametros,
                (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos
           FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id
          WHERE e.plantilla_id = ANY(%(plantillas)s)
@@ -117,18 +123,18 @@ def pedir_ejercicio(
         (ejercicio["id"], estudiante["id"], pedido.curso_id),
     ).fetchone()
     return para_la_app(
-        pedido.tema, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones
+        pedido.tema, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones, idioma
     )
 
 
-def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict) -> dict:
+def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict, idioma: str) -> dict:
     # La respuesta correcta NO se envía: la app no debe conocerla antes de tiempo.
     # [:None] deja la lista completa.
-    pistas = ejercicio["pistas"][: adaptaciones["max_pistas"]]
+    pistas = [traducir(p, idioma) for p in ejercicio["pistas"][: adaptaciones["max_pistas"]]]
     return {
         "id": ejercicio["id"],
         "tema": tema,
-        "enunciado": ejercicio["enunciado"],
+        "enunciado": enunciado(ejercicio | {"tema": tema}, idioma),
         "opciones": ejercicio["opciones"],
         "pistas_usadas": ejercicio["pistas_usadas"],
         # El texto de las que ya pidió, por si cerró la app.
@@ -144,7 +150,7 @@ def _plantillas_para(conexion: Conexion, pedido: PedidoDeEjercicio) -> list[dict
     SUPUESTO PROVISIONAL: quien estudia sin tutor usa el banco general.
     Para cambiar esa decisión, se cambia solo esta función.
     """
-    consulta = """SELECT id, requiere_revision FROM plantillas
+    consulta = """SELECT id, requiere_revision, parametros FROM plantillas
                    WHERE estado = 'activa' AND historia_id IS NULL AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
     if pedido.curso_id is not None:
         del_curso = conexion.execute(consulta, (pedido.tema, pedido.curso_id)).fetchall()

@@ -7,6 +7,8 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
+from app.contenido import explicacion
+from app.idiomas import Idioma, traducir
 from app.retos import anotar_en_el_bloque
 from app.seguridad import EstudianteActual
 
@@ -32,7 +34,8 @@ def _asignacion_pendiente(
     # FOR UPDATE: si llegan dos toques seguidos, el segundo espera al primero.
     # Así nadie gana dracmas dos veces por el mismo ejercicio.
     asignacion = conexion.execute(
-        """SELECT a.*, e.respuesta, e.opciones, e.explicacion, p.pistas,
+        """SELECT a.*, e.respuesta, e.opciones, e.explicacion, e.expresion, p.pistas,
+                  p.tema, p.parametros, p.explicacion AS explicacion_base,
                   i.max_pistas, coalesce(i.sin_tiempo, false) AS sin_tiempo
              FROM asignaciones a
              JOIN ejercicios e ON e.id = a.ejercicio_id
@@ -53,7 +56,8 @@ def _asignacion_pendiente(
 
 @rutas.post("/ejercicios/{asignacion_id}/respuesta")
 def responder(
-    asignacion_id: int, datos: Respuesta, estudiante: EstudianteActual, conexion: Conexion
+    asignacion_id: int, datos: Respuesta, estudiante: EstudianteActual, conexion: Conexion,
+    idioma: Idioma,
 ) -> dict:
     asignacion = _asignacion_pendiente(conexion, asignacion_id, estudiante)
     if datos.respuesta not in asignacion["opciones"]:
@@ -105,9 +109,11 @@ def responder(
 
     return {
         "correcto": correcto,
-        "mensaje": "¡Muy bien!" if correcto else "Casi. Inténtalo otra vez o pide una pista.",
+        "mensaje": traducir(
+            "¡Muy bien!" if correcto else "Casi. Inténtalo otra vez o pide una pista.", idioma
+        ),
         # La explicación incluye el resultado: solo se envía al acertar.
-        "explicacion": asignacion["explicacion"] if correcto else None,
+        "explicacion": explicacion(asignacion, idioma) if correcto else None,
         "cambio_de_dracmas": cambio,
         "dracmas": saldo["dracmas"] + cambio,
         "racha": racha,
@@ -118,7 +124,9 @@ def responder(
 
 
 @rutas.post("/ejercicios/{asignacion_id}/pista")
-def pedir_pista(asignacion_id: int, estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def pedir_pista(
+    asignacion_id: int, estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> dict:
     """Entrega la siguiente pista. Pedir pistas no quita dracmas."""
     asignacion = _asignacion_pendiente(conexion, asignacion_id, estudiante)
     # [:None] deja la lista completa; [:1] deja solo la primera pista.
@@ -132,7 +140,7 @@ def pedir_pista(asignacion_id: int, estudiante: EstudianteActual, conexion: Cone
     )
     return {
         "numero": usadas + 1,
-        "pista": pistas[usadas],
+        "pista": traducir(pistas[usadas], idioma),
         "quedan": len(pistas) - usadas - 1,
     }
 

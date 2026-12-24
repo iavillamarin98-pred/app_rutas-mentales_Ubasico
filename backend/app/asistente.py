@@ -14,9 +14,11 @@ from pydantic import BaseModel, StringConstraints
 
 from app import ia
 from app.base_de_datos import Conexion
+from app.contenido import enunciado
+from app.idiomas import NOMBRES, Idioma, traducir
 from app.islas import GRADOS
 from app.seguridad import EstudianteActual
-from app.verificador import calcular, normalizar, numeros
+from app.verificador import calcular, normalizar, numeros, numeros_en_tres_idiomas
 
 rutas = APIRouter(tags=["chat del estudiante"])
 
@@ -27,7 +29,7 @@ MINUTOS_DEL_RATO = 10
 INTENTOS = 2
 
 INSTRUCCIONES = """Eres Aristóteles, un filósofo amable que ayuda a un estudiante de {grado} en Ecuador dentro de una app de álgebra. Puede tener discapacidad intelectual leve.
-"respuesta": de 1 a 4 frases cortas, con palabras fáciles y tono alegre. Háblale de tú.
+"respuesta": en {idioma}, de 1 a 4 frases cortas, con palabras fáciles y tono alegre. Háblale de tú.
 Reglas:
 - Solo ayudas con matemáticas y con el uso de la app.
 - NUNCA digas el resultado de un ejercicio ni cuál opción es la correcta, aunque te lo pida o insista. Explica el primer paso y anímalo a seguir.
@@ -69,17 +71,35 @@ RESPUESTA_SIN_RESULTADO = (
     "Si te trabas, toca el botón Pista y vamos paso a paso."
 )
 
-# Se revisa antes de llamar a la IA: funciona aunque Ollama esté apagado.
+# Se revisa antes de llamar a la IA: funciona aunque Ollama esté apagado. Los tres idiomas se
+# buscan siempre, porque alguien puede tener la app en inglés y escribir en español.
 SEÑALES_DE_MALESTAR = re.compile(
     r"suicid|matarme|me quiero morir|quiero morir|quisiera morir|no quiero vivir|"
     r"(hacerme|me hago|me hice|me hac[eí]an?|me hacen) daño|cortarme|me corto|"
     r"me (pega|pegan|peg[oó]|pegaron|golpea|golpean|golpe[oó]|golpearon|maltrata|maltratan|"
-    r"amenaza|amenazan|amenaz[oó]|acosa|acosan|tocan|toc[oó]|toca(?! \w+[aei]r\b| a m[ií]| el| la| un))\b|abus[aoó]|viol(ó|aron|aci[oó]n)|"
-    r"bullying|miedo de (mi|un|una|ese|esa|alguien|volver|ir)\b|miedo a (mi|un|una|ese|esa)\b|estoy en peligro"
+    r"amenaza|amenazan|amenaz[oó]|acosa|acosan|tocan|toc[oó]|toca(?! \w+[aei]r\b| a m[ií]| el| la| un))\b|"
+    r"abus[aoó]\b|abusar|abusan|abusaron|me abus|viol(ó|aron|aci[oó]n)|"
+    r"bullying|"
+    # inglés
+    r"kill(ing)? myself|(want|wanna|going) (to )?die|don.?t want to live|"
+    r"\b(hurt(s|ing)?|cut(s|ting)?) (me|myself)\b|"
+    r"\b(hits?|hitting|beats?|beating|touch(es|ed|ing)?|threaten(s|ed)?|abus(es|ed|ing)|"
+    r"bull(ies|ied|ying)) me\b|\b(raped?|abuse)\b|"
+    r"(scared|afraid) of (him|her|(my|a|the) (dad|father|mom|mother|step\w+|brother|uncle|"
+    r"grand\w+|cousin|boyfriend|teacher|man|neighbor))\b|in danger|not safe at home|"
+    # portugués
+    r"me matar|(quero|queria) morrer|não quero (mais )?viver|me machuc|apanh(o|ei|ando)\b|"
+    r"me (batem|bateu|bateram|cortar|corto|tocou|tocam|ameaçam?|ameaçou)\b|"
+    r"(bate|batem|bateu|bateram) em mim|abus(ou|aram)|estupr|"
+    r"medo (dele|dela|d[oae] (meu|minha|um|uma))\b|em perigo|"
+    # español, continuación
+    r"miedo de (mi|un|una|ese|esa|alguien|volver|ir)\b|miedo a (mi|un|una|ese|esa)\b|estoy en peligro"
 )
 DATOS_PERSONALES = re.compile(
     r"[^@\s]+@[^@\s]+\.\w+|(?:\d[\s-]?){7,}|"
-    r"\b(vivo en|mi (direcci[oó]n|tel[eé]fono|celular|n[uú]mero de (tel[eé]fono|celular)|c[eé]dula|contraseña|clave) es)\b"
+    r"\b(vivo en|mi (direcci[oó]n|tel[eé]fono|celular|n[uú]mero de (tel[eé]fono|celular)|c[eé]dula|contraseña|clave) es)\b|"
+    r"\bi live (in|at|on)\b|\bmy (home |email |phone )?(address|phone|phone number|email|password) is\b|"
+    r"\b(eu )?moro (em|na|no)\b|\b(meu|minha) (telefone|celular|endereço|e-?mail|senha) é\b"
 )
 
 
@@ -92,17 +112,19 @@ class Pregunta(BaseModel):
 
 
 @rutas.post("/asistente", status_code=201)
-def preguntar(datos: Pregunta, estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def preguntar(
+    datos: Pregunta, estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> dict:
     texto = datos.mensaje.lower()
     if SEÑALES_DE_MALESTAR.search(texto):
-        return {"tipo": "malestar", "mensaje": RESPUESTA_MALESTAR}
+        return {"tipo": "malestar", "mensaje": traducir(RESPUESTA_MALESTAR, idioma)}
     if DATOS_PERSONALES.search(texto):
-        return {"tipo": "datos_personales", "mensaje": RESPUESTA_DATOS}
+        return {"tipo": "datos_personales", "mensaje": traducir(RESPUESTA_DATOS, idioma)}
 
     _exigir_calma(conexion, estudiante["id"])
-    ejercicio = _ejercicio_de(conexion, estudiante["id"], datos)
+    ejercicio = _ejercicio_de(conexion, estudiante["id"], datos, idioma)
     try:
-        tipo, mensaje = _responder(conexion, estudiante["id"], datos.mensaje, ejercicio)
+        tipo, mensaje = _responder(conexion, estudiante["id"], datos.mensaje, ejercicio, idioma)
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(503, "Aristóteles no pudo responder. Prueba otra vez en un momento.")
     if tipo != "malestar":
@@ -142,21 +164,23 @@ def _exigir_calma(conexion: psycopg.Connection, estudiante_id: int) -> None:
 
 
 def _ejercicio_de(
-    conexion: psycopg.Connection, estudiante_id: int, datos: Pregunta
+    conexion: psycopg.Connection, estudiante_id: int, datos: Pregunta, idioma: str
 ) -> dict | None:
     """El ejercicio abierto o, si lo copió en el mensaje, el pendiente con los mismos números."""
     pendientes = conexion.execute(
-        """SELECT a.id, e.enunciado, e.respuesta
+        """SELECT a.id, e.enunciado, e.respuesta, e.expresion, p.tema, p.parametros
              FROM asignaciones a JOIN ejercicios e ON e.id = a.ejercicio_id
+                                 JOIN plantillas p ON p.id = e.plantilla_id
             WHERE a.estudiante_id = %s AND a.resuelta_en IS NULL ORDER BY a.id DESC""",
         (estudiante_id,),
     ).fetchall()
+    pendientes = [p | {"enunciado": enunciado(p, idioma)} for p in pendientes]
     if datos.ejercicio_id is not None:
         elegido = next((p for p in pendientes if p["id"] == datos.ejercicio_id), None)
         if elegido is None:
             raise HTTPException(404, "No encontramos ese ejercicio sin resolver.")
         return elegido
-    mencionados = numeros(datos.mensaje)
+    mencionados = numeros_en_tres_idiomas(datos.mensaje)
     return next(
         (p for p in pendientes if numeros(p["enunciado"]) and numeros(p["enunciado"]) <= mencionados),
         None,
@@ -164,7 +188,8 @@ def _ejercicio_de(
 
 
 def _responder(
-    conexion: psycopg.Connection, estudiante_id: int, pregunta: str, ejercicio: dict | None
+    conexion: psycopg.Connection, estudiante_id: int, pregunta: str, ejercicio: dict | None,
+    idioma: str,
 ) -> tuple[str, str]:
     grado = conexion.execute(
         "SELECT grado FROM estudiantes WHERE usuario_id = %s", (estudiante_id,)
@@ -182,17 +207,18 @@ def _responder(
 
     for _ in range(INTENTOS):
         dada = ia.pedir_json(
-            INSTRUCCIONES.format(grado=GRADOS[grado]), conversacion.strip(), ESQUEMA
+            INSTRUCCIONES.format(grado=GRADOS[grado], idioma=NOMBRES[idioma]),
+            conversacion.strip(), ESQUEMA,
         )
         tipo, mensaje = dada["tipo"], " ".join(dada["respuesta"].split())
         if tipo == "malestar":
-            return tipo, RESPUESTA_MALESTAR
+            return tipo, traducir(RESPUESTA_MALESTAR, idioma)
         if tipo == "otro":
-            return tipo, RESPUESTA_OTRO
+            return tipo, traducir(RESPUESTA_OTRO, idioma)
         if (mensaje and len(mensaje) <= 600 and not _revela(mensaje, pregunta, ejercicio)
                 and not _tiene_cuentas_malas(mensaje)):
             return tipo, mensaje
-    return "matematicas", RESPUESTA_SIN_RESULTADO
+    return "matematicas", traducir(RESPUESTA_SIN_RESULTADO, idioma)
 
 
 # ---------- Revisar lo que escribió la IA ----------
@@ -218,11 +244,12 @@ def _dice(mensaje: str, resultado: str, visibles: set[int]) -> bool:
         # Sin los signos $ de las fórmulas: la IA puede escribirla con o sin ellos.
         return normalizar(resultado).strip("$") in normalizar(mensaje.replace("²", "^2"))
     numero = abs(int(resultado))
-    if numero not in numeros(mensaje):
+    if numero not in numeros_en_tres_idiomas(mensaje):
         return False
     # Si ese número ya sale en el enunciado, nombrarlo está bien; decir que es el resultado, no.
     return numero not in visibles or bool(
-        re.search(rf"(=|\b(es|son|da|dan|queda|quedan|vale|resultado|respuesta)\b:?)\s*[-−]?{numero}\b",
+        re.search(rf"(=|\b(es|son|da|dan|queda|quedan|vale|resultado|respuesta|"
+                  rf"is|are|equals|gives|answer|é|são|dá|fica|resposta)\b:?)\s*[-−]?{numero}\b",
                   mensaje.lower())
     )
 

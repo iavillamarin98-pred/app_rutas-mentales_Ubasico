@@ -3,13 +3,14 @@
 from fastapi import APIRouter, HTTPException
 
 from app.base_de_datos import Conexion
+from app.idiomas import Idioma, traducir
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["tienda"])
 
 
 @rutas.get("/tienda")
-def ver_tienda(estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def ver_tienda(estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma) -> dict:
     articulos = conexion.execute(
         """SELECT a.id, a.nombre, a.tipo, a.precio, c.articulo_id IS NOT NULL AS es_mio
              FROM articulos a
@@ -21,11 +22,15 @@ def ver_tienda(estudiante: EstudianteActual, conexion: Conexion) -> dict:
     dracmas = conexion.execute(
         "SELECT dracmas FROM estudiantes WHERE usuario_id = %s", (estudiante["id"],)
     ).fetchone()["dracmas"]
-    return {"dracmas": dracmas, "articulos": articulos}
+    return {"dracmas": dracmas, "articulos": [
+        a | {"nombre": traducir(a["nombre"], idioma)} for a in articulos
+    ]}
 
 
 @rutas.post("/tienda/{articulo_id}/compra", status_code=201)
-def comprar(articulo_id: str, estudiante: EstudianteActual, conexion: Conexion) -> dict:
+def comprar(
+    articulo_id: str, estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> dict:
     # FOR UPDATE: dos toques seguidos no gastan dos veces.
     saldo = conexion.execute(
         "SELECT dracmas FROM estudiantes WHERE usuario_id = %s FOR UPDATE", (estudiante["id"],)
@@ -44,7 +49,9 @@ def comprar(articulo_id: str, estudiante: EstudianteActual, conexion: Conexion) 
         raise HTTPException(409, "Ya tienes este artículo.")
     if saldo < articulo["precio"]:
         # El error deshace también la compra que se acaba de anotar.
-        raise HTTPException(409, f"Te faltan {articulo['precio'] - saldo} dracmas.")
+        raise HTTPException(409, traducir(
+            "Te faltan {faltan} dracmas.", idioma, faltan=articulo["precio"] - saldo
+        ))
     dracmas = conexion.execute(
         "UPDATE estudiantes SET dracmas = dracmas - %s WHERE usuario_id = %s RETURNING dracmas",
         (articulo["precio"], estudiante["id"]),

@@ -11,6 +11,7 @@ from app.base_de_datos import Conexion
 from app.codigos import MINUTOS_DE_VALIDEZ, CodigoEscrito, crear_codigo, usar_codigo
 from app.config import configuracion
 from app.correo import enviar
+from app.idiomas import Idioma, traducir
 from app.islas import Grado
 from app.seguridad import (
     UsuarioActual,
@@ -97,7 +98,7 @@ class SesionIniciada(BaseModel):
 
 @rutas.post("/cuentas/codigo", status_code=202)
 def confirmar_correo(
-    datos: CorreoPorConfirmar, tareas: BackgroundTasks, conexion: Conexion
+    datos: CorreoPorConfirmar, tareas: BackgroundTasks, conexion: Conexion, idioma: Idioma
 ) -> dict:
     """Envía un código al correo. Se escribe al registrarse o al cambiar de correo."""
     codigo = crear_codigo(conexion, datos.correo, "confirmar")
@@ -109,23 +110,29 @@ def confirmar_correo(
         tareas.add_task(
             enviar,
             datos.correo,
-            "Ya tienes una cuenta en Aristóteles",
-            f"Hola, {cuenta['usuario']}.\n\nEste correo ya tiene una cuenta. Entra con él o, "
-            "si olvidaste la contraseña, usa la opción de recuperar la cuenta.\n"
-            "Si no fuiste tú, ignora este correo.",
+            traducir("Ya tienes una cuenta en Aristóteles", idioma),
+            traducir(
+                "Hola, {usuario}.\n\nEste correo ya tiene una cuenta. Entra con él o, si olvidaste "
+                "la contraseña, usa la opción de recuperar la cuenta.\n"
+                "Si no fuiste tú, ignora este correo.",
+                idioma, usuario=cuenta["usuario"],
+            ),
         )
     elif codigo:
         tareas.add_task(
             enviar,
             datos.correo,
-            "Tu código para confirmar el correo",
-            f"Hola.\n\nTu código es: {codigo}\n\n"
-            f"Sirve durante {MINUTOS_DE_VALIDEZ} minutos. No lo compartas con nadie.\n"
-            "Si no lo pediste, ignora este correo.",
+            traducir("Tu código para confirmar el correo", idioma),
+            traducir(
+                "Hola.\n\nTu código es: {codigo}\n\n"
+                "Sirve durante {minutos} minutos. No lo compartas con nadie.\n"
+                "Si no lo pediste, ignora este correo.",
+                idioma, codigo=codigo, minutos=MINUTOS_DE_VALIDEZ,
+            ),
         )
-    return {
-        "mensaje": "Te enviamos un correo. Si no llega en un minuto, revisa la carpeta de spam."
-    }
+    return {"mensaje": traducir(
+        "Te enviamos un correo. Si no llega en un minuto, revisa la carpeta de spam.", idioma
+    )}
 
 
 def _crear_usuario(

@@ -52,6 +52,34 @@ PALABRAS = _numeros_en_palabras()
 BUSCAR_PALABRAS = re.compile(r"\b(" + "|".join(sorted(PALABRAS, key=len, reverse=True)) + r")\b")
 
 
+def _tabla(unidades: str, decenas: str, union: str) -> dict[str, int]:
+    """Del 2 al 99 en inglés o portugués. Sin el 1: "one" y "um" casi nunca son una cantidad."""
+    sueltas = {p: n for n, p in enumerate(unidades.split(), start=2)}
+    tabla = dict(sueltas)
+    for i, decena in enumerate(decenas.split(), start=2):
+        tabla[decena] = i * 10
+        tabla |= {f"{decena}{union}{p}": i * 10 + n for p, n in sueltas.items() if n < 10}
+        tabla[f"{decena}{union}{'one' if union == '-' else 'um'}"] = i * 10 + 1
+    return tabla
+
+
+OTRAS_PALABRAS = _tabla(
+    "two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen "
+    "sixteen seventeen eighteen nineteen",
+    "twenty thirty forty fifty sixty seventy eighty ninety", "-",
+) | _tabla(
+    "dois três quatro cinco seis sete oito nove dez onze doze treze quatorze quinze "
+    "dezesseis dezessete dezoito dezenove",
+    "vinte trinta quarenta cinquenta sessenta setenta oitenta noventa", " e ",
+)
+BUSCAR_OTRAS = re.compile(
+    r"\b(" + "|".join(sorted(OTRAS_PALABRAS, key=len, reverse=True)) + r")\b")
+
+
+def numeros_en_tres_idiomas(texto: str) -> set[int]:
+    return numeros(BUSCAR_OTRAS.sub(lambda m: str(OTRAS_PALABRAS[m[0]]), texto.lower()))
+
+
 def numeros(texto: str) -> set[int]:
     """Números del texto, sin signo: '5 bajo cero' y '-5' cuentan igual."""
     texto = BUSCAR_PALABRAS.sub(lambda m: str(PALABRAS[m[0]]), texto.lower())
