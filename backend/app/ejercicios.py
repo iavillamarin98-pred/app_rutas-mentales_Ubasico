@@ -5,7 +5,7 @@ from typing import Literal
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
 
-from app.banco import generador
+from app.banco import TEMAS, generador
 from app.base_de_datos import Conexion
 from app.seguridad import EstudianteActual
 
@@ -21,8 +21,8 @@ NIVELES = {"facil": 1, "normal": None, "dificil": 2}
 SIN_ADAPTACIONES = {"dificultad": "normal", "max_pistas": None, "sin_tiempo": False}
 
 
-# Las cinco islas del mapa. Los mismos nombres que en TEMAS (banco.py).
-Tema = Literal["enteros", "lenguaje_algebraico", "terminos_semejantes", "valores", "balanza"]
+# Solo los temas que ya tienen ejercicios.
+Tema = Literal[*TEMAS]
 
 
 class PedidoDeEjercicio(BaseModel):

@@ -7,7 +7,7 @@ import pytest
 from app import aventura, banco, ia, revisar
 from ayudas import con_token, crear_estudiante, crear_tutor, resolver
 
-TEMAS = list(aventura.MODULOS)
+TEMAS = aventura.TEMAS_CON_HISTORIA
 
 
 def ia_buena(instrucciones, mensaje, esquema):

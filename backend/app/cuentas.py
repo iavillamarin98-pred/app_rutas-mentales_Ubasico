@@ -11,6 +11,7 @@ from app.base_de_datos import Conexion
 from app.codigos import MINUTOS_DE_VALIDEZ, CodigoEscrito, crear_codigo, usar_codigo
 from app.config import configuracion
 from app.correo import enviar
+from app.islas import Grado
 from app.seguridad import (
     UsuarioActual,
     cerrar_sesion,
@@ -64,6 +65,7 @@ class EstudianteNuevo(BaseModel):
     correo: Correo
     contrasena: Contrasena
     codigo: CodigoEscrito  # el que llegó al correo (POST /cuentas/codigo)
+    grado: Grado = "8egb"
 
 
 class TutorNuevo(BaseModel):
@@ -146,7 +148,9 @@ def _crear_usuario(
 @rutas.post("/cuentas/estudiantes", status_code=201)
 def registrar_estudiante(datos: EstudianteNuevo, conexion: Conexion) -> SesionIniciada:
     usuario_id = _crear_usuario(conexion, datos, datos.apodo, "estudiante")
-    conexion.execute("INSERT INTO estudiantes (usuario_id) VALUES (%s)", (usuario_id,))
+    conexion.execute(
+        "INSERT INTO estudiantes (usuario_id, grado) VALUES (%s, %s)", (usuario_id, datos.grado)
+    )
     return SesionIniciada(token=crear_sesion(conexion, usuario_id), tipo="estudiante")
 
 
@@ -211,7 +215,7 @@ def salir(usuario: UsuarioActual, conexion: Conexion) -> None:
 @rutas.get("/yo")
 def ver_mi_cuenta(usuario: UsuarioActual, conexion: Conexion) -> dict:
     if usuario["tipo"] == "estudiante":
-        consulta = """SELECT companero, avatar, dracmas, racha, configuracion
+        consulta = """SELECT grado, companero, avatar, dracmas, racha, configuracion
                         FROM estudiantes WHERE usuario_id = %s"""
     else:
         consulta = "SELECT rol FROM tutores WHERE usuario_id = %s"

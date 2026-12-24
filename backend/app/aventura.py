@@ -210,6 +210,10 @@ MODULOS = {
 }
 
 
+# Un tema puede tener ejercicios y todavía no tener historias.
+TEMAS_CON_HISTORIA = list(dict.fromkeys(paso.tema for paso in PASOS.values()))
+
+
 def pasos_para(tema: str) -> list[str]:
     """Cinco pasos: todos los del tema y alguno repetido, del más fácil al más difícil."""
     del_tema = [nombre for nombre, paso in PASOS.items() if paso.tema == tema]

@@ -15,7 +15,7 @@ def test_estudiante_se_registra_y_ve_su_cuenta(cliente):
     yo = cliente.get("/yo", headers=con_token(registro))
     assert yo.json() == {
         "usuario": "Luna", "correo": "Luna@gmail.com", "tipo": "estudiante", "companero": None,
-        "avatar": {}, "dracmas": 0, "racha": 0, "configuracion": {},
+        "grado": "8egb", "avatar": {}, "dracmas": 0, "racha": 0, "configuracion": {},
     }
 
 

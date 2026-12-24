@@ -18,6 +18,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
+| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 9.º |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -236,7 +237,7 @@ En `app/perfil.py`, solo para estudiantes:
 
 | Ruta | Para qué |
 | --- | --- |
-| `PATCH /yo/perfil` | Guardar `companero`, `avatar` o `configuracion`; se envía solo lo que cambia |
+| `PATCH /yo/perfil` | Guardar `companero`, `avatar`, `configuracion` o `grado`; se envía solo lo que cambia |
 | `GET /yo/avance` | Ejercicios resueltos en cada isla, en el orden del mapa |
 
 Cada campo enviado reemplaza al anterior completo. Se leen también en `GET /yo`.
@@ -297,6 +298,25 @@ llega sin que la apruebes:
 ```powershell
 docker compose exec backend python -m app.revisar
 ```
+
+## Parte 15: grado escolar
+
+La app sirve de 8.º EGB a 3.º de bachillerato. Se llama `grado` para no confundirlo con los
+cursos de los tutores.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/016_grados.sql` | Columna `grado`; las cuentas anteriores quedan en 8.º |
+| `app/islas.py` | Los grados y las islas de cada uno (reparto provisional) |
+
+| Ruta | Para qué |
+| --- | --- |
+| `GET /grados` | Lista para la pantalla de registro (sin token) |
+| `POST /cuentas/estudiantes` | Acepta `grado`; si no llega, es 8.º |
+| `PATCH /yo/perfil` | Cambiar de `grado` |
+| `GET /yo/avance` | El mapa del grado: nombre, lugar, símbolo, si está abierta y lo resuelto |
+
+Una isla sin ejercicios aparece cerrada y se abre sola cuando los tenga.
 
 ## Probarlo
 

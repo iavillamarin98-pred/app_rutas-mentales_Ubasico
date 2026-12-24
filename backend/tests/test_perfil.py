@@ -2,7 +2,9 @@
 
 import pytest
 
-from ayudas import con_token, crear_estudiante, crear_tutor, resolver
+from app.banco import TEMAS
+from app.islas import GRADOS, ISLAS
+from ayudas import CLAVE, con_codigo, con_token, crear_estudiante, crear_tutor, resolver
 from test_respuestas import entrar_al_reto, llenar, pedir
 
 
@@ -18,9 +20,9 @@ def cambiar(cliente, quien, datos):
 def test_guarda_solo_lo_que_se_envia(cliente, luna):
     configuracion = {"idioma": "es", "modo_dislexia": True, "tamano_letra": 1.2, "nivel": 2}
     todo = {"companero": "sofia", "avatar": {"piel": "tono3"}, "configuracion": configuracion}
-    assert cambiar(cliente, luna, todo).json() == todo
+    assert cambiar(cliente, luna, todo).json() == todo | {"grado": "8egb"}
     assert cambiar(cliente, luna, {"avatar": {"piel": "tono1"}}).json() == todo | {
-        "avatar": {"piel": "tono1"}
+        "avatar": {"piel": "tono1"}, "grado": "8egb"
     }
     # null quita al compañero; no enviarlo lo deja como estaba.
     assert cambiar(cliente, luna, {"companero": None}).json()["companero"] is None
@@ -38,7 +40,7 @@ def test_no_afecta_a_otros_ni_sirve_para_tutores(cliente, luna):
 
 
 @pytest.mark.parametrize("malo", [
-    {"companero": "platon"}, {"avatar": {"piel": "x" * 41}}, {"avatar": None},
+    {"companero": "platon"}, {"grado": "7egb"}, {"grado": None}, {"avatar": {"piel": "x" * 41}}, {"avatar": None},
     {"configuracion": {str(n): 1 for n in range(31)}}, {"configuracion": {"a": {"b": 1}}},
 ])
 def test_perfil_no_permitido(cliente, luna, malo):
@@ -48,7 +50,11 @@ def test_perfil_no_permitido(cliente, luna, malo):
 def test_avance_por_isla(cliente, bd, luna):
     islas = ["enteros", "lenguaje_algebraico", "terminos_semejantes", "valores", "balanza"]
     avance = cliente.get("/yo/avance", headers=luna).json()
-    assert avance == [{"tema": t, "resueltos": 0, "al_primer_intento": 0} for t in islas]
+    assert [isla["tema"] for isla in avance] == islas
+    assert avance[0] == {
+        "tema": "enteros", "nombre": "Enteros", "lugar": "Colina de los signos", "simbolo": "±",
+        "abierta": False, "resueltos": 0, "al_primer_intento": 0,
+    }
 
     llenar(bd)
     llenar(bd, "suma (reto)")
@@ -58,4 +64,24 @@ def test_avance_por_isla(cliente, bd, luna):
     resolver(cliente, bd, luna, ejercicio)
     pedir(cliente, luna)  # mostrado sin resolver: no cuenta
     avance = cliente.get("/yo/avance", headers=luna).json()
-    assert avance[0] == {"tema": "enteros", "resueltos": 2, "al_primer_intento": 1}
+    assert (avance[0]["resueltos"], avance[0]["al_primer_intento"]) == (2, 1)
+    assert [isla["abierta"] for isla in avance] == [True, False, False, False, False]
+
+
+def test_grado(cliente, bd):
+    grados = [g["id"] for g in cliente.get("/grados").json()]
+    assert grados == list(GRADOS) == list(ISLAS) and len(grados) == 6
+    datos = {"apodo": "Sol", "contrasena": CLAVE, "grado": "9egb"} | con_codigo("sol@gmail.com")
+    sol = con_token(cliente.post("/cuentas/estudiantes", json=datos))
+    assert cliente.get("/yo", headers=sol).json()["grado"] == "9egb"
+    assert cambiar(cliente, sol, {"companero": "rutin"}).json()["grado"] == "9egb"
+    llenar(bd)
+    for grado in grados:
+        assert cambiar(cliente, sol, {"grado": grado}).json()["grado"] == grado
+        mapa = cliente.get("/yo/avance", headers=sol).json()
+        assert [isla["tema"] for isla in mapa] == [isla[0] for isla in ISLAS[grado]]
+
+
+def test_cada_tema_esta_en_un_solo_grado():
+    temas = [isla[0] for islas in ISLAS.values() for isla in islas]
+    assert len(temas) == len(set(temas)) and set(TEMAS) <= set(temas)

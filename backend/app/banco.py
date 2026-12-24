@@ -19,7 +19,7 @@ from app.config import configuracion
 registro = logging.getLogger("uvicorn.error")
 
 # Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea en
-# aventura.py y otra en ejercicios.py, y una migración con sus plantillas.
+# aventura.py, otra en islas.py y una migración con sus plantillas.
 TEMAS = aventura.MODULOS
 
 SEGUNDOS_TRAS_UN_ERROR = 30
@@ -121,7 +121,7 @@ def temas_sin_historias() -> list[str]:
                 WHERE estado = 'por_revisar' GROUP BY tema"""
         ).fetchall()
     cuantas = {fila["tema"]: fila["n"] for fila in filas}
-    faltan = [tema for tema in TEMAS if cuantas.get(tema, 0) < HISTORIAS_POR_REVISAR]
+    faltan = [tema for tema in aventura.TEMAS_CON_HISTORIA if cuantas.get(tema, 0) < HISTORIAS_POR_REVISAR]
     return sorted(faltan, key=lambda tema: cuantas.get(tema, 0))
 
 
