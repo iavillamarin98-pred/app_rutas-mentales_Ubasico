@@ -1,0 +1,212 @@
+"""Pruebas del banco. La IA es falsa: aquí se prueba nuestro código, no el modelo."""
+
+from concurrent.futures import ThreadPoolExecutor
+
+import httpx
+import pytest
+
+from app import banco, enteros, ia
+from app.verificador import calcular, verificar
+from ayudas import con_token, crear_estudiante, crear_tutor
+
+
+def ia_buena(instrucciones, mensaje, esquema):
+    operacion = mensaje.split("Operación: ")[1].splitlines()[0]
+    expresion = operacion.replace("×", "*").replace("÷", "/")
+    return {"enunciado": f"¿Cuánto es {operacion}?", "respuesta": calcular(expresion)}
+
+
+@pytest.fixture
+def ia_falsa(monkeypatch):
+    monkeypatch.setattr(ia, "pedir_json", ia_buena)
+
+
+def plantilla(bd, nombre):
+    return bd.execute(
+        "SELECT * FROM plantillas WHERE nombre = %s AND curso_id IS NULL", (nombre,)
+    ).fetchone()
+
+
+def llenar(bd, nombre="suma", cantidad=1):
+    for _ in range(cantidad):
+        assert banco.generar_uno(plantilla(bd, nombre)) == "guardado"
+
+
+def crear_curso_con(cliente, *apodos):
+    tutor = con_token(crear_tutor(cliente))
+    curso = cliente.post("/cursos", json={"nombre": "8.º A"}, headers=tutor).json()
+    alumnos = []
+    for apodo in apodos:
+        alumno = con_token(crear_estudiante(cliente, apodo))
+        datos = {"codigo": curso["codigo"], "acepto_permiso": True}
+        assert cliente.post("/inscripciones", json=datos, headers=alumno).status_code == 201
+        alumnos.append(alumno)
+    return curso["id"], alumnos
+
+
+def pedir(cliente, alumno, curso_id=None):
+    datos = {"tema": "enteros", "curso_id": curso_id}
+    return cliente.post("/ejercicios/siguiente", json=datos, headers=alumno)
+
+
+# ---------- Números y verificación ----------
+
+
+def test_todas_las_expresiones_y_opciones_son_validas(cliente, bd):
+    filas = bd.execute("SELECT * FROM plantillas").fetchall()
+    assert len(filas) == 5
+    for fila in filas:
+        expresiones = enteros.expresiones_posibles(fila["parametros"])
+        assert len(expresiones) == len(set(expresiones)) >= 200
+        for expresion in expresiones:
+            assert "-" in expresion.replace(" - ", " ")  # hay un negativo
+            respuesta = calcular(expresion)  # falla si no es entero
+            opciones = enteros.crear_opciones(expresion, respuesta)
+            assert len(set(opciones)) == 4 and respuesta in opciones
+
+
+@pytest.mark.parametrize(
+    ("enunciado", "respuesta", "formato", "sirve"),
+    [
+        ("¿Cuánto es 3 + (-5)?", -2, "calculo", True),
+        ("¿Cuánto es 3 + (−5)?", -2, "calculo", True),
+        ("¿Cuánto es 3 + (-5)?", 2, "calculo", False),   # respuesta mala
+        ("¿Cuánto es 3 + 5?", -2, "calculo", False),     # perdió el signo
+        ("¿Cuánto es 3 más menos 5?", -2, "calculo", False),
+        ("Hace 3 grados y baja 5. ¿Cuántos grados hay?", -2, "historia", True),
+        ("Hace 3 grados y baja cinco. ¿Cuántos hay?", -2, "historia", True),
+        ("Hace 3 grados y baja 6. ¿Cuántos hay?", -2, "historia", False),
+        ("Hace 3 grados y baja 5. Quedan 2 bajo cero.", -2, "historia", False),
+    ],
+)
+def test_verificar(enunciado, respuesta, formato, sirve):
+    propuesta = {"enunciado": enunciado, "respuesta": respuesta}
+    correcta, errores = verificar(propuesta, "3 + (-5)", formato)
+    assert correcta == -2
+    assert (errores == []) is sirve
+
+
+@pytest.mark.parametrize("texto", ["__import__('os')", "2**9", "7/2", "1/0", "x + 1", "3 +"])
+def test_calcular_rechaza_lo_que_no_sirve(texto):
+    with pytest.raises(ValueError):
+        calcular(texto)
+
+
+# ---------- Generación ----------
+
+
+def test_lo_que_no_pasa_sympy_no_se_guarda(cliente, bd, monkeypatch):
+    for mala in (
+        {"enunciado": "¿Cuánto es 1 + 1?", "respuesta": 999},
+        {"enunciado": "falta la respuesta"},
+        {"enunciado": None, "respuesta": 1},
+    ):
+        monkeypatch.setattr(ia, "pedir_json", lambda *_, r=mala: r)
+        assert banco.generar_uno(plantilla(bd, "suma")) == "rechazado"
+    assert bd.execute("SELECT count(*) AS n FROM ejercicios").fetchone()["n"] == 0
+
+
+def test_no_repite_expresiones_y_avisa_al_agotarse(cliente, bd, ia_falsa):
+    corta = plantilla(bd, "suma")
+    corta["parametros"] = corta["parametros"] | {"maximo": 1}  # solo hay 3 sumas posibles
+    resultados = [banco.generar_uno(corta) for _ in range(4)]
+    assert resultados == ["guardado"] * 3 + ["agotada"]
+
+
+def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monkeypatch):
+    monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
+    hilo = banco.Generador()  # no se arranca: se avanza paso a paso
+    for _ in range(10):
+        assert hilo._un_paso() == 0
+    assert hilo._un_paso() > 0
+    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 5
+    # Un pedido urgente genera uno más aunque la reserva esté llena.
+    hilo.pedir_mas([plantilla(bd, "resta")["id"]])
+    assert hilo._un_paso() == 0
+    assert hilo._un_paso() > 0
+
+
+def test_si_ollama_falla_el_generador_sigue_vivo(cliente, monkeypatch):
+    hilo = banco.Generador()
+    esperas = []
+
+    def sin_ollama():
+        raise httpx.ConnectError("apagado")
+
+    def esperar(segundos):
+        esperas.append(segundos)
+        if len(esperas) == 2:
+            hilo.detener()
+
+    monkeypatch.setattr(hilo, "_un_paso", sin_ollama)
+    monkeypatch.setattr(hilo._despertar, "wait", esperar)
+    hilo.run()
+    assert esperas == [banco.SEGUNDOS_TRAS_UN_ERROR] * 2
+
+
+# ---------- Reparto ----------
+
+
+def test_no_se_envia_la_respuesta(cliente, bd, ia_falsa):
+    llenar(bd)
+    respuesta = pedir(cliente, con_token(crear_estudiante(cliente)))
+    assert respuesta.status_code == 201
+    assert set(respuesta.json()) == {"id", "tema", "enunciado", "opciones"}
+
+
+def test_dos_companeros_nunca_reciben_el_mismo(cliente, bd, ia_falsa):
+    llenar(bd, cantidad=3)
+    curso, (luna, sol) = crear_curso_con(cliente, "Luna", "Sol")
+    vistos = [pedir(cliente, a, curso).json()["enunciado"] for a in (luna, sol, luna)]
+    assert len(set(vistos)) == 3
+    agotado = pedir(cliente, sol, curso)
+    assert agotado.status_code == 503 and agotado.headers["Retry-After"]
+    # Tampoco si lo pide "por su cuenta" estando en el curso.
+    assert pedir(cliente, sol).status_code == 503
+
+
+def test_pedidos_a_la_vez_no_se_repiten(cliente, bd, ia_falsa):
+    llenar(bd, cantidad=8)
+    curso, alumnos = crear_curso_con(cliente, "Ana", "Bea", "Caro", "Dani")
+    with ThreadPoolExecutor(8) as grupo:
+        respuestas = list(grupo.map(lambda a: pedir(cliente, a, curso), alumnos * 2))
+    assert [r.status_code for r in respuestas] == [201] * 8
+    assert len({r.json()["enunciado"] for r in respuestas}) == 8
+
+
+def test_personas_sin_curso_en_comun_pueden_compartir(cliente, bd, ia_falsa):
+    llenar(bd)
+    for apodo in ("Luna", "Sol"):
+        assert pedir(cliente, con_token(crear_estudiante(cliente, apodo))).status_code == 201
+
+
+def test_las_historias_esperan_revision(cliente, bd, ia_falsa):
+    llenar(bd, "problema")
+    alumno = con_token(crear_estudiante(cliente))
+    assert pedir(cliente, alumno).status_code == 503
+    bd.execute("UPDATE ejercicios SET estado = 'disponible'")
+    bd.commit()
+    assert pedir(cliente, alumno).status_code == 201
+
+
+def test_un_curso_con_plantilla_propia_no_usa_la_base(cliente, bd, ia_falsa):
+    llenar(bd)
+    curso, (luna,) = crear_curso_con(cliente, "Luna")
+    propia = bd.execute(
+        """INSERT INTO plantillas (curso_id, tema, nombre, parametros, instrucciones,
+                                   pistas, explicacion, requiere_revision, provisional)
+           SELECT %s, tema, 'propia', parametros, instrucciones,
+                  pistas, explicacion, false, false
+             FROM plantillas WHERE nombre = 'resta' RETURNING *""",
+        (curso,),
+    ).fetchone()
+    bd.commit()
+    assert pedir(cliente, luna, curso).status_code == 503
+    assert banco.generar_uno(propia) == "guardado"
+    assert " - " in pedir(cliente, luna, curso).json()["enunciado"]
+
+
+def test_no_se_piden_ejercicios_de_un_curso_ajeno(cliente, bd, ia_falsa):
+    llenar(bd)
+    curso, _ = crear_curso_con(cliente)
+    assert pedir(cliente, con_token(crear_estudiante(cliente)), curso).status_code == 404

@@ -4,8 +4,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI, Response
 
-from app import cuentas, cursos
+from app import cuentas, cursos, ejercicios
+from app.banco import generador
 from app.base_de_datos import aplicar_migraciones
+from app.config import configuracion
 from app.salud import revisar_base_de_datos, revisar_ollama
 
 
@@ -13,12 +15,17 @@ from app.salud import revisar_base_de_datos, revisar_ollama
 async def al_arrancar(app: FastAPI):
     # Lo que va antes del "yield" se ejecuta una vez, antes de atender a nadie.
     aplicar_migraciones()
+    if configuracion.reserva_por_plantilla > 0:
+        generador.start()
     yield
+    # Lo que va después se ejecuta al apagar.
+    generador.detener()
 
 
 app = FastAPI(title="Aristóteles y el Mundo Algebraico", lifespan=al_arrancar)
 app.include_router(cuentas.rutas)
 app.include_router(cursos.rutas)
+app.include_router(ejercicios.rutas)
 
 
 @app.get("/salud")

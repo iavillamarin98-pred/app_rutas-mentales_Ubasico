@@ -9,6 +9,8 @@ class Configuracion(BaseSettings):
     database_url: str
     ollama_url: str
     ollama_modelo: str
+    # Cuántos ejercicios sin usar se mantienen listos por plantilla. 0 = no generar.
+    reserva_por_plantilla: int = 10
 
 
 configuracion = Configuracion()

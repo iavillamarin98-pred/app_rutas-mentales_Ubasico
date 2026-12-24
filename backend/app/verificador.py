@@ -1,0 +1,75 @@
+"""Comprueba con SymPy cada ejercicio antes de guardarlo. Viene de pruebas/verificador.py."""
+
+import re
+
+from sympy.parsing.sympy_parser import parse_expr
+
+# La IA a veces escribe símbolos bonitos; SymPy necesita los de programación.
+CAMBIOS = {"−": "-", "–": "-", "×": "*", "·": "*", "÷": "/", ":": "/", "[": "(", "]": ")"}
+
+
+def normalizar(texto: str) -> str:
+    """Mismos símbolos y sin espacios ni paréntesis: '3 + (−5)' y '3+(-5)' son iguales."""
+    for viejo, nuevo in CAMBIOS.items():
+        texto = texto.replace(viejo, nuevo)
+    return re.sub(r"[\s()]", "", texto)
+
+
+def calcular(expresion: str) -> int:
+    """Devuelve el resultado exacto o lanza ValueError si no se puede usar."""
+    # parse_expr ejecuta texto como código, así que antes solo dejamos pasar
+    # números, + - * / y paréntesis.
+    if not re.fullmatch(r"[0-9+\-*/() ]{1,60}", expresion) or "**" in expresion or "//" in expresion:
+        raise ValueError("expresión no permitida")
+    try:
+        resultado = parse_expr(expresion)
+    except Exception as error:
+        raise ValueError("expresión mal escrita") from error
+    if not getattr(resultado, "is_Integer", False):
+        raise ValueError("el resultado no es un número entero")
+    return int(resultado)
+
+
+def _numeros_en_palabras() -> dict[str, int]:
+    """'cero' a 'cien'. Falta 'un/una' a propósito: casi siempre es un artículo."""
+    palabras = ("cero uno dos tres cuatro cinco seis siete ocho nueve diez once doce trece catorce "
+                "quince dieciséis diecisiete dieciocho diecinueve veinte veintiuno veintidós veintitrés "
+                "veinticuatro veinticinco veintiséis veintisiete veintiocho veintinueve").split()
+    tabla = {palabra: n for n, palabra in enumerate(palabras)}
+    decenas = "treinta cuarenta cincuenta sesenta setenta ochenta noventa".split()
+    for i, decena in enumerate(decenas, start=3):
+        tabla[decena] = i * 10
+        for unidad in range(1, 10):
+            tabla[f"{decena} y {palabras[unidad]}"] = i * 10 + unidad
+    return tabla | {"cien": 100}
+
+
+PALABRAS = _numeros_en_palabras()
+# Las más largas primero, para leer "cuarenta y cinco" como 45 y no como 40 y 5.
+BUSCAR_PALABRAS = re.compile(r"\b(" + "|".join(sorted(PALABRAS, key=len, reverse=True)) + r")\b")
+
+
+def numeros(texto: str) -> set[int]:
+    """Números del texto, sin signo: '5 bajo cero' y '-5' cuentan igual."""
+    texto = BUSCAR_PALABRAS.sub(lambda m: str(PALABRAS[m[0]]), texto.lower())
+    return {int(n) for n in re.findall(r"\d+", texto)}
+
+
+def verificar(propuesta: dict, expresion: str, formato: str) -> tuple[int, list[str]]:
+    """Compara lo que respondió la IA con la expresión que pidió el backend.
+
+    Devuelve la respuesta de SymPy y la lista de errores. Lista vacía = se puede usar.
+    """
+    correcta = calcular(expresion)
+    errores = []
+    if propuesta["respuesta"] != correcta:
+        errores.append("la respuesta de la IA no coincide con SymPy")
+    enunciado = propuesta["enunciado"].strip()
+    if not 5 <= len(enunciado) <= 300:
+        errores.append("el enunciado es demasiado corto o demasiado largo")
+    if numeros(enunciado) != numeros(expresion):
+        errores.append("los números del enunciado no son los de la expresión")
+    # En un cálculo directo, el estudiante debe ver la operación tal cual, con sus signos.
+    if formato == "calculo" and normalizar(expresion) not in normalizar(enunciado):
+        errores.append("el enunciado no muestra la operación pedida")
+    return correcta, errores

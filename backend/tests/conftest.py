@@ -14,6 +14,8 @@ _original = os.environ["DATABASE_URL"]
 if conninfo_to_dict(_original).get("dbname") == BASE_DE_PRUEBAS:
     raise RuntimeError("DATABASE_URL ya apunta a la base de pruebas; revisa el .env")
 os.environ["DATABASE_URL"] = make_conninfo(_original, dbname=BASE_DE_PRUEBAS)
+# Las pruebas no llaman a la IA real: el generador no arranca.
+os.environ["RESERVA_POR_PLANTILLA"] = "0"
 
 from fastapi.testclient import TestClient  # noqa: E402
 
@@ -34,9 +36,13 @@ def servidor():
 
 @pytest.fixture
 def cliente(servidor):
-    """Cada prueba empieza sin cuentas."""
+    """Cada prueba empieza sin cuentas ni ejercicios."""
     with abrir_conexion() as conexion:
-        conexion.execute("TRUNCATE usuarios CASCADE")
+        # Se conservan las plantillas base, que vienen de las migraciones.
+        conexion.execute("DELETE FROM asignaciones")
+        conexion.execute("DELETE FROM ejercicios")
+        conexion.execute("DELETE FROM plantillas WHERE curso_id IS NOT NULL")
+        conexion.execute("DELETE FROM usuarios")
     return servidor
 
 
