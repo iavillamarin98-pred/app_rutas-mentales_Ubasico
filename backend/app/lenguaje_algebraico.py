@@ -4,9 +4,9 @@ Python escribe la frase, así que su significado es seguro. La IA redacta la pre
 traduce la frase por su cuenta: si su expresión no equivale a la nuestra, se descarta.
 """
 
-import random
 import re
 
+from app.formas import armar_opciones, elegir_por_forma, para_mostrar, separar
 from app.verificador import equivalentes, normalizar, numeros, revisar_enunciado
 
 RESPUESTA_DE_LA_IA = {"type": "string"}
@@ -27,13 +27,8 @@ PARTES = {2: "la mitad de un número", 3: "la tercera parte de un número"}
 
 def _separar(expresion: str) -> tuple[str, int, int]:
     """'2*x + 5' -> ('{a}*x + {b}', 2, 5). Si falta a o b, vale 0."""
-    for forma in FORMAS[2] + FORMAS[1]:
-        patron = re.escape(forma).replace(r"\{a\}", r"(?P<a>\d+)").replace(r"\{b\}", r"(?P<b>\d+)")
-        encaja = re.fullmatch(patron, expresion)
-        if encaja:
-            partes = encaja.groupdict()
-            return forma, int(partes.get("a") or 0), int(partes.get("b") or 0)
-    raise ValueError(f"forma desconocida: {expresion}")
+    forma, numeros_de = separar(expresion, FORMAS[2] + FORMAS[1])
+    return forma, numeros_de.get("a", 0), numeros_de.get("b", 0)
 
 
 def expresiones_posibles(parametros: dict) -> list[str]:
@@ -47,18 +42,12 @@ def expresiones_posibles(parametros: dict) -> list[str]:
 
 
 def elegir(libres: list[str]) -> str:
-    """Primero la forma y luego los números: si no, casi todas serían sumas y restas."""
-    forma = random.choice(sorted({_separar(e)[0] for e in libres}))
-    return random.choice([e for e in libres if _separar(e)[0] == forma])
+    return elegir_por_forma(libres, FORMAS[2] + FORMAS[1])
 
 
 def nivel(expresion: str, parametros: dict) -> int:
     """Aquí lo difícil es la forma, no el tamaño de los números."""
     return 2 if _separar(expresion)[0] in FORMAS_DIFICILES else 1
-
-
-def para_mostrar(expresion: str) -> str:
-    return expresion.replace("*", "")  # 2*(x + 5) -> 2(x + 5)
 
 
 def frase(expresion: str) -> str:
@@ -118,14 +107,7 @@ def crear_opciones(expresion: str, respuesta: str) -> list[str]:
         "{a}*(x + {b})": ["{a}*x + {b}", "{a}*(x - {b})", "{b}*(x + {a})", "x + {b}"],
         "{a}*(x - {b})": ["{a}*x - {b}", "{a}*(x + {b})", "{b}*(x - {a})", "x - {b}"],
     }[forma]
-    elegidas = [expresion]
-    for confusion in confusiones:
-        candidata = confusion.format(a=a, b=b)
-        if len(elegidas) < 4 and not any(equivalentes(candidata, e) for e in elegidas):
-            elegidas.append(candidata)
-    opciones = [para_mostrar(e) for e in elegidas]
-    random.shuffle(opciones)
-    return opciones
+    return armar_opciones(expresion, [c.format(a=a, b=b) for c in confusiones], equivalentes)
 
 
 def resolver(expresion: str) -> str:

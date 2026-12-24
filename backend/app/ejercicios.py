@@ -22,8 +22,10 @@ SIN_ADAPTACIONES = {"dificultad": "normal", "max_pistas": None, "sin_tiempo": Fa
 
 
 class PedidoDeEjercicio(BaseModel):
-    # Los demás temas se agregan aquí cuando tengan plantillas.
-    tema: Literal["enteros", "lenguaje_algebraico"]
+    # Las cinco islas del mapa. Los mismos nombres que en TEMAS (banco.py).
+    tema: Literal[
+        "enteros", "lenguaje_algebraico", "terminos_semejantes", "valores", "balanza"
+    ]
     # Sin curso = estudia por su cuenta.
     curso_id: int | None = None
 

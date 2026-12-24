@@ -10,7 +10,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Hecha |
 | 5 | Reportes y adaptaciones del tutor | Hecha |
 | 6 | Tema Lenguaje algebraico | Hecha |
-| 7 | Términos semejantes, Valores y Balanza | Pendiente |
+| 7 | Temas Términos semejantes, Valores y Balanza | Hecha |
 | 8 | Chat del tutor con la IA por curso | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
@@ -146,6 +146,17 @@ La app envía de vuelta la opción elegida tal como la recibió.
 
 Para agregar otro tema: un archivo con las mismas funciones, una línea en `TEMAS` (`app/banco.py`),
 otra en `PedidoDeEjercicio` (`app/ejercicios.py`) y una migración con sus plantillas.
+
+## Parte 7: Términos semejantes, Valores y Balanza
+
+| Archivo | Tema | Ejemplo | Quién calcula |
+| --- | --- | --- | --- |
+| `app/terminos_semejantes.py` | `terminos_semejantes` | Simplificar `7x + 8 - 3x` | Python, la IA y SymPy por separado |
+| `app/valores.py` | `valores` | Si `x = 5`, cuánto es `4x - 7` | La IA y SymPy |
+| `app/balanza.py` | `balanza` | Qué valor de x equilibra `2x - 6 = 2` | La IA y SymPy |
+
+`app/formas.py` tiene lo que comparten los temas con x y `app/migraciones/008_temas_con_x.sql`,
+sus seis plantillas provisionales.
 
 ## Probarlo
 

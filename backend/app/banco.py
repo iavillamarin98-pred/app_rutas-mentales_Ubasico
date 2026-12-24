@@ -12,7 +12,7 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app import enteros, ia, lenguaje_algebraico
+from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, valores
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
 
@@ -20,7 +20,13 @@ registro = logging.getLogger("uvicorn.error")
 
 # Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea aquí
 # y otra en ejercicios.py, y una migración con sus plantillas.
-TEMAS = {"enteros": enteros, "lenguaje_algebraico": lenguaje_algebraico}
+TEMAS = {
+    "enteros": enteros,
+    "lenguaje_algebraico": lenguaje_algebraico,
+    "terminos_semejantes": terminos_semejantes,
+    "valores": valores,
+    "balanza": balanza,
+}
 
 SEGUNDOS_TRAS_UN_ERROR = 30
 SEGUNDOS_SI_SE_AGOTA = 3600

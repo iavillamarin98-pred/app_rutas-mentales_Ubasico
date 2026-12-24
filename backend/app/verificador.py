@@ -2,8 +2,10 @@
 
 import re
 
-from sympy import Symbol, expand
+from sympy import Symbol, expand, solve
 from sympy.parsing.sympy_parser import parse_expr
+
+X = Symbol("x")
 
 # La IA a veces escribe símbolos bonitos; SymPy necesita los de programación.
 CAMBIOS = {"−": "-", "–": "-", "×": "*", "·": "*", "÷": "/", ":": "/", "[": "(", "]": ")"}
@@ -70,9 +72,29 @@ def _leer_expresion(texto: str):
     # 2x -> 2*x, 2(x + 1) -> 2*(x + 1)
     texto = re.sub(r"(?<=[0-9)])\s*(?=[x(])", "*", texto)
     try:
-        return parse_expr(texto, local_dict={"x": Symbol("x")})
+        return parse_expr(texto, local_dict={"x": X})
     except Exception as error:
         raise ValueError("expresión mal escrita") from error
+
+
+def evaluar(expresion: str, x: int) -> int:
+    """Valor exacto de una expresión cuando x vale ese número."""
+    return _entero(_leer_expresion(expresion).subs(X, x))
+
+
+def resolver_ecuacion(ecuacion: str) -> int:
+    """El valor de x en '2*x + 5 = 11'. Falla si no hay una única solución entera."""
+    izquierda, derecha = ecuacion.split("=")
+    soluciones = solve(_leer_expresion(izquierda) - _leer_expresion(derecha), X)
+    if len(soluciones) != 1:
+        raise ValueError("la ecuación no tiene una única solución")
+    return _entero(soluciones[0])
+
+
+def _entero(resultado) -> int:
+    if not resultado.is_Integer:
+        raise ValueError("el resultado no es un número entero")
+    return int(resultado)
 
 
 def revisar_enunciado(enunciado: str, numeros_esperados: set[int]) -> list[str]:
@@ -82,6 +104,9 @@ def revisar_enunciado(enunciado: str, numeros_esperados: set[int]) -> list[str]:
         errores.append("el enunciado es demasiado corto o demasiado largo")
     if "¿" not in enunciado or "?" not in enunciado:
         errores.append("el enunciado no hace una pregunta")
+    # A veces la IA copia del ejemplo la palabra que debía reemplazar.
+    if re.search(r"\((operación|frase|expresión|valor|ecuación)\)", enunciado.lower()):
+        errores.append("el enunciado copió una marca del ejemplo")
     if numeros(enunciado) != numeros_esperados:
         errores.append("los números del enunciado no son los pedidos")
     return errores
