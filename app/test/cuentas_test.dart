@@ -18,6 +18,7 @@ void main() {
     expect(find.text('Dracmas: 40'), findsOneWidget);
     expect(almacen.token, 'abc');
 
+    await tocar(tester, 'Perfil');
     await tocar(tester, 'Cerrar sesión');
     expect(find.text('Empezar'), findsOneWidget);
     expect(almacen.token, isNull);
@@ -147,6 +148,7 @@ void main() {
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await abrir(tester, backendNormal, token: 'abc');
     expect(tester.takeException(), isNull);
+    await tocar(tester, 'Perfil');
     await tocar(tester, 'Cerrar sesión');
     expect(tester.takeException(), isNull);
   });

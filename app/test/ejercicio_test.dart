@@ -203,6 +203,7 @@ void main() {
       }
       return backend(pedido);
     }, token: 'abc');
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     await tocar(tester, 'Practicar');
     await tocar(tester, 'Balanza');

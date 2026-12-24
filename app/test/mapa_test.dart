@@ -1,4 +1,4 @@
-// Prueba compañero, mapa y cursos con un backend de mentira: no necesita Docker.
+// Prueba compañero, menú, mapa y cursos con un backend de mentira: no necesita Docker.
 import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -50,6 +50,49 @@ void main() {
     expect(find.text('Enteros'), findsOneWidget);
   });
 
+  testWidgets('el perfil muestra los logros y el menú no tiene Logros', (tester) async {
+    await abrir(tester, (pedido) {
+      if (pedido.url.path == '/yo/avance') {
+        return responder(200, [
+          {'tema': 'enteros', 'resueltos': 5, 'al_primer_intento': 4},
+          {'tema': 'valores', 'resueltos': 2, 'al_primer_intento': 0},
+        ]);
+      }
+      return backendNormal(pedido);
+    }, token: 'abc');
+    expect(find.text('Logros'), findsNothing);
+    expect(find.text('Medalla ganada'), findsOneWidget);
+
+    await tocar(tester, 'Perfil');
+    expect(find.text('Viajas con Sofía'), findsOneWidget);
+    expect(find.text('¡Medalla ganada! 5 resueltos'), findsOneWidget);
+    expect(find.text('Al primer intento: 4'), findsOneWidget);
+    expect(find.text('2 de 5 resueltos'), findsOneWidget);
+  });
+
+  testWidgets('Práctica propone la primera isla sin medalla', (tester) async {
+    await abrir(tester, (pedido) {
+      if (pedido.url.path == '/yo/avance') {
+        return responder(200, [
+          {'tema': 'enteros', 'resueltos': 5, 'al_primer_intento': 4},
+        ]);
+      }
+      return backendNormal(pedido);
+    }, token: 'abc');
+    await tocar(tester, 'Práctica');
+    expect(find.text('Lenguaje algebraico'), findsOneWidget);
+    expect(find.text('Enteros'), findsNothing);
+  });
+
+  testWidgets('el botón atrás del celular vuelve primero al mapa', (tester) async {
+    await abrir(tester, backendNormal, token: 'abc');
+    await tocar(tester, 'Tienda');
+    expect(find.textContaining('muy pronto'), findsOneWidget);
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Elige una isla'), findsOneWidget);
+  });
+
   // Un tutor con un curso de código ABC234.
   http.Response Function(http.Request) backendConCurso() {
     final inscritos = <Map<String, Object>>[];
@@ -80,6 +123,7 @@ void main() {
 
   testWidgets('entrar a un curso muestra antes qué verá el tutor', (tester) async {
     await abrir(tester, backendConCurso(), token: 'abc');
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     expect(find.textContaining('No estás en un curso'), findsOneWidget);
     await tocar(tester, 'Tengo un código');
@@ -98,6 +142,7 @@ void main() {
 
   testWidgets('decir que no, no inscribe a nadie', (tester) async {
     await abrir(tester, backendConCurso(), token: 'abc');
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     await tocar(tester, 'Tengo un código');
     await escribir(tester, ['ABC234']);
@@ -109,6 +154,7 @@ void main() {
 
   testWidgets('un código equivocado se explica', (tester) async {
     await abrir(tester, backendConCurso(), token: 'abc');
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     await tocar(tester, 'Tengo un código');
     await escribir(tester, ['ZZZ999']);
@@ -124,6 +170,7 @@ void main() {
       token: 'abc',
     );
     vencida = true;
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     expect(find.text('Empezar'), findsOneWidget);
     expect(almacen.token, isNull);
@@ -136,9 +183,12 @@ void main() {
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
     await abrir(tester, backendConCurso(), token: 'abc');
+    await tocar(tester, 'Tienda');
+    await tocar(tester, 'Perfil');
     await tocar(tester, 'Cambiar compañero');
     await tester.pageBack();
     await tester.pumpAndSettle();
+    await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     await tocar(tester, 'Tengo un código');
     await escribir(tester, ['ABC234']);

@@ -56,23 +56,6 @@ class TarjetaDeIsla extends StatelessWidget {
   );
 }
 
-/// Polinomios se ve en el mapa, pero queda para 9.º.
-class IslaCerrada extends StatelessWidget {
-  const IslaCerrada({super.key});
-
-  @override
-  Widget build(BuildContext context) => const Tarjeta(
-    color: Color(0xFFEDE8DC),
-    child: _Contenido(
-      nombre: 'Polinomios',
-      detalle: 'Se abre en 9.º',
-      simbolo: 'x²',
-      color: Color(0xFFDDD6C8),
-      icono: Icons.lock,
-    ),
-  );
-}
-
 class _Contenido extends StatelessWidget {
   const _Contenido({
     required this.nombre,

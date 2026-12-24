@@ -2,7 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../servicios/sesion.dart';
 import 'companero.dart';
-import 'mapa.dart';
+import 'menu.dart';
 
 /// Decide qué ve cada persona al entrar.
 class PantallaDeInicio extends StatelessWidget {
@@ -14,7 +14,7 @@ class PantallaDeInicio extends StatelessWidget {
   Widget build(BuildContext context) {
     if (sesion.cuenta['tipo'] == 'tutor') return _InicioDelTutor(sesion);
     if (sesion.faltaElegirCompanero) return PantallaDeCompanero(sesion);
-    return PantallaDelMapa(sesion);
+    return PantallaDelMenu(sesion);
   }
 }
 

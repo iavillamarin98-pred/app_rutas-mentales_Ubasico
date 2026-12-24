@@ -58,6 +58,25 @@ ThemeData crearTema() {
       errorBorder: _bordeDeCampo(const Color(0xFF9A3B16), 2),
       focusedErrorBorder: _bordeDeCampo(const Color(0xFF9A3B16), 3),
     ),
+    navigationBarTheme: NavigationBarThemeData(
+      backgroundColor: Colores.tarjeta,
+      indicatorColor: const Color(0xFFD5E0FA),
+      height: 76,
+      labelTextStyle: WidgetStateProperty.resolveWith(
+        (estados) => TextStyle(
+          fontFamily: _letra,
+          fontSize: 15,
+          fontWeight: FontWeight.w700,
+          color: estados.contains(WidgetState.selected) ? Colores.azul : Colores.marino,
+        ),
+      ),
+      iconTheme: WidgetStateProperty.resolveWith(
+        (estados) => IconThemeData(
+          size: 28,
+          color: estados.contains(WidgetState.selected) ? Colores.azul : Colores.marino,
+        ),
+      ),
+    ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(60),

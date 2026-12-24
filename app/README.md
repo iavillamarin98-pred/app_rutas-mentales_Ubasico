@@ -46,7 +46,8 @@ app/
 │   ├── tema.dart               Colores, tamaño de letra y forma de los botones
 │   ├── servicios/
 │   │   ├── api.dart            Único lugar que envía pedidos al backend
-│   │   └── sesion.dart         Sabe quién entró y recuerda la sesión
+│   │   ├── sesion.dart         Sabe quién entró y recuerda la sesión
+│   │   └── avance.dart         Lo resuelto en cada isla y las medallas
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
 │   │   ├── codigo.dart         Casilla del código y botón para pedir otro
@@ -56,6 +57,7 @@ app/
 │   │   ├── fichas.dart         Racha y dracmas
 │   │   ├── dracmas.dart        Lo ganado o perdido en una respuesta
 │   │   ├── islas.dart          Las cinco islas y su tarjeta
+│   │   ├── ruta_de_islas.dart  El mar con las islas dibujadas
 │   │   ├── tarjeta.dart        Tarjeta con borde y sombra
 │   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
 │   │   └── escena_barco.dart   Dibujo de la bienvenida
@@ -66,14 +68,18 @@ app/
 │       ├── recuperacion.dart   Código por correo y contraseña nueva
 │       ├── inicio.dart         Decide qué ve cada persona al entrar
 │       ├── companero.dart      Elegir compañero
-│       ├── mapa.dart           Islas, avance, racha y dracmas
+│       ├── menu.dart           Menú de abajo: Mapa, Práctica, Tienda y Perfil
+│       ├── mapa.dart           Saludo, avance y mar con las islas
+│       ├── practica.dart       Isla recomendada y cursos
+│       ├── tienda.dart         Aviso de que abre pronto
+│       ├── perfil.dart         Compañero, logros y cerrar sesión
 │       ├── ejercicio.dart      Ejercicio, pistas y resultado
 │       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
-    └── mapa_test.dart          Pruebas de compañero, mapa y cursos
+    └── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
 ```
 
 ## Ejecutar las pruebas
