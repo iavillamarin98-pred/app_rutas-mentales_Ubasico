@@ -67,6 +67,8 @@ def verificar(propuesta: dict, expresion: str, formato: str) -> tuple[int, list[
     enunciado = propuesta["enunciado"].strip()
     if not 5 <= len(enunciado) <= 300:
         errores.append("el enunciado es demasiado corto o demasiado largo")
+    if "¿" not in enunciado or "?" not in enunciado:
+        errores.append("el enunciado no hace una pregunta")
     if numeros(enunciado) != numeros(expresion):
         errores.append("los números del enunciado no son los de la expresión")
     # En un cálculo directo, el estudiante debe ver la operación tal cual, con sus signos.

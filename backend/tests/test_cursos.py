@@ -40,7 +40,7 @@ def test_recorrido_completo(cliente, tutor, estudiante):
 
     assert unirse(cliente, estudiante, curso["codigo"]).status_code == 201
     assert cliente.get("/inscripciones", headers=estudiante).json() == [
-        {"id": curso["id"], "curso": "8.º A"}
+        {"id": curso["id"], "curso": "8.º A", "tipo": "privado"}
     ]
     assert cliente.get("/cursos", headers=tutor).json() == [curso | {"estudiantes": 1}]
     lista = cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=tutor).json()
@@ -142,3 +142,34 @@ def test_cambiar_el_codigo_anula_el_anterior(cliente, tutor, estudiante):
     assert unirse(cliente, otra, nuevo["codigo"]).status_code == 201
     # Quien ya estaba no pierde su lugar.
     assert cliente.get("/cursos", headers=tutor).json()[0]["estudiantes"] == 2
+
+
+def test_curso_abierto_sin_codigo_pero_con_permiso(cliente, estudiante):
+    abiertos = cliente.get("/cursos-abiertos", headers=estudiante).json()
+    assert "Tu apodo" in abiertos["que_veran_los_demas"]
+    curso = abiertos["cursos"][0]
+    assert curso["inscrito"] is False
+    ruta = f"/cursos-abiertos/{curso['id']}/inscripcion"
+    sin_permiso = cliente.post(ruta, json={"acepto_permiso": False}, headers=estudiante)
+    assert sin_permiso.status_code == 422
+    assert cliente.post(ruta, json={"acepto_permiso": True}, headers=estudiante).status_code == 201
+    assert cliente.get("/cursos-abiertos", headers=estudiante).json()["cursos"][0]["inscrito"]
+    assert cliente.delete(f"/inscripciones/{curso['id']}", headers=estudiante).status_code == 204
+
+
+def test_a_un_curso_privado_no_se_entra_sin_codigo(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    lista = cliente.get("/cursos-abiertos", headers=estudiante).json()["cursos"]
+    assert curso["id"] not in [c["id"] for c in lista]
+    respuesta = cliente.post(
+        f"/cursos-abiertos/{curso['id']}/inscripcion",
+        json={"acepto_permiso": True}, headers=estudiante,
+    )
+    assert respuesta.status_code == 404
+
+
+def test_un_tutor_no_administra_un_curso_abierto(cliente, tutor, estudiante):
+    abierto = cliente.get("/cursos-abiertos", headers=estudiante).json()["cursos"][0]["id"]
+    assert cliente.get("/cursos", headers=tutor).json() == []
+    assert cliente.get(f"/cursos/{abierto}/estudiantes", headers=tutor).status_code == 404
+    assert cliente.post(f"/cursos/{abierto}/codigo", headers=tutor).status_code == 404

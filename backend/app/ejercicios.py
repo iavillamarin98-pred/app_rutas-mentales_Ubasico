@@ -41,11 +41,12 @@ def pedir_ejercicio(
     conexion.execute("SELECT pg_advisory_xact_lock(%s)", (CANDADO_DE_REPARTO,))
     ejercicio = conexion.execute(
         """
-        WITH companeros AS (  -- el propio estudiante y quienes comparten curso con él
+        WITH companeros AS (  -- él mismo y quienes comparten un curso privado con él
             SELECT %(estudiante)s::bigint AS id
             UNION
             SELECT otro.estudiante_id
               FROM inscripciones mia JOIN inscripciones otro USING (curso_id)
+                   JOIN cursos c ON c.id = curso_id AND c.tipo = 'privado'
              WHERE mia.estudiante_id = %(estudiante)s
         )
         SELECT e.id, e.enunciado, e.opciones

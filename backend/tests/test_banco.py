@@ -54,7 +54,7 @@ def pedir(cliente, alumno, curso_id=None):
 
 def test_todas_las_expresiones_y_opciones_son_validas(cliente, bd):
     filas = bd.execute("SELECT * FROM plantillas").fetchall()
-    assert len(filas) == 5
+    assert len(filas) == 9  # 5 del banco general y 4 del curso abierto
     for fila in filas:
         expresiones = enteros.expresiones_posibles(fila["parametros"])
         assert len(expresiones) == len(set(expresiones)) >= 200
@@ -71,12 +71,13 @@ def test_todas_las_expresiones_y_opciones_son_validas(cliente, bd):
         ("¿Cuánto es 3 + (-5)?", -2, "calculo", True),
         ("¿Cuánto es 3 + (−5)?", -2, "calculo", True),
         ("¿Cuánto es 3 + (-5)?", 2, "calculo", False),   # respuesta mala
+        ("3 + (-5)", -2, "calculo", False),              # no es una pregunta
         ("¿Cuánto es 3 + 5?", -2, "calculo", False),     # perdió el signo
         ("¿Cuánto es 3 más menos 5?", -2, "calculo", False),
         ("Hace 3 grados y baja 5. ¿Cuántos grados hay?", -2, "historia", True),
         ("Hace 3 grados y baja cinco. ¿Cuántos hay?", -2, "historia", True),
         ("Hace 3 grados y baja 6. ¿Cuántos hay?", -2, "historia", False),
-        ("Hace 3 grados y baja 5. Quedan 2 bajo cero.", -2, "historia", False),
+        ("Hace 3 grados y baja 5. ¿Quedan 2 bajo cero?", -2, "historia", False),
     ],
 )
 def test_verificar(enunciado, respuesta, formato, sirve):
@@ -116,10 +117,10 @@ def test_no_repite_expresiones_y_avisa_al_agotarse(cliente, bd, ia_falsa):
 def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monkeypatch):
     monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
     hilo = banco.Generador()  # no se arranca: se avanza paso a paso
-    for _ in range(10):
+    for _ in range(18):
         assert hilo._un_paso() == 0
     assert hilo._un_paso() > 0
-    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 5
+    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 9
     # Un pedido urgente genera uno más aunque la reserva esté llena.
     hilo.pedir_mas([plantilla(bd, "resta")["id"]])
     assert hilo._un_paso() == 0
@@ -197,7 +198,7 @@ def test_un_curso_con_plantilla_propia_no_usa_la_base(cliente, bd, ia_falsa):
                                    pistas, explicacion, requiere_revision, provisional)
            SELECT %s, tema, 'propia', parametros, instrucciones,
                   pistas, explicacion, false, false
-             FROM plantillas WHERE nombre = 'resta' RETURNING *""",
+             FROM plantillas WHERE nombre = 'resta' AND curso_id IS NULL RETURNING *""",
         (curso,),
     ).fetchone()
     bd.commit()
@@ -210,3 +211,26 @@ def test_no_se_piden_ejercicios_de_un_curso_ajeno(cliente, bd, ia_falsa):
     llenar(bd)
     curso, _ = crear_curso_con(cliente)
     assert pedir(cliente, con_token(crear_estudiante(cliente)), curso).status_code == 404
+
+
+def test_curso_abierto_usa_su_banco_mas_dificil(cliente, bd, ia_falsa):
+    llenar(bd)  # el banco general tiene uno, pero no es de este curso
+    luna = con_token(crear_estudiante(cliente))
+    curso = cliente.get("/cursos-abiertos", headers=luna).json()["cursos"][0]["id"]
+    datos = {"acepto_permiso": True}
+    cliente.post(f"/cursos-abiertos/{curso}/inscripcion", json=datos, headers=luna)
+    assert pedir(cliente, luna, curso).status_code == 503
+    reto = bd.execute("SELECT * FROM plantillas WHERE nombre = 'suma (reto)'").fetchone()
+    assert reto["parametros"]["maximo"] == 30
+    assert banco.generar_uno(reto) == "guardado"
+    assert pedir(cliente, luna, curso).status_code == 201
+
+
+def test_compartir_curso_abierto_no_limita_el_banco_general(cliente, bd, ia_falsa):
+    llenar(bd)
+    alumnos = [con_token(crear_estudiante(cliente, a)) for a in ("Luna", "Sol")]
+    curso = cliente.get("/cursos-abiertos", headers=alumnos[0]).json()["cursos"][0]["id"]
+    for alumno in alumnos:
+        datos = {"acepto_permiso": True}
+        cliente.post(f"/cursos-abiertos/{curso}/inscripcion", json=datos, headers=alumno)
+        assert pedir(cliente, alumno).status_code == 201

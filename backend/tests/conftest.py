@@ -38,10 +38,13 @@ def servidor():
 def cliente(servidor):
     """Cada prueba empieza sin cuentas ni ejercicios."""
     with abrir_conexion() as conexion:
-        # Se conservan las plantillas base, que vienen de las migraciones.
+        # Se conservan las plantillas base y los cursos abiertos, que vienen de las migraciones.
         conexion.execute("DELETE FROM asignaciones")
         conexion.execute("DELETE FROM ejercicios")
-        conexion.execute("DELETE FROM plantillas WHERE curso_id IS NOT NULL")
+        conexion.execute(
+            """DELETE FROM plantillas
+                WHERE curso_id IN (SELECT id FROM cursos WHERE tipo = 'privado')"""
+        )
         conexion.execute("DELETE FROM usuarios")
     return servidor
 

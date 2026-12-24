@@ -31,7 +31,7 @@ INSTRUCCIONES = """Eres Aristóteles, un profesor amable de matemáticas de 8.º
 Redactas ejercicios para estudiantes con discapacidad intelectual leve.
 Reglas:
 - Escribe en español, con frases cortas y palabras fáciles.
-- "enunciado": la pregunta para el estudiante. Usa cifras, no palabras, para los números.
+- "enunciado": la pregunta completa para el estudiante, entre signos ¿ y ?. Usa cifras, no palabras, para los números.
 - Usa solo los números de la operación y no digas el resultado.
 - Si hay dinero, usa dólares.
 - "respuesta": el resultado exacto, un número entero."""
@@ -64,7 +64,10 @@ def generar_uno(plantilla: dict) -> str:
     # La conexión ya está cerrada: no la ocupamos mientras la IA piensa.
     mensaje = f"{plantilla['instrucciones']}\nOperación: {tema.para_mostrar(expresion)}"
     if parametros["formato"] == "calculo":
-        mensaje += "\nCopia la operación en el enunciado exactamente así, con sus signos."
+        mensaje += (
+            "\nEl enunciado es una pregunta que contiene la operación copiada exactamente "
+            "así, con sus signos. Por ejemplo: ¿Cuánto es (operación)?"
+        )
     try:
         propuesta = ia.pedir_json(INSTRUCCIONES, mensaje, ESQUEMA)
         respuesta, errores = verificar(propuesta, expresion, parametros["formato"])

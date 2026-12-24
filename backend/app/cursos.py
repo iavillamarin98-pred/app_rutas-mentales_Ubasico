@@ -27,6 +27,13 @@ QUE_VERA_EL_TUTOR = [
     "Tu avance en cada tema",
 ]
 
+# Lo mismo para los cursos abiertos, que no tienen tutor pero sí tabla de posiciones.
+QUE_VERAN_LOS_DEMAS = [
+    "Tu apodo",
+    "Cuántos ejercicios respondes bien",
+    "Tu puesto en la tabla de este curso",
+]
+
 
 class CursoNuevo(BaseModel):
     nombre: Annotated[
@@ -37,6 +44,10 @@ class CursoNuevo(BaseModel):
 class UnirseACurso(BaseModel):
     codigo: Annotated[str, Field(max_length=20)]
     # Solo se admite true: sin permiso no hay inscripción.
+    acepto_permiso: Literal[True]
+
+
+class EntrarACursoAbierto(BaseModel):
     acepto_permiso: Literal[True]
 
 
@@ -65,6 +76,16 @@ def _exigir_curso_propio(conexion: psycopg.Connection, curso_id: int, tutor: dic
     ).fetchone()
     if not es_suyo:
         raise HTTPException(404, "No tienes un curso con ese número.")
+
+
+def _inscribir(conexion: psycopg.Connection, curso_id: int, estudiante_id: int) -> None:
+    # Solo agrega una fila: dracmas, racha y avatar quedan como estaban.
+    # Si ya estaba inscrito, no pasa nada y se conserva la primera fecha.
+    conexion.execute(
+        """INSERT INTO inscripciones (curso_id, estudiante_id) VALUES (%s, %s)
+           ON CONFLICT DO NOTHING""",
+        (curso_id, estudiante_id),
+    )
 
 
 def _borrar_inscripcion(
@@ -160,20 +181,42 @@ def ver_invitacion(codigo: str, estudiante: EstudianteActual, conexion: Conexion
 @rutas.post("/inscripciones", status_code=201)
 def unirse_a_un_curso(datos: UnirseACurso, estudiante: EstudianteActual, conexion: Conexion) -> dict:
     curso = _buscar_por_codigo(conexion, datos.codigo)
-    # Solo agrega una fila: dracmas, racha y avatar quedan como estaban.
-    # Si ya estaba inscrito, no pasa nada y se conserva la primera fecha.
-    conexion.execute(
-        """INSERT INTO inscripciones (curso_id, estudiante_id) VALUES (%s, %s)
-           ON CONFLICT DO NOTHING""",
-        (curso["id"], estudiante["id"]),
-    )
+    _inscribir(conexion, curso["id"], estudiante["id"])
     return {"id": curso["id"], "curso": curso["nombre"]}
+
+
+@rutas.get("/cursos-abiertos")
+def ver_cursos_abiertos(estudiante: EstudianteActual, conexion: Conexion) -> dict:
+    """La lista para elegir, con el aviso que se muestra ANTES de entrar."""
+    cursos = conexion.execute(
+        """SELECT c.id, c.nombre AS curso,
+                  EXISTS (SELECT 1 FROM inscripciones i
+                           WHERE i.curso_id = c.id AND i.estudiante_id = %s) AS inscrito
+             FROM cursos c WHERE c.tipo = 'abierto' ORDER BY c.id""",
+        (estudiante["id"],),
+    ).fetchall()
+    return {"cursos": cursos, "que_veran_los_demas": QUE_VERAN_LOS_DEMAS}
+
+
+@rutas.post("/cursos-abiertos/{curso_id}/inscripcion", status_code=201)
+def entrar_a_curso_abierto(
+    curso_id: int, datos: EntrarACursoAbierto, estudiante: EstudianteActual, conexion: Conexion
+) -> dict:
+    # Solo busca entre los abiertos: a uno privado no se entra sin código.
+    curso = conexion.execute(
+        "SELECT id, nombre AS curso FROM cursos WHERE id = %s AND tipo = 'abierto'",
+        (curso_id,),
+    ).fetchone()
+    if curso is None:
+        raise HTTPException(404, "No encontramos ese curso abierto.")
+    _inscribir(conexion, curso_id, estudiante["id"])
+    return curso
 
 
 @rutas.get("/inscripciones")
 def ver_mis_inscripciones(estudiante: EstudianteActual, conexion: Conexion) -> list[dict]:
     return conexion.execute(
-        """SELECT c.id, c.nombre AS curso
+        """SELECT c.id, c.nombre AS curso, c.tipo
              FROM inscripciones i JOIN cursos c ON c.id = i.curso_id
             WHERE i.estudiante_id = %s ORDER BY i.permiso_aceptado_en""",
         (estudiante["id"],),
@@ -182,5 +225,5 @@ def ver_mis_inscripciones(estudiante: EstudianteActual, conexion: Conexion) -> l
 
 @rutas.delete("/inscripciones/{curso_id}", status_code=204)
 def salir_de_un_curso(curso_id: int, estudiante: EstudianteActual, conexion: Conexion) -> None:
-    """Retira el permiso: el tutor deja de ver al estudiante. El progreso se conserva."""
+    """Retira el permiso: en ese curso ya no lo ven. El progreso se conserva."""
     _borrar_inscripcion(conexion, curso_id, estudiante["id"])

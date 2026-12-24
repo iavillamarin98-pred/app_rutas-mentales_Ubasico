@@ -6,8 +6,8 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | --- | --- | --- |
 | 1 | Cuentas e inicio de sesión | Hecha |
 | 2 | Cursos, códigos de invitación y permiso del estudiante | Hecha |
-| 3 | Plantillas provisionales y banco de ejercicios (Ollama + SymPy) | Pendiente |
-| 4 | Intentos, dracmas, racha y pistas | Pendiente |
+| 3 | Plantillas provisionales, banco de ejercicios de Enteros (Ollama + SymPy) y cursos abiertos | Hecha |
+| 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Pendiente |
 | 5 | Reportes y adaptaciones del tutor | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
@@ -52,6 +52,40 @@ El backend lo aplica solo la próxima vez que arranca, sin borrar los datos.
 | `DELETE /inscripciones/{curso_id}` | Estudiante | Salir del curso y retirar el permiso |
 
 El QR no necesita una ruta: la app lo dibujará a partir del código.
+
+## Parte 3: banco de ejercicios y cursos abiertos
+
+Python elige los números, la IA redacta el enunciado y calcula la respuesta, y SymPy la
+comprueba. Solo se guarda lo que pasa la comprobación.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/003_banco.sql` | Tablas `plantillas`, `ejercicios` y `asignaciones`, y las plantillas base provisionales |
+| `app/migraciones/004_cursos_abiertos.sql` | Cursos abiertos y el primero: "Reto de Enteros" |
+| `app/enteros.py` | Elige los números y arma las 4 opciones |
+| `app/ia.py` | El único archivo que pide texto a Ollama |
+| `app/verificador.py` | Comprueba cada ejercicio con SymPy |
+| `app/banco.py` | Hilo que mantiene el banco lleno, un pedido a la vez |
+| `app/ejercicios.py` | Entrega un ejercicio que nadie de su curso haya visto |
+| `app/revisar.py` | Para leer y aprobar las historias |
+
+| Ruta (todas de estudiante) | Para qué |
+| --- | --- |
+| `POST /ejercicios/siguiente` | Recibir un ejercicio; sin `curso_id` sale del banco general |
+| `GET /cursos-abiertos` | Ver los cursos abiertos y qué verán los demás |
+| `POST /cursos-abiertos/{curso_id}/inscripcion` | Entrar, aceptando el permiso |
+
+SymPy comprueba el cálculo, pero no sabe si una historia tiene sentido. Por eso las historias
+no llegan a nadie hasta que una persona las aprueba:
+
+```powershell
+docker compose exec backend python -m app.revisar
+```
+
+`RESERVA_POR_PLANTILLA` (en `.env`, por defecto 10) es cuántos ejercicios sin usar se mantienen
+listos por plantilla. Con 0, el backend no usa la IA.
+
+Las plantillas son provisionales: faltan la estructura base del ingeniero y los otros temas.
 
 ## Probarlo
 
