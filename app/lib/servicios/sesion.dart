@@ -29,7 +29,10 @@ enum Estado { cargando, sinConexion, fuera, dentro }
 
 /// Sabe si hay alguien dentro de la app y avisa a las pantallas cuando cambia.
 class Sesion extends ChangeNotifier {
-  Sesion(this.api, this._almacen);
+  Sesion(this.api, this._almacen) {
+    // Si la sesión vence con la app abierta, se vuelve a la bienvenida.
+    api.alVencer = _olvidar;
+  }
 
   final Api api;
   final Almacen _almacen;
@@ -53,12 +56,9 @@ class Sesion extends ChangeNotifier {
       cuenta = await api.miCuenta();
       _cambiar(Estado.dentro);
     } on ErrorDeApi catch (error) {
-      if (error.sesionVencida) {
-        await _olvidar();
-      } else {
-        // Sin internet no se borra la sesión: se ofrece volver a probar.
-        _cambiar(Estado.sinConexion);
-      }
+      // Sin internet no se borra la sesión: se ofrece volver a probar.
+      // Si estaba vencida, alVencer ya la cerró.
+      if (!error.sesionVencida) _cambiar(Estado.sinConexion);
     }
   }
 
@@ -81,6 +81,16 @@ class Sesion extends ChangeNotifier {
 
   Future<void> cambiarContrasena(String correo, String codigo, String nueva) async =>
       _entrar(await api.cambiarContrasena(correo: correo, codigo: codigo, contrasenaNueva: nueva));
+
+  /// Una cuenta nueva no tiene compañero ni avatar propio.
+  bool get faltaElegirCompanero =>
+      cuenta['companero'] == null && (cuenta['avatar'] as Map? ?? const {}).isEmpty;
+
+  Future<void> elegirCompanero(String companero) async {
+    final perfil = await api.elegirCompanero(companero);
+    cuenta = {...cuenta, ...perfil};
+    notifyListeners();
+  }
 
   Future<void> salir() async {
     try {

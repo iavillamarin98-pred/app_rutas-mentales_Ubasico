@@ -28,6 +28,9 @@ class Api {
   /// Pase que entrega el backend al iniciar sesión. Se envía en cada pedido.
   String? token;
 
+  /// Se llama cuando el backend dice que la sesión ya no vale.
+  Future<void> Function()? alVencer;
+
   /// Envía un código a un correo que todavía no tiene cuenta.
   Future<void> pedirCodigoDeRegistro(String correo) =>
       _pedir('POST', '/cuentas/codigo', {'correo': correo});
@@ -63,6 +66,25 @@ class Api {
     'contrasena_nueva': contrasenaNueva,
   });
 
+  /// Cambia solo el compañero; el avatar y la configuración quedan igual.
+  Future<Map<String, dynamic>> elegirCompanero(String companero) async =>
+      await _pedir('PATCH', '/yo/perfil', {'companero': companero});
+
+  /// Las islas en el orden del mapa, con los ejercicios resueltos en cada una.
+  Future<List<dynamic>> miAvance() async => await _pedir('GET', '/yo/avance');
+
+  Future<List<dynamic>> misCursos() async => await _pedir('GET', '/inscripciones');
+
+  /// Qué curso es y qué verá el tutor. Todavía no inscribe a nadie.
+  Future<Map<String, dynamic>> verInvitacion(String codigo) async =>
+      await _pedir('GET', '/invitaciones/${Uri.encodeComponent(codigo)}');
+
+  /// Solo se llama después de que la persona acepta lo que verá el tutor.
+  Future<void> unirseACurso(String codigo) =>
+      _pedir('POST', '/inscripciones', {'codigo': codigo, 'acepto_permiso': true});
+
+  Future<void> salirDeCurso(int id) => _pedir('DELETE', '/inscripciones/$id');
+
   Future<dynamic> _pedir(String metodo, String ruta, [Map<String, dynamic>? datos]) async {
     final pedido = http.Request(metodo, Uri.parse('$direccion$ruta'));
     if (token != null) pedido.headers['Authorization'] = 'Bearer $token';
@@ -93,6 +115,7 @@ class Api {
     if (codigo >= 200 && codigo < 300) {
       return contenido;
     }
+    if (codigo == 401 && token != null) await alVencer?.call();
     throw _explicar(codigo, contenido);
   }
 

@@ -13,6 +13,9 @@ abstract final class Colores {
   static const coral = Color(0xFFFBD9CC);
 }
 
+/// Letra de toda la app. Los archivos están en assets/fuentes.
+const _letra = 'Lexend';
+
 const _borde = BorderRadius.all(Radius.circular(16));
 
 OutlineInputBorder _bordeDeCampo(Color color, double ancho) => OutlineInputBorder(
@@ -31,6 +34,7 @@ ThemeData crearTema() {
     error: const Color(0xFF9A3B16),
   );
   return ThemeData(
+    fontFamily: _letra,
     colorScheme: colores,
     scaffoldBackgroundColor: Colores.crema,
     appBarTheme: const AppBarTheme(backgroundColor: Colores.crema, foregroundColor: Colores.marino),
@@ -47,8 +51,8 @@ ThemeData crearTema() {
       contentPadding: const EdgeInsets.all(18),
       helperMaxLines: 3,
       errorMaxLines: 3,
-      helperStyle: const TextStyle(fontSize: 16, color: Colores.marino),
-      errorStyle: const TextStyle(fontSize: 16, color: Color(0xFF9A3B16)),
+      helperStyle: const TextStyle(fontFamily: _letra, fontSize: 16, color: Colores.marino),
+      errorStyle: const TextStyle(fontFamily: _letra, fontSize: 16, color: Color(0xFF9A3B16)),
       enabledBorder: _bordeDeCampo(Colores.marino, 2),
       focusedBorder: _bordeDeCampo(Colores.azul, 3),
       errorBorder: _bordeDeCampo(const Color(0xFF9A3B16), 2),
@@ -58,7 +62,7 @@ ThemeData crearTema() {
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(60),
         shape: const RoundedRectangleBorder(borderRadius: _borde),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: _letra, fontSize: 20, fontWeight: FontWeight.w700),
       ),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
@@ -67,13 +71,13 @@ ThemeData crearTema() {
         foregroundColor: Colores.marino,
         side: const BorderSide(color: Colores.marino, width: 2),
         shape: const RoundedRectangleBorder(borderRadius: _borde),
-        textStyle: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: _letra, fontSize: 20, fontWeight: FontWeight.w700),
       ),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(
         minimumSize: const Size(48, 52),
-        textStyle: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+        textStyle: const TextStyle(fontFamily: _letra, fontSize: 18, fontWeight: FontWeight.w700),
       ),
     ),
   );

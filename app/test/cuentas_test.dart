@@ -15,7 +15,7 @@ void main() {
     await tocar(tester, 'Crear mi cuenta');
 
     expect(find.text('¡Hola, ana!'), findsOneWidget);
-    expect(find.text('40'), findsOneWidget);
+    expect(find.text('Dracmas: 40'), findsOneWidget);
     expect(almacen.token, 'abc');
 
     await tocar(tester, 'Cerrar sesión');
@@ -111,7 +111,12 @@ void main() {
     await tocar(tester, 'Guardar y entrar');
 
     expect(find.text('¡Hola, ana!'), findsOneWidget);
-    expect(pedidos, ['POST /recuperacion', 'POST /recuperacion/confirmar', 'GET /yo']);
+    expect(pedidos, [
+      'POST /recuperacion',
+      'POST /recuperacion/confirmar',
+      'GET /yo',
+      'GET /yo/avance',
+    ]);
   });
 
   testWidgets('sin internet no se pierde la sesión guardada', (tester) async {

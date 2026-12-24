@@ -24,7 +24,16 @@ class AlmacenDeMentira implements Almacen {
 http.Response responder(int codigo, Object cuerpo) =>
     http.Response.bytes(utf8.encode(jsonEncode(cuerpo)), codigo);
 
-const cuentaDeAna = {'usuario': 'ana', 'tipo': 'estudiante', 'dracmas': 40, 'racha': 2};
+const cuentaDeAna = {
+  'usuario': 'ana',
+  'tipo': 'estudiante',
+  'dracmas': 40,
+  'racha': 2,
+  'companero': 'sofia',
+  'avatar': <String, dynamic>{},
+};
+
+const temas = ['enteros', 'lenguaje_algebraico', 'terminos_semejantes', 'valores', 'balanza'];
 
 late List<String> pedidos;
 late AlmacenDeMentira almacen;
@@ -60,6 +69,10 @@ Future<void> escribir(WidgetTester tester, List<String> textos) async {
 
 http.Response backendNormal(http.Request pedido) => switch (pedido.url.path) {
   '/yo' => responder(200, cuentaDeAna),
+  '/yo/avance' => responder(200, [
+    for (final tema in temas)
+      {'tema': tema, 'resueltos': tema == 'enteros' ? 3 : 0, 'al_primer_intento': 0},
+  ]),
   '/recuperacion' || '/cuentas/codigo' => responder(202, {'mensaje': 'ok'}),
   '/sesiones/actual' => http.Response('', 204),
   _ => responder(201, {'token': 'abc', 'tipo': 'estudiante'}),

@@ -1,0 +1,203 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../servicios/api.dart';
+import '../servicios/sesion.dart';
+import '../widgets/carga.dart';
+import '../widgets/formulario.dart';
+import '../widgets/tarjeta.dart';
+
+/// Los cursos del estudiante y el botón para entrar a otro.
+class PantallaDeCursos extends StatefulWidget {
+  const PantallaDeCursos(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  State<PantallaDeCursos> createState() => _PantallaDeCursosState();
+}
+
+class _PantallaDeCursosState extends State<PantallaDeCursos> {
+  late Future<List<dynamic>> _cursos = widget.sesion.api.misCursos();
+  String? _aviso;
+
+  void _recargar() => setState(() {
+    _cursos = widget.sesion.api.misCursos();
+  });
+
+  Future<void> _escribirCodigo() async {
+    final seUnio = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => PantallaDeCodigoDeCurso(widget.sesion)),
+    );
+    if (seUnio == true && mounted) _recargar();
+  }
+
+  Future<void> _salir(Map<String, dynamic> curso) async {
+    final confirma = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('¿Salir de ${curso['curso']}?'),
+        content: const Text('No pierdes tu progreso. En ese curso ya no te verán.'),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Salir')),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Quedarme')),
+        ],
+      ),
+    );
+    if (confirma != true || !mounted) return;
+    setState(() => _aviso = null);
+    try {
+      await widget.sesion.api.salirDeCurso(curso['id'] as int);
+      if (mounted) _recargar();
+    } on ErrorDeApi catch (error) {
+      if (mounted) setState(() => _aviso = error.mensaje);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final letras = Theme.of(context).textTheme;
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(header: true, child: Text('Mis cursos', style: letras.headlineMedium)),
+              const SizedBox(height: 16),
+              Carga(
+                pedido: _cursos,
+                reintentar: _recargar,
+                mostrar: (cursos) => Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    if (cursos.isEmpty)
+                      const Text('No estás en un curso. Puedes practicar por tu cuenta.'),
+                    for (final curso in cursos)
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 16),
+                        child: Tarjeta(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text('${curso['curso']}', style: letras.titleLarge),
+                              Text(curso['tipo'] == 'abierto' ? 'Curso abierto' : 'Con tu tutor'),
+                              TextButton(
+                                onPressed: () => _salir(curso as Map<String, dynamic>),
+                                child: const Text('Salir del curso'),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 16),
+              if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
+              FilledButton(onPressed: _escribirCodigo, child: const Text('Tengo un código')),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Paso 1: escribir el código que dio el tutor.
+class PantallaDeCodigoDeCurso extends StatefulWidget {
+  const PantallaDeCodigoDeCurso(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  State<PantallaDeCodigoDeCurso> createState() => _PantallaDeCodigoDeCursoState();
+}
+
+class _PantallaDeCodigoDeCursoState extends State<PantallaDeCodigoDeCurso> {
+  final _codigo = TextEditingController();
+
+  /// Acepta "abc-234" y "ABC 234", igual que el backend.
+  static String _limpiar(String texto) => texto.replaceAll(RegExp(r'[\s-]'), '').toUpperCase();
+
+  @override
+  void dispose() {
+    _codigo.dispose();
+    super.dispose();
+  }
+
+  Future<void> _buscar() async {
+    final codigo = _limpiar(_codigo.text);
+    final invitacion = await widget.sesion.api.verInvitacion(codigo);
+    if (!mounted) return;
+    final seUnio = await Navigator.push<bool>(
+      context,
+      MaterialPageRoute(builder: (_) => PantallaDePermiso(widget.sesion, codigo, invitacion)),
+    );
+    if (seUnio == true && mounted) Navigator.pop(context, true);
+  }
+
+  @override
+  Widget build(BuildContext context) => PantallaDeFormulario(
+    titulo: 'Entra a un curso',
+    instruccion: 'Escribe el código que te dio tu tutor.',
+    boton: 'Buscar curso',
+    alEnviar: _buscar,
+    campos: [
+      Campo(
+        nombre: 'Código del curso',
+        control: _codigo,
+        ayuda: 'Tiene 6 letras y números.',
+        revisar: (texto) => RegExp(r'^[A-Z0-9]{6}$').hasMatch(_limpiar(texto))
+            ? null
+            : 'El código tiene 6 letras y números.',
+      ),
+    ],
+  );
+}
+
+/// Paso 2: ver qué verá el tutor y decidir. Hasta aquí no se ha inscrito a nadie.
+class PantallaDePermiso extends StatelessWidget {
+  const PantallaDePermiso(this.sesion, this.codigo, this.invitacion, {super.key});
+
+  final Sesion sesion;
+  final String codigo;
+  final Map<String, dynamic> invitacion;
+
+  @override
+  Widget build(BuildContext context) => PantallaDeFormulario(
+    titulo: '${invitacion['curso']}',
+    instruccion: 'Si entras, tu tutor (${invitacion['rol_del_tutor']}) podrá ver:',
+    boton: 'Acepto y entro',
+    alEnviar: () async {
+      await sesion.api.unirseACurso(codigo);
+      if (context.mounted) Navigator.pop(context, true);
+    },
+    extra: OutlinedButton(
+      onPressed: () => Navigator.pop(context, false),
+      child: const Text('No, gracias'),
+    ),
+    campos: [
+      Tarjeta(
+        child: Column(
+          children: [
+            for (final dato in invitacion['que_vera_el_tutor'] as List)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Row(
+                  children: [
+                    const Icon(Icons.visibility),
+                    const SizedBox(width: 12),
+                    Expanded(child: Text('$dato')),
+                  ],
+                ),
+              ),
+          ],
+        ),
+      ),
+      const Text('No verá tu correo ni tu contraseña. Puedes salir del curso cuando quieras.'),
+    ],
+  );
+}

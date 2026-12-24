@@ -1,0 +1,54 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../servicios/sesion.dart';
+import '../tema.dart';
+
+/// Racha y dracmas. Cambian solas cuando cambia la cuenta.
+class FichasDeSaldo extends StatelessWidget {
+  const FichasDeSaldo(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: sesion,
+    // Wrap: con letra muy grande, las fichas bajan a otra línea.
+    builder: (context, _) => Wrap(
+      spacing: 12,
+      runSpacing: 12,
+      children: [
+        _Ficha(Icons.local_fire_department, 'Racha', sesion.cuenta['racha'], Colores.coral),
+        _Ficha(Icons.paid, 'Dracmas', sesion.cuenta['dracmas'], Colores.amarillo),
+      ],
+    ),
+  );
+}
+
+class _Ficha extends StatelessWidget {
+  const _Ficha(this.icono, this.nombre, this.valor, this.color);
+
+  final IconData icono;
+  final String nombre;
+  final Object? valor;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(24),
+      border: Border.all(color: Colores.marino, width: 2),
+    ),
+    child: MergeSemantics(
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icono, size: 24, color: Colores.marino),
+          const SizedBox(width: 6),
+          Flexible(child: Text('$nombre: $valor', style: Theme.of(context).textTheme.labelLarge)),
+        ],
+      ),
+    ),
+  );
+}

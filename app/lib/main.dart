@@ -1,3 +1,5 @@
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'configuracion.dart';
@@ -9,6 +11,11 @@ import 'tema.dart';
 
 void main() {
   WidgetsFlutterBinding.ensureInitialized();
+  // La licencia de Lexend pide que viaje junto con la letra.
+  LicenseRegistry.addLicense(() async* {
+    final texto = await rootBundle.loadString('assets/fuentes/OFL.txt');
+    yield LicenseEntryWithLineBreaks(const ['Lexend'], texto);
+  });
   final sesion = Sesion(Api(direccion: apiUrl), AlmacenSeguro());
   runApp(AppAristoteles(sesion));
   sesion.recuperar();

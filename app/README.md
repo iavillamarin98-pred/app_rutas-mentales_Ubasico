@@ -39,6 +39,7 @@ La versión web todavía no puede usar el backend: falta que el backend dé perm
 
 ```
 app/
+├── assets/fuentes/             Letra Lexend y su licencia
 ├── lib/
 │   ├── main.dart               Arranca la app y elige la primera pantalla
 │   ├── configuracion.dart      Dirección del backend (API_URL)
@@ -49,16 +50,25 @@ app/
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
 │   │   ├── codigo.dart         Casilla del código y botón para pedir otro
+│   │   ├── carga.dart          Espera, error y volver a probar
+│   │   ├── fichas.dart         Racha y dracmas
+│   │   ├── islas.dart          Las cinco islas y su tarjeta
+│   │   ├── tarjeta.dart        Tarjeta con borde y sombra
+│   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
 │   │   └── escena_barco.dart   Dibujo de la bienvenida
 │   └── pantallas/
 │       ├── bienvenida.dart     Empezar o Ya tengo cuenta
 │       ├── registro.dart       Apodo, Gmail, contraseña y código del correo
 │       ├── ingreso.dart        Entrar con apodo o correo
 │       ├── recuperacion.dart   Código por correo y contraseña nueva
-│       └── inicio.dart         Provisional, hasta tener el mapa
+│       ├── inicio.dart         Decide qué ve cada persona al entrar
+│       ├── companero.dart      Elegir compañero
+│       ├── mapa.dart           Islas, avance, racha y dracmas
+│       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
-    └── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
+    ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
+    └── mapa_test.dart          Pruebas de compañero, mapa y cursos
 ```
 
 ## Ejecutar las pruebas
