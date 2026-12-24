@@ -211,6 +211,18 @@ def test_personas_sin_curso_en_comun_pueden_compartir(cliente, bd, ia_falsa):
         assert pedir(cliente, con_token(crear_estudiante(cliente, apodo))).status_code == 201
 
 
+def test_sin_curso_se_reparten_primero_los_que_nadie_vio(cliente, bd, ia_falsa, monkeypatch):
+    avisos = []
+    monkeypatch.setattr(banco.generador, "pedir_mas", lambda *datos: avisos.append(datos))
+    llenar(bd, cantidad=5)
+    alumnos = [con_token(crear_estudiante(cliente, f"Solo{n}")) for n in range(6)]
+    vistos = [pedir(cliente, alumno).json()["enunciado"] for alumno in alumnos[:5]]
+    assert len(set(vistos)) == 5 and not avisos
+    # Ya no queda ninguno sin estrenar: repite el de otra persona y pide más.
+    assert pedir(cliente, alumnos[5]).json()["enunciado"] in vistos
+    assert avisos
+
+
 def test_las_historias_esperan_revision(cliente, bd, ia_falsa):
     llenar(bd, "problema")
     alumno = con_token(crear_estudiante(cliente))

@@ -49,7 +49,7 @@ def pedir_ejercicio(
     if not plantillas:
         raise HTTPException(404, "Este curso todavía no tiene ese tema.")
 
-    # Reparte de uno en uno: dos estudiantes a la vez no pueden recibir el mismo.
+    # Reparte de uno en uno: así dos estudiantes a la vez no toman el mismo.
     # El candado se suelta solo al terminar la petición.
     conexion.execute("SELECT pg_advisory_xact_lock(%s)", (CANDADO_DE_REPARTO,))
 
@@ -78,7 +78,8 @@ def pedir_ejercicio(
                    JOIN cursos c ON c.id = curso_id AND c.tipo = 'privado'
              WHERE mia.estudiante_id = %(estudiante)s
         )
-        SELECT e.id, e.enunciado, e.opciones, jsonb_array_length(p.pistas) AS pistas
+        SELECT e.id, e.enunciado, e.opciones, jsonb_array_length(p.pistas) AS pistas,
+               (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos
           FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id
          WHERE e.plantilla_id = ANY(%(plantillas)s)
            AND e.estado = 'disponible'
@@ -89,7 +90,8 @@ def pedir_ejercicio(
                   AND (a.curso_id = %(curso)s::bigint
                        OR a.estudiante_id IN (SELECT id FROM companeros))
            )
-         ORDER BY random() LIMIT 1
+         -- Primero los que nadie ha visto. Repite el de otra persona solo si no queda ninguno.
+         ORDER BY usos, random() LIMIT 1
         """,
         {
             "estudiante": estudiante["id"],
@@ -99,8 +101,9 @@ def pedir_ejercicio(
         },
     ).fetchone()
 
-    if ejercicio is None:
+    if ejercicio is None or ejercicio["usos"] > 0:
         generador.pedir_mas([p["id"] for p in plantillas if not p["requiere_revision"]], nivel)
+    if ejercicio is None:
         raise HTTPException(
             503,
             "Aristóteles está preparando más ejercicios. Prueba en un momento.",

@@ -92,6 +92,10 @@ docker compose exec backend python -m app.revisar
 `RESERVA_POR_PLANTILLA` (en `.env`, por defecto 10) es cuántos ejercicios sin usar se mantienen
 listos por plantilla. Con 0, el backend no usa la IA.
 
+Cada estudiante recibe primero ejercicios que nadie ha visto. Quien estudia por su cuenta solo
+recibe uno que ya vio otra persona si no queda ninguno sin estrenar: hay 300 sumas distintas
+con números de -10 a 10. En un curso, y para uno mismo, nunca se repiten.
+
 Las plantillas son provisionales: faltan la estructura base del ingeniero y los otros temas.
 
 ## Parte 4: respuestas, dracmas y tabla de posiciones

@@ -101,21 +101,15 @@ def generar_uno(plantilla: dict, nivel: int | None = None) -> str:
 
 
 def plantillas_con_reserva() -> list[dict]:
-    """Plantillas activas y cuántos ejercicios sin usar le quedan al grupo que más usó."""
+    """Plantillas activas y cuántos ejercicios que nadie ha visto le quedan a cada una."""
     with abrir_conexion() as conexion:
         return conexion.execute(
             """
-            WITH uso AS (  -- cuántos lleva cada curso, o cada estudiante sin curso
-                SELECT e.plantilla_id, count(*) AS usados
-                  FROM asignaciones a JOIN ejercicios e ON e.id = a.ejercicio_id
-                 GROUP BY e.plantilla_id, a.curso_id,
-                          CASE WHEN a.curso_id IS NULL THEN a.estudiante_id END
-            )
             SELECT p.*,
                    (SELECT count(*) FROM ejercicios e
-                     WHERE e.plantilla_id = p.id AND e.estado <> 'descartado')
-                   - coalesce((SELECT max(usados) FROM uso WHERE plantilla_id = p.id), 0)
-                   AS reserva
+                     WHERE e.plantilla_id = p.id AND e.estado <> 'descartado'
+                       AND NOT EXISTS (SELECT 1 FROM asignaciones a WHERE a.ejercicio_id = e.id)
+                   ) AS reserva
               FROM plantillas p
              WHERE p.estado = 'activa'
              ORDER BY reserva, p.id
