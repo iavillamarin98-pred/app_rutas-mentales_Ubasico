@@ -185,6 +185,7 @@ def test_con_cuenta_remitente_se_envia_cifrado(caplog, monkeypatch):
     monkeypatch.setattr(correo.configuracion, "smtp_usuario", "app@gmail.com")
     monkeypatch.setattr(correo.configuracion, "smtp_clave", "abcd efgh")
     monkeypatch.setattr(correo.registro, "propagate", True)
+    caplog.set_level("INFO")
     correo.enviar("luna@gmail.com", "Asunto", "Tu código es: 123456")
     assert pasos == ["cifrar", ("app@gmail.com", "abcdefgh"), ("luna@gmail.com", "Tu código es: 123456")]
 
@@ -193,5 +194,6 @@ def test_con_cuenta_remitente_se_envia_cifrado(caplog, monkeypatch):
 
     monkeypatch.setattr(ServidorFalso, "login", rechazar)
     correo.enviar("luna@gmail.com", "Asunto", "Tu código es: 654321")  # no se cae
+    assert caplog.text.count("Correo enviado") == 1 and "luna@" not in caplog.text
     assert "No se pudo enviar" in caplog.text
     assert "123456" not in caplog.text and "654321" not in caplog.text

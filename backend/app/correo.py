@@ -32,5 +32,6 @@ def enviar(destino: str, asunto: str, texto: str) -> None:
                 configuracion.smtp_usuario, configuracion.smtp_clave.replace(" ", "")
             )
             servidor.send_message(mensaje)
+        registro.info("Correo enviado.")  # sin la dirección: es un dato privado
     except (OSError, smtplib.SMTPException) as error:
         registro.error("No se pudo enviar un correo: %s", type(error).__name__)
