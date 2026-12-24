@@ -18,6 +18,10 @@ from app.seguridad import (
 
 rutas = APIRouter(tags=["cuentas"])
 
+# Cada 5 contraseñas malas seguidas hay que esperar: 1 minuto, luego 5 y después 15.
+FALLOS_PERMITIDOS = 5
+MINUTOS_DE_ESPERA = [1, 5, 15]
+
 
 def _limpiar(texto: object) -> object:
     # Quita espacios sobrantes y unifica las tildes: "é" se puede escribir de dos formas.
@@ -95,16 +99,44 @@ def registrar_tutor(datos: TutorNuevo, conexion: Conexion) -> SesionIniciada:
 
 @rutas.post("/sesiones", status_code=201)
 def iniciar_sesion(datos: DatosDeIngreso, conexion: Conexion) -> SesionIniciada:
+    # FOR UPDATE: muchos intentos a la vez se cuentan de uno en uno.
     cuenta = conexion.execute(
-        """SELECT id, contrasena_hash, tipo FROM usuarios
-            WHERE lower(usuario) = lower(%s)""",
+        """SELECT id, contrasena_hash, tipo, fallos_seguidos,
+                  ceil(extract(epoch FROM bloqueado_hasta - now()))::int AS segundos
+             FROM usuarios WHERE lower(usuario) = lower(%s) FOR UPDATE""",
         (datos.usuario,),
     ).fetchone()
+    if cuenta and cuenta["segundos"] and cuenta["segundos"] > 0:
+        raise HTTPException(
+            429,
+            "Demasiados intentos. Espera un momento y vuelve a probar.",
+            headers={"Retry-After": str(cuenta["segundos"])},
+        )
     hash_guardado = cuenta["contrasena_hash"] if cuenta else None
     if not contrasena_correcta(datos.contrasena, hash_guardado):
+        if cuenta:
+            _anotar_fallo(conexion, cuenta["id"], cuenta["fallos_seguidos"] + 1)
         # El mismo mensaje en los dos casos: no revela si la cuenta existe.
         raise HTTPException(401, "El usuario o la contraseña no coinciden.")
+    conexion.execute(
+        "UPDATE usuarios SET fallos_seguidos = 0, bloqueado_hasta = NULL WHERE id = %s",
+        (cuenta["id"],),
+    )
     return SesionIniciada(token=crear_sesion(conexion, cuenta["id"]), tipo=cuenta["tipo"])
+
+
+def _anotar_fallo(conexion: psycopg.Connection, usuario_id: int, fallos: int) -> None:
+    minutos = 0
+    if fallos % FALLOS_PERMITIDOS == 0:
+        vez = fallos // FALLOS_PERMITIDOS
+        minutos = MINUTOS_DE_ESPERA[min(vez, len(MINUTOS_DE_ESPERA)) - 1]
+    conexion.execute(
+        """UPDATE usuarios SET fallos_seguidos = %s,
+                  bloqueado_hasta = now() + make_interval(mins => %s) WHERE id = %s""",
+        (fallos, minutos, usuario_id),
+    )
+    # Se guarda ya: el error 401 que viene después desharía los cambios.
+    conexion.commit()
 
 
 @rutas.delete("/sesiones/actual", status_code=204)

@@ -139,7 +139,7 @@ def _plantillas_para(conexion: Conexion, pedido: PedidoDeEjercicio) -> list[dict
     Para cambiar esa decisión, se cambia solo esta función.
     """
     consulta = """SELECT id, requiere_revision FROM plantillas
-                   WHERE activa AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
+                   WHERE estado = 'activa' AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
     if pedido.curso_id is not None:
         del_curso = conexion.execute(consulta, (pedido.tema, pedido.curso_id)).fetchall()
         abierto = conexion.execute(

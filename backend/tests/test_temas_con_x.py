@@ -62,8 +62,8 @@ def test_valores():
     assert valores.verificar(buena | {"respuesta": 28}, expresion, {})[1]
     assert valores.verificar(buena | {"enunciado": "¿Cuánto es 2x + 5 con 3?"}, expresion, {})[1]
     assert "28" in valores.crear_opciones(expresion, "11")  # leer 2x como 23
-    assert valores.resolver(expresion) == "2 × 3 + 5 = 11"
-    assert valores.resolver("x - 7 ; x = 3") == "3 - 7 = -4"
+    assert valores.resolver(expresion) == "2x + 5 con x = 3: 2 × 3 + 5 = 11"
+    assert valores.resolver("x - 7 ; x = 3") == "x - 7 con x = 3: 3 - 7 = -4"
 
 
 def test_balanza():

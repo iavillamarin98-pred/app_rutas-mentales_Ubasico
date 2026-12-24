@@ -82,4 +82,4 @@ def crear_opciones(expresion: str, respuesta: str) -> list[str]:
 def resolver(expresion: str) -> str:
     formula, x = _partes(expresion)
     con_numeros = formula.replace("*x", f" × {x}").replace("x", str(x))
-    return f"{con_numeros} = {evaluar(formula, x)}"
+    return f"{para_mostrar(formula)} con x = {x}: {con_numeros} = {evaluar(formula, x)}"

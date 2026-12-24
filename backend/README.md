@@ -11,7 +11,9 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 5 | Reportes y adaptaciones del tutor | Hecha |
 | 6 | Tema Lenguaje algebraico | Hecha |
 | 7 | Temas Términos semejantes, Valores y Balanza | Hecha |
-| 8 | Chat del tutor con la IA por curso | Pendiente |
+| 8 | Chat del tutor con la IA por curso | Hecha |
+| 9 | Límite de intentos al iniciar sesión | Hecha |
+| 10 | Recuperación de contraseña | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -157,6 +159,35 @@ otra en `PedidoDeEjercicio` (`app/ejercicios.py`) y una migración con sus plant
 
 `app/formas.py` tiene lo que comparten los temas con x y `app/migraciones/008_temas_con_x.sql`,
 sus seis plantillas provisionales.
+
+## Parte 8: chat del tutor
+
+El tutor escribe lo que quiere. La IA solo elige tipos de ejercicio de una lista y el número
+máximo; Python arma la plantilla y los ejemplos. Nada llega al curso hasta que el tutor aprueba.
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/009_chat.sql` | Tabla `mensajes_chat` y estado de las plantillas |
+| `app/chat.py` | Conversación, propuestas y revisión de historias |
+
+| Ruta (todas del tutor del curso) | Para qué |
+| --- | --- |
+| `POST /cursos/{curso_id}/chat` | Escribir; devuelve propuestas con ejemplos |
+| `GET /cursos/{curso_id}/chat` | Ver la conversación |
+| `GET /cursos/{curso_id}/plantillas` | Ver las propuestas y las activas |
+| `POST .../plantillas/{plantilla_id}/aprobacion` | Aprobar una propuesta |
+| `DELETE .../plantillas/{plantilla_id}` | Rechazarla o dejar de usarla |
+| `GET /cursos/{curso_id}/por-revisar` | Leer las historias nuevas de su curso |
+| `POST .../ejercicios/{ejercicio_id}/revision` | Aceptar o descartar una historia |
+
+Si un curso tiene plantillas propias en un tema, sus estudiantes solo reciben esas en ese tema.
+En los demás siguen con el banco general. Los tipos que se pueden pedir están en `CATALOGO`.
+
+## Parte 9: límite de intentos
+
+`app/migraciones/010_limite_de_ingreso.sql` y `iniciar_sesion` en `app/cuentas.py`. Tras 5
+contraseñas malas seguidas hay que esperar 1 minuto; tras 10, 5 minutos; desde 15, 15 minutos
+cada 5 fallos. Mientras espera, responde 429. Entrar bien borra la cuenta de fallos.
 
 ## Probarlo
 

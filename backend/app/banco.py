@@ -117,7 +117,7 @@ def plantillas_con_reserva() -> list[dict]:
                    - coalesce((SELECT max(usados) FROM uso WHERE plantilla_id = p.id), 0)
                    AS reserva
               FROM plantillas p
-             WHERE p.activa
+             WHERE p.estado = 'activa'
              ORDER BY reserva, p.id
             """
         ).fetchall()
