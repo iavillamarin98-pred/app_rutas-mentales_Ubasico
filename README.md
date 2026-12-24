@@ -74,13 +74,13 @@ docker compose ps
 
 Deben aparecer `backend`, `db` y `ollama`, los tres con estado `Up`.
 
-## Paso 5. Descargar un modelo pequeño
+## Paso 5. Descargar el modelo
 
 ```powershell
-docker compose exec ollama ollama pull qwen3:1.7b
+docker compose exec ollama ollama pull qwen3:8b
 ```
 
-`exec ollama` significa "ejecuta esto dentro del contenedor ollama". El modelo pesa 1,4 GB y sirve solo para probar el entorno. Los candidatos del proyecto se comparan en la fase 2.
+`exec ollama` significa "ejecuta esto dentro del contenedor ollama". El modelo pesa 5,2 GB. Es provisional: se eligió comparando varios (ver `pruebas/README.md`).
 
 ## Paso 6. Probar los tres servicios
 
@@ -90,7 +90,7 @@ docker compose exec ollama ollama pull qwen3:1.7b
 {
   "estado": "ok",
   "base_de_datos": { "funciona": true },
-  "ollama": { "funciona": true, "modelo": "qwen3:1.7b", "modelo_descargado": true }
+  "ollama": { "funciona": true, "modelo": "qwen3:8b", "modelo_descargado": true }
 }
 ```
 
@@ -99,7 +99,7 @@ Si `modelo_descargado` es `false`, falta el paso 5.
 **La IA.** Pídele algo directamente:
 
 ```powershell
-docker compose exec ollama ollama run qwen3:1.7b "Resuelve 2x + 3 = 11"
+docker compose exec ollama ollama run qwen3:8b "Resuelve 2x + 3 = 11"
 ```
 
 Puede equivocarse. Por eso el backend comprobará cada ejercicio con SymPy antes de mostrarlo.
