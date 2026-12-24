@@ -54,6 +54,30 @@ def _buscar_por_codigo(conexion: psycopg.Connection, codigo: str) -> dict:
     return curso
 
 
+def _codigo_al_azar() -> str:
+    return "".join(secrets.choice(LETRAS_DEL_CODIGO) for _ in range(LARGO_DEL_CODIGO))
+
+
+def _exigir_curso_propio(conexion: psycopg.Connection, curso_id: int, tutor: dict) -> None:
+    # Se busca por curso Y tutor: nadie puede tocar el curso de otra persona.
+    es_suyo = conexion.execute(
+        "SELECT 1 FROM cursos WHERE id = %s AND tutor_id = %s", (curso_id, tutor["id"])
+    ).fetchone()
+    if not es_suyo:
+        raise HTTPException(404, "No tienes un curso con ese número.")
+
+
+def _borrar_inscripcion(
+    conexion: psycopg.Connection, curso_id: int, estudiante_id: int
+) -> None:
+    borradas = conexion.execute(
+        "DELETE FROM inscripciones WHERE curso_id = %s AND estudiante_id = %s",
+        (curso_id, estudiante_id),
+    ).rowcount
+    if borradas == 0:
+        raise HTTPException(404, "Ese estudiante no está en ese curso.")
+
+
 # ---------- Tutor ----------
 
 
@@ -61,15 +85,12 @@ def _buscar_por_codigo(conexion: psycopg.Connection, codigo: str) -> dict:
 def crear_curso(datos: CursoNuevo, tutor: TutorActual, conexion: Conexion) -> dict:
     curso = None
     while curso is None:
-        codigo = "".join(
-            secrets.choice(LETRAS_DEL_CODIGO) for _ in range(LARGO_DEL_CODIGO)
-        )
         # Si el código ya existe, no se inserta nada y se prueba con otro.
         curso = conexion.execute(
             """INSERT INTO cursos (tutor_id, nombre, codigo) VALUES (%s, %s, %s)
                ON CONFLICT (codigo) DO NOTHING
                RETURNING id, nombre, codigo""",
-            (tutor["id"], datos.nombre, codigo),
+            (tutor["id"], datos.nombre, _codigo_al_azar()),
         ).fetchone()
     return curso
 
@@ -87,18 +108,39 @@ def ver_mis_cursos(tutor: TutorActual, conexion: Conexion) -> list[dict]:
 
 @rutas.get("/cursos/{curso_id}/estudiantes")
 def ver_estudiantes(curso_id: int, tutor: TutorActual, conexion: Conexion) -> list[dict]:
-    # Se busca por curso Y tutor: nadie puede mirar el curso de otra persona.
-    es_suyo = conexion.execute(
-        "SELECT 1 FROM cursos WHERE id = %s AND tutor_id = %s", (curso_id, tutor["id"])
-    ).fetchone()
-    if not es_suyo:
-        raise HTTPException(404, "No tienes un curso con ese número.")
+    _exigir_curso_propio(conexion, curso_id, tutor)
     return conexion.execute(
         """SELECT u.id, u.usuario AS apodo, i.permiso_aceptado_en AS inscrito_en
              FROM inscripciones i JOIN usuarios u ON u.id = i.estudiante_id
             WHERE i.curso_id = %s ORDER BY lower(u.usuario)""",
         (curso_id,),
     ).fetchall()
+
+
+@rutas.post("/cursos/{curso_id}/codigo")
+def cambiar_codigo(curso_id: int, tutor: TutorActual, conexion: Conexion) -> dict:
+    """Para cuando el código se filtró. Quienes ya están en el curso siguen dentro."""
+    _exigir_curso_propio(conexion, curso_id, tutor)
+    curso = None
+    while curso is None:
+        # Si otro curso ya tiene ese código, no cambia nada y se prueba con otro.
+        curso = conexion.execute(
+            """UPDATE cursos SET codigo = %(codigo)s
+                WHERE id = %(id)s
+                  AND NOT EXISTS (SELECT 1 FROM cursos WHERE codigo = %(codigo)s)
+            RETURNING id, nombre, codigo""",
+            {"codigo": _codigo_al_azar(), "id": curso_id},
+        ).fetchone()
+    return curso
+
+
+@rutas.delete("/cursos/{curso_id}/estudiantes/{estudiante_id}", status_code=204)
+def sacar_estudiante(
+    curso_id: int, estudiante_id: int, tutor: TutorActual, conexion: Conexion
+) -> None:
+    """Lo saca del curso. Su cuenta y su progreso no se borran."""
+    _exigir_curso_propio(conexion, curso_id, tutor)
+    _borrar_inscripcion(conexion, curso_id, estudiante_id)
 
 
 # ---------- Estudiante ----------
@@ -136,3 +178,9 @@ def ver_mis_inscripciones(estudiante: EstudianteActual, conexion: Conexion) -> l
             WHERE i.estudiante_id = %s ORDER BY i.permiso_aceptado_en""",
         (estudiante["id"],),
     ).fetchall()
+
+
+@rutas.delete("/inscripciones/{curso_id}", status_code=204)
+def salir_de_un_curso(curso_id: int, estudiante: EstudianteActual, conexion: Conexion) -> None:
+    """Retira el permiso: el tutor deja de ver al estudiante. El progreso se conserva."""
+    _borrar_inscripcion(conexion, curso_id, estudiante["id"])

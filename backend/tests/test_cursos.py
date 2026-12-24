@@ -106,3 +106,39 @@ def test_si_el_codigo_ya_existe_se_crea_otro(cliente, tutor, monkeypatch):
 
 def test_nombre_vacio_no_permitido(cliente, tutor):
     assert cliente.post("/cursos", json={"nombre": "   "}, headers=tutor).status_code == 422
+
+
+def test_salir_del_curso_conserva_el_progreso(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    unirse(cliente, estudiante, curso["codigo"])
+    antes = cliente.get("/yo", headers=estudiante).json()
+    ruta = f"/inscripciones/{curso['id']}"
+    assert cliente.delete(ruta, headers=estudiante).status_code == 204
+    assert cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=tutor).json() == []
+    assert cliente.get("/yo", headers=estudiante).json() == antes
+    assert cliente.delete(ruta, headers=estudiante).status_code == 404
+
+
+def test_solo_el_tutor_del_curso_saca_estudiantes(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    unirse(cliente, estudiante, curso["codigo"])
+    lista = f"/cursos/{curso['id']}/estudiantes"
+    ruta = f"{lista}/{cliente.get(lista, headers=tutor).json()[0]['id']}"
+    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    assert cliente.delete(ruta, headers=otro).status_code == 404
+    assert cliente.delete(ruta, headers=estudiante).status_code == 403
+    assert len(cliente.get(lista, headers=tutor).json()) == 1
+    assert cliente.delete(ruta, headers=tutor).status_code == 204
+    assert cliente.get(lista, headers=tutor).json() == []
+
+
+def test_cambiar_el_codigo_anula_el_anterior(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    unirse(cliente, estudiante, curso["codigo"])
+    nuevo = cliente.post(f"/cursos/{curso['id']}/codigo", headers=tutor).json()
+    assert nuevo["codigo"] != curso["codigo"]
+    otra = con_token(crear_estudiante(cliente, "Sol"))
+    assert unirse(cliente, otra, curso["codigo"]).status_code == 404
+    assert unirse(cliente, otra, nuevo["codigo"]).status_code == 201
+    # Quien ya estaba no pierde su lugar.
+    assert cliente.get("/cursos", headers=tutor).json()[0]["estudiantes"] == 2
