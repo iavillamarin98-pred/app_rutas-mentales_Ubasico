@@ -46,8 +46,8 @@ ESQUEMA = {
 }
 
 
-def generar_uno(plantilla: dict) -> str:
-    """Intenta agregar un ejercicio al banco. Devuelve 'guardado', 'rechazado' o 'agotada'."""
+def generar_uno(plantilla: dict, nivel: int | None = None) -> str:
+    """Intenta agregar un ejercicio, de un nivel concreto si se pide. Devuelve 'guardado', 'rechazado' o 'agotada'."""
     tema = TEMAS[plantilla["tema"]]
     parametros = plantilla["parametros"]
 
@@ -56,7 +56,10 @@ def generar_uno(plantilla: dict) -> str:
             "SELECT expresion FROM ejercicios WHERE plantilla_id = %s", (plantilla["id"],)
         ).fetchall()
     usadas = {fila["expresion"] for fila in filas}
-    libres = [e for e in tema.expresiones_posibles(parametros) if e not in usadas]
+    libres = [
+        e for e in tema.expresiones_posibles(parametros)
+        if e not in usadas and nivel in (None, tema.nivel(e, parametros))
+    ]
     if not libres:
         return "agotada"
     expresion = random.choice(libres)
@@ -80,8 +83,8 @@ def generar_uno(plantilla: dict) -> str:
     with abrir_conexion() as conexion:
         conexion.execute(
             """INSERT INTO ejercicios (plantilla_id, expresion, enunciado, opciones,
-                                       respuesta, explicacion, modelo, estado)
-               VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                                       respuesta, explicacion, modelo, estado, nivel)
+               VALUES (%s, %s, %s, %s, %s, %s, %s, %s, %s)
                ON CONFLICT (plantilla_id, expresion) DO NOTHING""",
             (
                 plantilla["id"],
@@ -92,6 +95,7 @@ def generar_uno(plantilla: dict) -> str:
                 f"{plantilla['explicacion']} {tema.resolver(expresion)}",
                 configuracion.ollama_modelo,
                 "por_revisar" if plantilla["requiere_revision"] else "disponible",
+                tema.nivel(expresion, parametros),
             ),
         )
     return "guardado"
@@ -127,12 +131,13 @@ class Generador(threading.Thread):
         super().__init__(name="generador", daemon=True)
         self._despertar = threading.Event()
         self._terminar = False
-        self._urgentes: set[int] = set()
+        # Parejas (plantilla, nivel). Nivel None = cualquiera.
+        self._urgentes: set[tuple[int, int | None]] = set()
         self._en_pausa: dict[int, float] = {}
 
-    def pedir_mas(self, plantilla_ids: list[int]) -> None:
+    def pedir_mas(self, plantilla_ids: list[int], nivel: int | None = None) -> None:
         """Lo llama la ruta de ejercicios cuando a alguien no le queda ninguno."""
-        self._urgentes.update(plantilla_ids)
+        self._urgentes.update((plantilla_id, nivel) for plantilla_id in plantilla_ids)
         self._despertar.set()
 
     def detener(self) -> None:
@@ -157,16 +162,19 @@ class Generador(threading.Thread):
             p for p in plantillas_con_reserva()
             if p["tema"] in TEMAS and self._en_pausa.get(p["id"], 0) <= ahora
         ]
-        faltan = [p for p in listas if p["id"] in self._urgentes] or [
-            p for p in listas if p["reserva"] < configuracion.reserva_por_plantilla
+        urgentes = self._urgentes.copy()  # otra petición puede agregar mientras tanto
+        faltan = [
+            (p, nivel) for p in listas for (id_pedido, nivel) in urgentes if id_pedido == p["id"]
+        ] or [
+            (p, None) for p in listas if p["reserva"] < configuracion.reserva_por_plantilla
         ]
         if not faltan:
             return SEGUNDOS_TRAS_UN_ERROR if self._en_pausa else SEGUNDOS_SIN_TRABAJO
 
-        plantilla = faltan[0]
-        resultado = generar_uno(plantilla)
-        self._urgentes.discard(plantilla["id"])
-        if resultado == "agotada":
+        plantilla, nivel = faltan[0]
+        resultado = generar_uno(plantilla, nivel)
+        self._urgentes.discard((plantilla["id"], nivel))
+        if resultado == "agotada" and nivel is None:
             registro.warning("La plantilla %s ya usó todos sus números.", plantilla["nombre"])
             self._en_pausa[plantilla["id"]] = ahora + SEGUNDOS_SI_SE_AGOTA
         elif resultado == "rechazado":

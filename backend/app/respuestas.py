@@ -20,7 +20,7 @@ PUESTOS_EN_LA_TABLA = 10
 
 class Respuesta(BaseModel):
     respuesta: int
-    # Lo mide la app. Se omite en modo sin tiempo.
+    # Segundos que tardó en ESTE intento, medidos por la app. Se omite en modo sin tiempo.
     segundos: Annotated[int, Field(ge=0, le=86400)] | None = None
 
 
@@ -30,10 +30,14 @@ def _asignacion_pendiente(
     # FOR UPDATE: si llegan dos toques seguidos, el segundo espera al primero.
     # Así nadie gana dracmas dos veces por el mismo ejercicio.
     asignacion = conexion.execute(
-        """SELECT a.*, e.respuesta, e.opciones, e.explicacion, p.pistas
+        """SELECT a.*, e.respuesta, e.opciones, e.explicacion, p.pistas,
+                  i.max_pistas, coalesce(i.sin_tiempo, false) AS sin_tiempo
              FROM asignaciones a
              JOIN ejercicios e ON e.id = a.ejercicio_id
              JOIN plantillas p ON p.id = e.plantilla_id
+             -- LEFT: sin curso no hay inscripción ni adaptaciones.
+             LEFT JOIN inscripciones i ON i.curso_id = a.curso_id
+                                      AND i.estudiante_id = a.estudiante_id
             WHERE a.id = %s AND a.estudiante_id = %s
               FOR UPDATE OF a""",
         (asignacion_id, estudiante["id"]),
@@ -57,10 +61,11 @@ def responder(
     es_primer_intento = conexion.execute(
         "SELECT count(*) AS n FROM intentos WHERE asignacion_id = %s", (asignacion_id,)
     ).fetchone()["n"] == 0
+    segundos = None if asignacion["sin_tiempo"] else datos.segundos
     conexion.execute(
         """INSERT INTO intentos (asignacion_id, respuesta, correcto, pistas_usadas, segundos)
            VALUES (%s, %s, %s, %s, %s)""",
-        (asignacion_id, datos.respuesta, correcto, asignacion["pistas_usadas"], datos.segundos),
+        (asignacion_id, datos.respuesta, correcto, asignacion["pistas_usadas"], segundos),
     )
 
     saldo = conexion.execute(
@@ -109,7 +114,9 @@ def responder(
 def pedir_pista(asignacion_id: int, estudiante: EstudianteActual, conexion: Conexion) -> dict:
     """Entrega la siguiente pista. Pedir pistas no quita dracmas."""
     asignacion = _asignacion_pendiente(conexion, asignacion_id, estudiante)
-    pistas, usadas = asignacion["pistas"], asignacion["pistas_usadas"]
+    # [:None] deja la lista completa; [:1] deja solo la primera pista.
+    pistas = asignacion["pistas"][: asignacion["max_pistas"]]
+    usadas = asignacion["pistas_usadas"]
     if usadas >= len(pistas):
         raise HTTPException(409, "Ya viste todas las pistas de este ejercicio.")
     conexion.execute(

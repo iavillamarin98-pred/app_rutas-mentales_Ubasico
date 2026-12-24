@@ -69,7 +69,7 @@ def _codigo_al_azar() -> str:
     return "".join(secrets.choice(LETRAS_DEL_CODIGO) for _ in range(LARGO_DEL_CODIGO))
 
 
-def _exigir_curso_propio(conexion: psycopg.Connection, curso_id: int, tutor: dict) -> None:
+def exigir_curso_propio(conexion: psycopg.Connection, curso_id: int, tutor: dict) -> None:
     # Se busca por curso Y tutor: nadie puede tocar el curso de otra persona.
     es_suyo = conexion.execute(
         "SELECT 1 FROM cursos WHERE id = %s AND tutor_id = %s", (curso_id, tutor["id"])
@@ -129,7 +129,7 @@ def ver_mis_cursos(tutor: TutorActual, conexion: Conexion) -> list[dict]:
 
 @rutas.get("/cursos/{curso_id}/estudiantes")
 def ver_estudiantes(curso_id: int, tutor: TutorActual, conexion: Conexion) -> list[dict]:
-    _exigir_curso_propio(conexion, curso_id, tutor)
+    exigir_curso_propio(conexion, curso_id, tutor)
     return conexion.execute(
         """SELECT u.id, u.usuario AS apodo, i.permiso_aceptado_en AS inscrito_en
              FROM inscripciones i JOIN usuarios u ON u.id = i.estudiante_id
@@ -141,7 +141,7 @@ def ver_estudiantes(curso_id: int, tutor: TutorActual, conexion: Conexion) -> li
 @rutas.post("/cursos/{curso_id}/codigo")
 def cambiar_codigo(curso_id: int, tutor: TutorActual, conexion: Conexion) -> dict:
     """Para cuando el código se filtró. Quienes ya están en el curso siguen dentro."""
-    _exigir_curso_propio(conexion, curso_id, tutor)
+    exigir_curso_propio(conexion, curso_id, tutor)
     curso = None
     while curso is None:
         # Si otro curso ya tiene ese código, no cambia nada y se prueba con otro.
@@ -160,7 +160,7 @@ def sacar_estudiante(
     curso_id: int, estudiante_id: int, tutor: TutorActual, conexion: Conexion
 ) -> None:
     """Lo saca del curso. Su cuenta y su progreso no se borran."""
-    _exigir_curso_propio(conexion, curso_id, tutor)
+    exigir_curso_propio(conexion, curso_id, tutor)
     _borrar_inscripcion(conexion, curso_id, estudiante_id)
 
 

@@ -18,8 +18,8 @@ def llenar(bd, plantilla="suma", cantidad=6):
     for n in range(cantidad):
         bd.execute(
             """INSERT INTO ejercicios (plantilla_id, expresion, enunciado, opciones,
-                                       respuesta, explicacion, modelo, estado)
-               SELECT id, %s, %s, %s, 1, 'Porque es 1.', 'prueba', 'disponible'
+                                       respuesta, explicacion, modelo, estado, nivel)
+               SELECT id, %s, %s, %s, 1, 'Porque es 1.', 'prueba', 'disponible', 2
                  FROM plantillas WHERE nombre = %s""",
             (f"e{n}", f"Ejercicio {n}", Jsonb([1, 2, 3, 4]), plantilla),
         )

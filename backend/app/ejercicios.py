@@ -15,6 +15,12 @@ rutas = APIRouter(tags=["ejercicios"])
 CANDADO_DE_REPARTO = 3001
 
 
+# Qué nivel de ejercicio recibe cada dificultad. None = de los dos.
+NIVELES = {"facil": 1, "normal": None, "dificil": 2}
+# Para quien estudia por su cuenta. La app aplica además su propia configuración.
+SIN_ADAPTACIONES = {"dificultad": "normal", "max_pistas": None, "sin_tiempo": False}
+
+
 class PedidoDeEjercicio(BaseModel):
     # Los demás temas se agregan aquí cuando tengan plantillas.
     tema: Literal["enteros"]
@@ -26,13 +32,16 @@ class PedidoDeEjercicio(BaseModel):
 def pedir_ejercicio(
     pedido: PedidoDeEjercicio, estudiante: EstudianteActual, conexion: Conexion
 ) -> dict:
+    adaptaciones = SIN_ADAPTACIONES
     if pedido.curso_id is not None:
-        inscrito = conexion.execute(
-            "SELECT 1 FROM inscripciones WHERE curso_id = %s AND estudiante_id = %s",
+        adaptaciones = conexion.execute(
+            """SELECT dificultad, max_pistas, sin_tiempo FROM inscripciones
+                WHERE curso_id = %s AND estudiante_id = %s""",
             (pedido.curso_id, estudiante["id"]),
         ).fetchone()
-        if not inscrito:
+        if adaptaciones is None:
             raise HTTPException(404, "No estás en ese curso.")
+    nivel = NIVELES[adaptaciones["dificultad"]]
 
     plantillas = _plantillas_para(conexion, pedido)
 
@@ -42,7 +51,8 @@ def pedir_ejercicio(
 
     # Si dejó uno sin resolver (por ejemplo, cerró la app), sigue con ese.
     pendiente = conexion.execute(
-        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones
+        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones,
+                  jsonb_array_length(p.pistas) AS pistas
              FROM asignaciones a
              JOIN ejercicios e ON e.id = a.ejercicio_id
              JOIN plantillas p ON p.id = e.plantilla_id
@@ -52,7 +62,7 @@ def pedir_ejercicio(
         (estudiante["id"], pedido.curso_id, pedido.tema),
     ).fetchone()
     if pendiente:
-        return {"tema": pedido.tema, **pendiente}
+        return _para_la_app(pedido, pendiente, adaptaciones)
 
     ejercicio = conexion.execute(
         """
@@ -64,10 +74,11 @@ def pedir_ejercicio(
                    JOIN cursos c ON c.id = curso_id AND c.tipo = 'privado'
              WHERE mia.estudiante_id = %(estudiante)s
         )
-        SELECT e.id, e.enunciado, e.opciones
-          FROM ejercicios e
+        SELECT e.id, e.enunciado, e.opciones, jsonb_array_length(p.pistas) AS pistas
+          FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id
          WHERE e.plantilla_id = ANY(%(plantillas)s)
            AND e.estado = 'disponible'
+           AND (%(nivel)s::int IS NULL OR e.nivel = %(nivel)s)
            AND NOT EXISTS (
                SELECT 1 FROM asignaciones a
                 WHERE a.ejercicio_id = e.id
@@ -79,12 +90,13 @@ def pedir_ejercicio(
         {
             "estudiante": estudiante["id"],
             "curso": pedido.curso_id,
+            "nivel": nivel,
             "plantillas": [p["id"] for p in plantillas],
         },
     ).fetchone()
 
     if ejercicio is None:
-        generador.pedir_mas([p["id"] for p in plantillas if not p["requiere_revision"]])
+        generador.pedir_mas([p["id"] for p in plantillas if not p["requiere_revision"]], nivel)
         raise HTTPException(
             503,
             "Aristóteles está preparando más ejercicios. Prueba en un momento.",
@@ -96,13 +108,23 @@ def pedir_ejercicio(
            VALUES (%s, %s, %s) RETURNING id""",
         (ejercicio["id"], estudiante["id"], pedido.curso_id),
     ).fetchone()
+    return _para_la_app(
+        pedido, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones
+    )
+
+
+def _para_la_app(pedido: PedidoDeEjercicio, ejercicio: dict, adaptaciones: dict) -> dict:
     # La respuesta correcta NO se envía: la app no debe conocerla antes de tiempo.
+    maximo = adaptaciones["max_pistas"]
+    pistas = ejercicio["pistas"] if maximo is None else min(ejercicio["pistas"], maximo)
     return {
+        "id": ejercicio["id"],
         "tema": pedido.tema,
-        "id": asignacion["id"],
-        "pistas_usadas": 0,
         "enunciado": ejercicio["enunciado"],
         "opciones": ejercicio["opciones"],
+        "pistas_usadas": ejercicio["pistas_usadas"],
+        "pistas_en_total": pistas,
+        "sin_tiempo": adaptaciones["sin_tiempo"],
     }
 
 

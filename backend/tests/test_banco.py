@@ -152,7 +152,10 @@ def test_no_se_envia_la_respuesta(cliente, bd, ia_falsa):
     llenar(bd)
     respuesta = pedir(cliente, con_token(crear_estudiante(cliente)))
     assert respuesta.status_code == 201
-    assert set(respuesta.json()) == {"id", "tema", "enunciado", "opciones", "pistas_usadas"}
+    assert set(respuesta.json()) == {
+        "id", "tema", "enunciado", "opciones", "pistas_usadas",
+        "pistas_en_total", "sin_tiempo",
+    }
 
 
 def test_dos_companeros_nunca_reciben_el_mismo(cliente, bd, ia_falsa):

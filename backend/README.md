@@ -8,7 +8,8 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 2 | Cursos, códigos de invitación y permiso del estudiante | Hecha |
 | 3 | Plantillas provisionales, banco de ejercicios de Enteros (Ollama + SymPy) y cursos abiertos | Hecha |
 | 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Hecha |
-| 5 | Reportes y adaptaciones del tutor | Pendiente |
+| 5 | Reportes y adaptaciones del tutor | Hecha |
+| 6 | Los otros temas y el chat del tutor con la IA por curso | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -109,6 +110,24 @@ Las plantillas son provisionales: faltan la estructura base del ingeniero y los 
 | Corrige | Recupera lo que perdió en ese ejercicio | Sigue en 0 |
 
 La tabla cuenta los ejercicios resueltos al primer intento. No muestra los errores de nadie.
+
+## Parte 5: reportes y adaptaciones
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/006_adaptaciones.sql` | Adaptaciones en `inscripciones` y nivel en `ejercicios` |
+| `app/reportes.py` | Reportes y adaptaciones |
+
+| Ruta (todas del tutor del curso) | Para qué |
+| --- | --- |
+| `GET /cursos/{curso_id}/reporte` | Totales de cada estudiante |
+| `GET /cursos/{curso_id}/estudiantes/{estudiante_id}/reporte` | Avance por tema y por tipo de ejercicio |
+| `PUT /cursos/{curso_id}/estudiantes/{estudiante_id}/adaptaciones` | Dificultad, número de pistas y modo sin tiempo |
+
+El tutor solo ve lo que el estudiante hizo en ese curso, no lo que practica por su cuenta.
+
+`facil` da números en la mitad baja del rango de cada plantilla (hasta 5 si llega a 10),
+`dificil` da los demás y `normal` mezcla los dos. En modo sin tiempo no se guardan los segundos.
 
 ## Probarlo
 

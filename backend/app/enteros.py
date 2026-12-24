@@ -27,6 +27,15 @@ def expresiones_posibles(parametros: dict) -> list[str]:
     return expresiones
 
 
+def nivel(expresion: str, parametros: dict) -> int:
+    """1 si los números están en la mitad baja del rango de la plantilla; si no, 2."""
+    primero, _, segundo = expresion.replace("(", "").replace(")", "").split()
+    if parametros["operacion"] == "/":
+        # 40 ÷ 5 es fácil aunque 40 sea grande: cuentan el resultado y el divisor.
+        primero = calcular(expresion)
+    return 1 if 2 * max(abs(int(primero)), abs(int(segundo))) <= parametros["maximo"] else 2
+
+
 def para_mostrar(expresion: str) -> str:
     for viejo, nuevo in SIMBOLOS.items():
         expresion = expresion.replace(viejo, nuevo)
