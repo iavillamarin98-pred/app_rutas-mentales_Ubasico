@@ -2,27 +2,11 @@
 
 import pytest
 
-from app.base_de_datos import aplicar_migraciones
-
-CLAVE = "clave-de-prueba"
-
-
-def crear_estudiante(cliente, apodo="Luna"):
-    return cliente.post("/cuentas/estudiantes", json={"apodo": apodo, "contrasena": CLAVE})
-
-
-def crear_tutor(cliente, correo="tutora@example.com", rol="docente"):
-    return cliente.post(
-        "/cuentas/tutores", json={"correo": correo, "contrasena": CLAVE, "rol": rol}
-    )
-
+from app.base_de_datos import CARPETA_MIGRACIONES, aplicar_migraciones
+from ayudas import CLAVE, con_token, crear_estudiante, crear_tutor
 
 def entrar(cliente, usuario, contrasena=CLAVE):
     return cliente.post("/sesiones", json={"usuario": usuario, "contrasena": contrasena})
-
-
-def con_token(respuesta):
-    return {"Authorization": f"Bearer {respuesta.json()['token']}"}
 
 
 def test_estudiante_se_registra_y_ve_su_cuenta(cliente):
@@ -107,4 +91,6 @@ def test_contrasena_corta_no_permitida(cliente):
 def test_las_migraciones_no_se_repiten(cliente, bd):
     aplicar_migraciones()
     filas = bd.execute("SELECT archivo FROM migraciones").fetchall()
-    assert [f["archivo"] for f in filas] == ["001_cuentas.sql"]
+    archivos = {ruta.name for ruta in CARPETA_MIGRACIONES.glob("*.sql")}
+    assert len(filas) == len(archivos)
+    assert {f["archivo"] for f in filas} == archivos

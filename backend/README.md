@@ -5,7 +5,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | Parte | Qué agrega | Estado |
 | --- | --- | --- |
 | 1 | Cuentas e inicio de sesión | Hecha |
-| 2 | Cursos, códigos de invitación y permiso del estudiante | Pendiente |
+| 2 | Cursos, códigos de invitación y permiso del estudiante | Hecha |
 | 3 | Plantillas provisionales y banco de ejercicios (Ollama + SymPy) | Pendiente |
 | 4 | Intentos, dracmas, racha y pistas | Pendiente |
 | 5 | Reportes y adaptaciones del tutor | Pendiente |
@@ -30,6 +30,25 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 
 Para cambiar las tablas más adelante, no edites `001_cuentas.sql`: crea `002_nombre.sql`.
 El backend lo aplica solo la próxima vez que arranca, sin borrar los datos.
+
+## Parte 2: cursos y códigos de invitación
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/002_cursos.sql` | Crea las tablas `cursos` e `inscripciones` |
+| `app/cursos.py` | Las rutas de cursos e invitaciones |
+| `app/seguridad.py` | Se agregan `TutorActual` y `EstudianteActual`: quién puede usar cada ruta |
+
+| Ruta | Quién | Para qué |
+| --- | --- | --- |
+| `POST /cursos` | Tutor | Crear un curso; devuelve su código |
+| `GET /cursos` | Tutor | Ver sus cursos y cuántos estudiantes tienen |
+| `GET /cursos/{curso_id}/estudiantes` | Tutor | Ver quién está en un curso suyo |
+| `GET /invitaciones/{codigo}` | Estudiante | Ver el curso y qué verá el tutor, antes de unirse |
+| `POST /inscripciones` | Estudiante | Unirse, aceptando el permiso |
+| `GET /inscripciones` | Estudiante | Ver los cursos en los que está |
+
+El QR no necesita una ruta: la app lo dibujará a partir del código.
 
 ## Probarlo
 

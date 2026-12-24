@@ -1,0 +1,108 @@
+"""Pruebas de cursos, códigos de invitación y permiso del estudiante."""
+
+import pytest
+
+from app import cursos
+from ayudas import con_token, crear_estudiante, crear_tutor
+
+
+@pytest.fixture
+def tutor(cliente):
+    return con_token(crear_tutor(cliente))
+
+
+@pytest.fixture
+def estudiante(cliente):
+    return con_token(crear_estudiante(cliente))
+
+
+def crear_curso(cliente, tutor, nombre="8.º A"):
+    respuesta = cliente.post("/cursos", json={"nombre": nombre}, headers=tutor)
+    assert respuesta.status_code == 201
+    return respuesta.json()
+
+
+def unirse(cliente, estudiante, codigo, acepto=True):
+    datos = {"codigo": codigo, "acepto_permiso": acepto}
+    return cliente.post("/inscripciones", json=datos, headers=estudiante)
+
+
+def test_recorrido_completo(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    assert len(curso["codigo"]) == 6
+
+    invitacion = cliente.get(f"/invitaciones/{curso['codigo']}", headers=estudiante).json()
+    assert invitacion["curso"] == "8.º A"
+    assert invitacion["rol_del_tutor"] == "docente"
+    assert invitacion["que_vera_el_tutor"]
+    # Mirar la invitación no inscribe.
+    assert cliente.get("/inscripciones", headers=estudiante).json() == []
+
+    assert unirse(cliente, estudiante, curso["codigo"]).status_code == 201
+    assert cliente.get("/inscripciones", headers=estudiante).json() == [
+        {"id": curso["id"], "curso": "8.º A"}
+    ]
+    assert cliente.get("/cursos", headers=tutor).json() == [curso | {"estudiantes": 1}]
+    lista = cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=tutor).json()
+    assert [e["apodo"] for e in lista] == ["Luna"]
+
+
+def test_sin_permiso_no_hay_inscripcion(cliente, tutor, estudiante):
+    codigo = crear_curso(cliente, tutor)["codigo"]
+    assert unirse(cliente, estudiante, codigo, acepto=False).status_code == 422
+    sin_campo = cliente.post("/inscripciones", json={"codigo": codigo}, headers=estudiante)
+    assert sin_campo.status_code == 422
+    assert cliente.get("/inscripciones", headers=estudiante).json() == []
+
+
+def test_unirse_despues_no_borra_el_progreso(cliente, tutor, estudiante, bd):
+    bd.execute("UPDATE estudiantes SET dracmas = 120, racha = 2, companero = 'sofia'")
+    bd.commit()
+    antes = cliente.get("/yo", headers=estudiante).json()
+    unirse(cliente, estudiante, crear_curso(cliente, tutor)["codigo"])
+    assert antes["dracmas"] == 120
+    assert cliente.get("/yo", headers=estudiante).json() == antes
+
+
+def test_unirse_dos_veces_cuenta_una(cliente, tutor, estudiante):
+    codigo = crear_curso(cliente, tutor)["codigo"]
+    for _ in range(2):
+        assert unirse(cliente, estudiante, codigo).status_code == 201
+    assert cliente.get("/cursos", headers=tutor).json()[0]["estudiantes"] == 1
+
+
+def test_el_codigo_acepta_minusculas_guion_y_espacios(cliente, tutor, estudiante):
+    codigo = crear_curso(cliente, tutor)["codigo"].lower()
+    assert unirse(cliente, estudiante, f" {codigo[:3]}-{codigo[3:]} ").status_code == 201
+
+
+def test_codigo_inexistente(cliente, estudiante):
+    assert unirse(cliente, estudiante, "ZZZZZZ").status_code == 404
+    assert cliente.get("/invitaciones/ZZZZZZ", headers=estudiante).status_code == 404
+
+
+def test_un_tutor_no_ve_los_cursos_de_otro(cliente, tutor):
+    curso = crear_curso(cliente, tutor)
+    otro = con_token(crear_tutor(cliente, correo="otro@example.com"))
+    assert cliente.get("/cursos", headers=otro).json() == []
+    assert cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=otro).status_code == 404
+
+
+def test_cada_tipo_de_usuario_solo_usa_sus_rutas(cliente, tutor, estudiante):
+    curso = crear_curso(cliente, tutor)
+    assert cliente.post("/cursos", json={"nombre": "X"}, headers=estudiante).status_code == 403
+    assert cliente.get("/cursos", headers=estudiante).status_code == 403
+    assert cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=estudiante).status_code == 403
+    assert unirse(cliente, tutor, curso["codigo"]).status_code == 403
+    assert cliente.get("/cursos").status_code == 401
+
+
+def test_si_el_codigo_ya_existe_se_crea_otro(cliente, tutor, monkeypatch):
+    letras = iter("AAAAAA" + "AAAAAA" + "BBBBBB")
+    monkeypatch.setattr(cursos.secrets, "choice", lambda _: next(letras))
+    assert crear_curso(cliente, tutor)["codigo"] == "AAAAAA"
+    assert crear_curso(cliente, tutor)["codigo"] == "BBBBBB"
+
+
+def test_nombre_vacio_no_permitido(cliente, tutor):
+    assert cliente.post("/cursos", json={"nombre": "   "}, headers=tutor).status_code == 422

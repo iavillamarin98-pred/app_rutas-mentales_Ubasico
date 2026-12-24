@@ -77,3 +77,19 @@ def _usuario_actual(credenciales: Credenciales, conexion: Conexion) -> dict:
 
 # Las rutas que piden un parámetro de este tipo solo funcionan con sesión iniciada.
 UsuarioActual = Annotated[dict, Depends(_usuario_actual, scope="function")]
+
+
+def _solo_tutor(usuario: UsuarioActual) -> dict:
+    if usuario["tipo"] != "tutor":
+        raise HTTPException(403, "Esta opción es solo para tutores.")
+    return usuario
+
+
+def _solo_estudiante(usuario: UsuarioActual) -> dict:
+    if usuario["tipo"] != "estudiante":
+        raise HTTPException(403, "Esta opción es solo para estudiantes.")
+    return usuario
+
+
+TutorActual = Annotated[dict, Depends(_solo_tutor, scope="function")]
+EstudianteActual = Annotated[dict, Depends(_solo_estudiante, scope="function")]
