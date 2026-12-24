@@ -7,7 +7,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 1 | Cuentas e inicio de sesión | Hecha |
 | 2 | Cursos, códigos de invitación y permiso del estudiante | Hecha |
 | 3 | Plantillas provisionales, banco de ejercicios de Enteros (Ollama + SymPy) y cursos abiertos | Hecha |
-| 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Pendiente |
+| 4 | Intentos, dracmas, racha, pistas y tabla de posiciones de los cursos abiertos | Hecha |
 | 5 | Reportes y adaptaciones del tutor | Pendiente |
 
 ## Parte 1: cuentas e inicio de sesión
@@ -86,6 +86,29 @@ docker compose exec backend python -m app.revisar
 listos por plantilla. Con 0, el backend no usa la IA.
 
 Las plantillas son provisionales: faltan la estructura base del ingeniero y los otros temas.
+
+## Parte 4: respuestas, dracmas y tabla de posiciones
+
+| Archivo | Qué hace |
+| --- | --- |
+| `app/migraciones/005_intentos.sql` | Tabla `intentos` y datos de pistas en `asignaciones` |
+| `app/respuestas.py` | Respuestas, dracmas, pistas y tabla de posiciones |
+
+| Ruta (todas de estudiante) | Para qué |
+| --- | --- |
+| `POST /ejercicios/{asignacion_id}/respuesta` | Responder; dice si acertó y cuántas dracmas tiene |
+| `POST /ejercicios/{asignacion_id}/pista` | Ver la siguiente pista (no cuesta dracmas) |
+| `GET /cursos-abiertos/{curso_id}/posiciones` | Ver la tabla, solo si está inscrito |
+
+`asignacion_id` es el `id` que devuelve `POST /ejercicios/siguiente`.
+
+| Qué pasa | Dracmas | Racha |
+| --- | --- | --- |
+| Acierta al primer intento | +10, o +15 desde el tercer acierto seguido | Sube 1 |
+| Se equivoca | −5, sin bajar de 0 | Vuelve a 0 |
+| Corrige | Recupera lo que perdió en ese ejercicio | Sigue en 0 |
+
+La tabla cuenta los ejercicios resueltos al primer intento. No muestra los errores de nadie.
 
 ## Probarlo
 

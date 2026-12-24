@@ -7,7 +7,7 @@ import pytest
 
 from app import banco, enteros, ia
 from app.verificador import calcular, verificar
-from ayudas import con_token, crear_estudiante, crear_tutor
+from ayudas import con_token, crear_estudiante, crear_tutor, resolver
 
 
 def ia_buena(instrucciones, mensaje, esquema):
@@ -152,13 +152,17 @@ def test_no_se_envia_la_respuesta(cliente, bd, ia_falsa):
     llenar(bd)
     respuesta = pedir(cliente, con_token(crear_estudiante(cliente)))
     assert respuesta.status_code == 201
-    assert set(respuesta.json()) == {"id", "tema", "enunciado", "opciones"}
+    assert set(respuesta.json()) == {"id", "tema", "enunciado", "opciones", "pistas_usadas"}
 
 
 def test_dos_companeros_nunca_reciben_el_mismo(cliente, bd, ia_falsa):
     llenar(bd, cantidad=3)
     curso, (luna, sol) = crear_curso_con(cliente, "Luna", "Sol")
-    vistos = [pedir(cliente, a, curso).json()["enunciado"] for a in (luna, sol, luna)]
+    vistos = []
+    for alumno in (luna, sol, luna):
+        ejercicio = pedir(cliente, alumno, curso).json()
+        vistos.append(ejercicio["enunciado"])
+        resolver(cliente, bd, alumno, ejercicio)
     assert len(set(vistos)) == 3
     agotado = pedir(cliente, sol, curso)
     assert agotado.status_code == 503 and agotado.headers["Retry-After"]
@@ -167,12 +171,12 @@ def test_dos_companeros_nunca_reciben_el_mismo(cliente, bd, ia_falsa):
 
 
 def test_pedidos_a_la_vez_no_se_repiten(cliente, bd, ia_falsa):
-    llenar(bd, cantidad=8)
-    curso, alumnos = crear_curso_con(cliente, "Ana", "Bea", "Caro", "Dani")
+    llenar(bd, cantidad=6)
+    curso, alumnos = crear_curso_con(cliente, *(f"Alumno{n}" for n in range(6)))
     with ThreadPoolExecutor(8) as grupo:
-        respuestas = list(grupo.map(lambda a: pedir(cliente, a, curso), alumnos * 2))
-    assert [r.status_code for r in respuestas] == [201] * 8
-    assert len({r.json()["enunciado"] for r in respuestas}) == 8
+        respuestas = list(grupo.map(lambda a: pedir(cliente, a, curso), alumnos))
+    assert [r.status_code for r in respuestas] == [201] * 6
+    assert len({r.json()["enunciado"] for r in respuestas}) == 6
 
 
 def test_personas_sin_curso_en_comun_pueden_compartir(cliente, bd, ia_falsa):

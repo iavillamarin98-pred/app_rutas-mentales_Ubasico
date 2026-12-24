@@ -39,6 +39,21 @@ def pedir_ejercicio(
     # Reparte de uno en uno: dos estudiantes a la vez no pueden recibir el mismo.
     # El candado se suelta solo al terminar la petición.
     conexion.execute("SELECT pg_advisory_xact_lock(%s)", (CANDADO_DE_REPARTO,))
+
+    # Si dejó uno sin resolver (por ejemplo, cerró la app), sigue con ese.
+    pendiente = conexion.execute(
+        """SELECT a.id, a.pistas_usadas, e.enunciado, e.opciones
+             FROM asignaciones a
+             JOIN ejercicios e ON e.id = a.ejercicio_id
+             JOIN plantillas p ON p.id = e.plantilla_id
+            WHERE a.estudiante_id = %s AND a.resuelta_en IS NULL
+              AND a.curso_id IS NOT DISTINCT FROM %s AND p.tema = %s
+            ORDER BY a.id LIMIT 1""",
+        (estudiante["id"], pedido.curso_id, pedido.tema),
+    ).fetchone()
+    if pendiente:
+        return {"tema": pedido.tema, **pendiente}
+
     ejercicio = conexion.execute(
         """
         WITH companeros AS (  -- él mismo y quienes comparten un curso privado con él
@@ -83,8 +98,9 @@ def pedir_ejercicio(
     ).fetchone()
     # La respuesta correcta NO se envía: la app no debe conocerla antes de tiempo.
     return {
-        "id": asignacion["id"],
         "tema": pedido.tema,
+        "id": asignacion["id"],
+        "pistas_usadas": 0,
         "enunciado": ejercicio["enunciado"],
         "opciones": ejercicio["opciones"],
     }
