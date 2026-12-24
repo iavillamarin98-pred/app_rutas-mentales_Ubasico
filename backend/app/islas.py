@@ -52,6 +52,10 @@ ISLAS = {
 }
 
 
+def nombre_del_grado(tema: str) -> str:
+    return next(GRADOS[g] for g, islas in ISLAS.items() if tema in [isla[0] for isla in islas])
+
+
 def islas_de(conexion: psycopg.Connection, grado: str) -> list[dict]:
     """Las islas del grado. "abierta" es false mientras no haya ejercicios que entregar."""
     con_ejercicios = {

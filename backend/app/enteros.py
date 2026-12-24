@@ -1,6 +1,7 @@
 """Tema Enteros: elige los números y prepara las opciones. Todo esto lo hace Python, no la IA."""
 
 import random
+import re
 
 from app.verificador import calcular, normalizar, numeros, revisar_enunciado
 
@@ -69,6 +70,9 @@ def verificar(propuesta: dict, expresion: str, parametros: dict) -> tuple[str, l
     errores = revisar_enunciado(propuesta["enunciado"], numeros(expresion))
     if propuesta["respuesta"] != correcta:
         errores.append("la respuesta de la IA no coincide con SymPy")
+    # "A 5 metros de profundidad" puede responderse 5 o -5: el signo debe verse.
+    if re.search(r"profundidad|bajo (cero|el nivel|el mar|el agua)", propuesta["enunciado"].lower()):
+        errores.append("no queda claro si la respuesta lleva signo")
     # En un cálculo directo, el estudiante debe ver la operación tal cual, con sus signos.
     if parametros["formato"] == "calculo" and normalizar(expresion) not in normalizar(
         propuesta["enunciado"]

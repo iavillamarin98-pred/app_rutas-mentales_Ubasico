@@ -12,7 +12,15 @@ from functools import lru_cache
 @lru_cache
 def _patron(forma: str) -> re.Pattern:
     # "{a}*x" se convierte en un patrón que captura el número que está en el lugar de a.
-    return re.compile(re.sub(r"\\\{(\w)\\\}", r"(?P<\1>\\d+)", re.escape(forma)))
+    # Si {a} aparece otra vez, debe ser el mismo número.
+    vistas = set()
+
+    def capturar(letra: re.Match) -> str:
+        repetida = letra[1] in vistas
+        vistas.add(letra[1])
+        return f"(?P={letra[1]})" if repetida else rf"(?P<{letra[1]}>\d+)"
+
+    return re.compile(re.sub(r"\\\{(\w)\\\}", capturar, re.escape(forma)))
 
 
 def separar(expresion: str, formas: list[str]) -> tuple[str, dict[str, int]]:

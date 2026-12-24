@@ -15,10 +15,11 @@ from psycopg.types.json import Jsonb
 from app import aventura, ia
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
+from app.islas import nombre_del_grado
 
 registro = logging.getLogger("uvicorn.error")
 
-# Para agregar un tema: un archivo con las mismas funciones que enteros.py, una línea en
+# Para agregar un tema: sus moldes en temas_por_formas.py, una línea en MODULOS de
 # aventura.py, otra en islas.py y una migración con sus plantillas.
 TEMAS = aventura.MODULOS
 
@@ -28,7 +29,7 @@ SEGUNDOS_SIN_TRABAJO = 60
 # Cuántas historias de cada tema esperan revisión. Al revisar una, se escribe otra.
 HISTORIAS_POR_REVISAR = 2
 
-INSTRUCCIONES = """Eres Aristóteles, un profesor amable de matemáticas de 8.º EGB en Ecuador.
+INSTRUCCIONES = """Eres Aristóteles, un profesor amable de matemáticas de {grado} en Ecuador.
 Redactas ejercicios para estudiantes con discapacidad intelectual leve.
 Reglas:
 - Escribe en español, con frases cortas y palabras fáciles.
@@ -57,14 +58,13 @@ def generar_uno(plantilla: dict, nivel: int | None = None) -> str:
     expresion = tema.elegir(libres)
 
     # La conexión ya está cerrada: no la ocupamos mientras la IA piensa.
-    esquema = {
-        "type": "object",
-        "properties": {"enunciado": {"type": "string"}, "respuesta": tema.RESPUESTA_DE_LA_IA},
-        "required": ["enunciado", "respuesta"],
-    }
+    campos = {"enunciado": {"type": "string"}}
+    if tema.RESPUESTA_DE_LA_IA:
+        campos["respuesta"] = tema.RESPUESTA_DE_LA_IA
+    esquema = {"type": "object", "properties": campos, "required": list(campos)}
     try:
         propuesta = ia.pedir_json(
-            INSTRUCCIONES + tema.REGLA_DE_RESPUESTA,
+            INSTRUCCIONES.format(grado=nombre_del_grado(plantilla["tema"])) + tema.REGLA_DE_RESPUESTA,
             f"{plantilla['instrucciones']}\n{tema.mensaje(expresion, parametros)}",
             esquema,
         )

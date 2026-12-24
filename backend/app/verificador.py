@@ -67,10 +67,13 @@ def _leer_expresion(texto: str):
     for viejo, nuevo in CAMBIOS.items():
         texto = texto.replace(viejo, nuevo)
     # Igual que en calcular(): se filtra ANTES de que parse_expr lo ejecute.
-    if not re.fullmatch(r"[0-9x+\-*/() ]{1,60}", texto) or "**" in texto or "//" in texto:
+    # Los exponentes van con ^ y solo de 2 a 4: uno enorme bloquearía el servidor.
+    if (not re.fullmatch(r"[0-9x+\-*/^() ]{1,60}", texto) or "**" in texto or "//" in texto
+            or re.search(r"\^(?![2-4](?![\d^]))", texto)):
         raise ValueError("expresión no permitida")
-    # 2x -> 2*x, 2(x + 1) -> 2*(x + 1)
-    texto = re.sub(r"(?<=[0-9)])\s*(?=[x(])", "*", texto)
+    texto = texto.replace("^", "**")
+    # 2x -> 2*x, 2(x + 1) -> 2*(x + 1), x(x + 1) -> x*(x + 1)
+    texto = re.sub(r"(?<=[0-9)x])\s*(?=[x(])", "*", texto)
     try:
         return parse_expr(texto, local_dict={"x": X})
     except Exception as error:

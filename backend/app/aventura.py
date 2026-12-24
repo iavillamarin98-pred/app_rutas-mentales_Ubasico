@@ -16,6 +16,7 @@ from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, 
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
 from app.formas import para_mostrar, separar
+from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import (
     calcular, equivalentes, evaluar, numeros, resolver_ecuacion,
 )
@@ -207,6 +208,8 @@ PASOS = {
 MODULOS = {
     "enteros": enteros, "lenguaje_algebraico": lenguaje_algebraico,
     "terminos_semejantes": terminos_semejantes, "valores": valores, "balanza": balanza,
+    "polinomios": POLINOMIOS, "productos_notables": PRODUCTOS_NOTABLES,
+    "factorizacion": FACTORIZACION,
 }
 
 

@@ -37,15 +37,28 @@ CATALOGO = {
     "valor en dos pasos": "tema Valores: calcular una expresión de dos operaciones cuando se conoce x, como 2x + 5 con x = 3",
     "ecuación de un paso": "tema Balanza: ecuaciones con una incógnita y una operación, como x + 5 = 12",
     "ecuación de dos pasos": "tema Balanza: ecuaciones con una incógnita y dos operaciones, como 2x + 5 = 11",
+    "sumar polinomios": "tema Polinomios: como (3x² + 2x) + (x² + 5x)",
+    "restar polinomios": "tema Polinomios: como (5x² + 4x) - (2x² + x)",
+    "monomio por polinomio": "tema Polinomios: multiplicar, como 3x(2x + 5)",
+    "cuadrado de una suma": "tema Productos notables: como (x + 3)²",
+    "cuadrado de una resta": "tema Productos notables: como (x - 3)²",
+    "suma por diferencia": "tema Productos notables: como (x + 3)(x - 3)",
+    "factor común": "tema Factorización: como 3x + 6",
+    "diferencia de cuadrados": "tema Factorización: como x² - 9",
+    "trinomio": "tema Factorización: como x² + 5x + 6",
 }
 
 MINIMO, MAXIMO = 5, 50
-# Este tipo combina tres números: con más de 30 habría demasiadas combinaciones.
-MAXIMO_POR_TIPO = {"juntar x con un número": 30}
+# Con números más grandes habría demasiadas combinaciones o cuentas muy largas.
+MAXIMO_POR_TIPO = {
+    "juntar x con un número": 30, "sumar polinomios": 10, "restar polinomios": 10,
+    "monomio por polinomio": 12, "factor común": 12, "diferencia de cuadrados": 20, "trinomio": 15,
+    "cuadrado de una suma": 20, "cuadrado de una resta": 20, "suma por diferencia": 20,
+}
 MENSAJES_DE_CONTEXTO = 6
 EJEMPLOS = 3
 
-INSTRUCCIONES = f"""Ayudas a un tutor a elegir ejercicios de álgebra de 8.º EGB para su curso.
+INSTRUCCIONES = f"""Ayudas a un tutor a elegir ejercicios de álgebra para su curso, de 8.º EGB a 3.º de bachillerato.
 Lee la conversación y convierte el ÚLTIMO mensaje del tutor en una lista de ejercicios.
 Tipos que existen:
 {chr(10).join(f'- "{nombre}": {que_es}' for nombre, que_es in CATALOGO.items())}
@@ -56,7 +69,7 @@ Reglas:
 - "maximo": el número más grande que pide el tutor. 0 si no lo dice.
 - "contexto": solo para "problema", de qué tratan las historias, en pocas palabras. Vacío si no lo dice.
 - "no_disponible": la parte del pedido que ningún tipo de la lista cubre, en pocas palabras.
-  Por ejemplo: dos incógnitas, fracciones, polinomios, geometría. Vacío si todo se puede."""
+  Por ejemplo: dos incógnitas, fracciones, geometría. Vacío si todo se puede."""
 
 ESQUEMA = {
     "type": "object",
@@ -198,7 +211,8 @@ def _redactar(propuestas: list[dict], no_disponible: str) -> str:
     if not propuestas:
         partes.append(
             "Puedo crear operaciones con enteros, historias, frases en lenguaje algebraico, "
-            "términos semejantes, valores de x y ecuaciones con una incógnita. ¿Qué necesitas?"
+            "términos semejantes, valores de x, ecuaciones con una incógnita, polinomios, "
+            "productos notables y factorización. ¿Qué necesitas?"
         )
     return " ".join(partes)
 

@@ -1,0 +1,76 @@
+-- Temas de 9.º EGB. Plantillas base PROVISIONALES: las debe revisar el ingeniero o un docente.
+INSERT INTO plantillas
+    (tema, nombre, parametros, instrucciones, pistas, explicacion, requiere_revision, provisional)
+VALUES
+('polinomios', 'sumar polinomios', '{"tipo": "sumar polinomios", "maximo": 6}',
+ 'Escribe una sola pregunta corta que pida simplificar la expresión.',
+ '["Al sumar, puedes quitar los paréntesis sin cambiar ningún signo.",
+   "Junta los términos con $x^2$. Después junta los términos con $x$.",
+   "$x^2$ y $x$ son distintos: no se juntan entre ellos."]',
+ 'Se suman los números que acompañan a las letras iguales. El exponente no cambia.',
+ false, true),
+('polinomios', 'restar polinomios', '{"tipo": "restar polinomios", "maximo": 6}',
+ 'Escribe una sola pregunta corta que pida simplificar la expresión.',
+ '["El signo menos cambia el signo de todo lo que está en el segundo paréntesis.",
+   "Escribe la expresión sin paréntesis, con los signos ya cambiados.",
+   "Junta los términos con $x^2$ y, aparte, los términos con $x$."]',
+ 'El menos cambia los signos del segundo paréntesis. Después se juntan los términos iguales.',
+ false, true),
+('polinomios', 'monomio por polinomio', '{"tipo": "monomio por polinomio", "maximo": 6}',
+ 'Escribe una sola pregunta corta que pida simplificar la expresión.',
+ '["Lo que está fuera multiplica a cada término de adentro.",
+   "Multiplica primero los números.",
+   "Recuerda que $x$ por $x$ es $x^2$."]',
+ 'Lo de fuera multiplica a cada término del paréntesis.',
+ false, true),
+('productos_notables', 'cuadrado de una suma', '{"tipo": "cuadrado de una suma", "maximo": 12}',
+ 'Escribe una sola pregunta corta que pida desarrollar la expresión.',
+ '["Elevar al cuadrado es multiplicar el paréntesis por sí mismo.",
+   "La respuesta tiene tres partes: el cuadrado del primero, el doble del primero por el segundo y el cuadrado del segundo.",
+   "No olvides la parte del medio: dos veces el primero por el segundo."]',
+ 'Es el cuadrado del primero, más el doble del primero por el segundo, más el cuadrado del segundo.',
+ false, true),
+('productos_notables', 'cuadrado de una resta', '{"tipo": "cuadrado de una resta", "maximo": 12}',
+ 'Escribe una sola pregunta corta que pida desarrollar la expresión.',
+ '["Elevar al cuadrado es multiplicar el paréntesis por sí mismo.",
+   "La respuesta tiene tres partes, igual que en el cuadrado de una suma.",
+   "La parte del medio es negativa. La última es positiva, porque menos por menos es más."]',
+ 'Es el cuadrado del primero, menos el doble del primero por el segundo, más el cuadrado del segundo.',
+ false, true),
+('productos_notables', 'suma por diferencia', '{"tipo": "suma por diferencia", "maximo": 12}',
+ 'Escribe una sola pregunta corta que pida desarrollar la expresión.',
+ '["Los dos paréntesis tienen lo mismo, pero uno suma y el otro resta.",
+   "Al multiplicar, las partes del medio se cancelan.",
+   "Queda el cuadrado del primero menos el cuadrado del segundo."]',
+ 'Las partes del medio se cancelan. Queda el cuadrado del primero menos el cuadrado del segundo.',
+ false, true),
+('factorizacion', 'factor común', '{"tipo": "factor común", "maximo": 9}',
+ 'Escribe una sola pregunta corta que pida factorizar la expresión.',
+ '["Factorizar es escribir como multiplicación.",
+   "Busca qué número divide a los dos términos. Mira también si los dos tienen $x$.",
+   "Escribe lo común fuera y, dentro del paréntesis, lo que queda al dividir."]',
+ 'Lo que se repite en los dos términos sale fuera del paréntesis.',
+ false, true),
+('factorizacion', 'diferencia de cuadrados', '{"tipo": "diferencia de cuadrados", "maximo": 12}',
+ 'Escribe una sola pregunta corta que pida factorizar la expresión.',
+ '["Hay dos cuadrados separados por un signo menos.",
+   "Busca la raíz cuadrada de cada uno.",
+   "Escribe dos paréntesis con esas raíces: en uno se suman y en el otro se restan."]',
+ 'Una resta de cuadrados es la suma de sus raíces por la resta de sus raíces.',
+ false, true),
+('factorizacion', 'trinomio', '{"tipo": "trinomio", "maximo": 9}',
+ 'Escribe una sola pregunta corta que pida factorizar la expresión.',
+ '["Busca dos números que multiplicados den el último número.",
+   "Esos mismos dos números deben sumar el número que acompaña a la $x$.",
+   "Escribe un paréntesis para cada número. Si el del medio es negativo, los dos restan."]',
+ 'Se buscan dos números que multiplicados den el último y sumados den el del medio.',
+ false, true);
+
+-- "Está a 12 metros de profundidad" admite 12 y -12 como respuesta. Con grados el signo se ve.
+UPDATE plantillas
+   SET instrucciones = 'Escribe una historia corta que se resuelva con esa suma. Si no se pide otro tema, habla de la temperatura en grados. El primer número es dónde empieza: escríbelo con su signo, por ejemplo -4 grados. El segundo es cuánto sube, si es positivo, o cuánto baja, si es negativo. Termina con una pregunta.'
+ WHERE nombre = 'problema' AND curso_id IS NULL;
+UPDATE ejercicios e SET estado = 'descartado'
+  FROM plantillas p
+ WHERE p.id = e.plantilla_id AND p.nombre = 'problema' AND p.curso_id IS NULL
+   AND e.estado = 'por_revisar' AND e.enunciado ~* 'profundidad|bajo (cero|el)|metro';

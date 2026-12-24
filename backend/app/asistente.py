@@ -215,7 +215,8 @@ def _revela(mensaje: str, pregunta: str, ejercicio: dict | None) -> bool:
 
 def _dice(mensaje: str, resultado: str, visibles: set[int]) -> bool:
     if not re.fullmatch(r"-?\d+", resultado):
-        return normalizar(resultado) in normalizar(mensaje)
+        # Sin los signos $ de las fórmulas: la IA puede escribirla con o sin ellos.
+        return normalizar(resultado).strip("$") in normalizar(mensaje.replace("²", "^2"))
     numero = abs(int(resultado))
     if numero not in numeros(mensaje):
         return False

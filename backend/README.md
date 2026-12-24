@@ -18,8 +18,9 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
-| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 9.º |
+| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 10.º |
 | 16 | Chat del estudiante | Hecha |
+| 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -333,6 +334,15 @@ En `app/asistente.py` y `app/migraciones/017_asistente.sql`:
 - Si alguien cuenta que está mal o en peligro, recibe un texto fijo que le anima a hablar con un
   adulto de confianza. Si escribe datos personales, se le avisa. Ninguno de los dos se guarda.
 - Se guardan los últimos 40 mensajes. Ningún tutor los ve.
+
+## Parte 17: temas de 9.º EGB
+
+Polinomios, productos notables y factorización, en `app/temas_por_formas.py` y
+`app/migraciones/019_temas_de_9.sql`. Cada tipo de ejercicio es un molde como `(x + {a})^2` con su
+solución y sus errores comunes. SymPy comprueba que la solución equivalga a la expresión y que
+ninguna otra opción también sea correcta. La IA redacta la pregunta.
+
+Lo que lleva potencias se envía en LaTeX, entre signos `$`: `$x^2 + 6x + 9$`.
 
 ## Probarlo
 
