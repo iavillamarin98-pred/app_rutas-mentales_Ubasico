@@ -92,6 +92,20 @@ class Sesion extends ChangeNotifier {
     notifyListeners();
   }
 
+  /// Responde y actualiza los dracmas y la racha en todas las pantallas.
+  Future<Map<String, dynamic>> responder(int id, String respuesta, {int? segundos}) async {
+    final resultado = await api.responder(id, respuesta, segundos: segundos);
+    cuenta = {...cuenta, 'dracmas': resultado['dracmas'], 'racha': resultado['racha']};
+    notifyListeners();
+    return resultado;
+  }
+
+  /// Vuelve a leer la cuenta, sin mostrar la pantalla de carga.
+  Future<void> refrescar() async {
+    cuenta = await api.miCuenta();
+    notifyListeners();
+  }
+
   Future<void> salir() async {
     try {
       await api.cerrarSesion();

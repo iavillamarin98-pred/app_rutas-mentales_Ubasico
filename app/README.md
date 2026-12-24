@@ -50,8 +50,11 @@ app/
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
 │   │   ├── codigo.dart         Casilla del código y botón para pedir otro
+│   │   ├── aristoteles.dart    Aristóteles y su globo de diálogo
+│   │   ├── texto_con_x.dart    Pinta la x siempre de azul
 │   │   ├── carga.dart          Espera, error y volver a probar
 │   │   ├── fichas.dart         Racha y dracmas
+│   │   ├── dracmas.dart        Lo ganado o perdido en una respuesta
 │   │   ├── islas.dart          Las cinco islas y su tarjeta
 │   │   ├── tarjeta.dart        Tarjeta con borde y sombra
 │   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
@@ -64,10 +67,12 @@ app/
 │       ├── inicio.dart         Decide qué ve cada persona al entrar
 │       ├── companero.dart      Elegir compañero
 │       ├── mapa.dart           Islas, avance, racha y dracmas
+│       ├── ejercicio.dart      Ejercicio, pistas y resultado
 │       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
+    ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
     └── mapa_test.dart          Pruebas de compañero, mapa y cursos
 ```
 

@@ -85,6 +85,20 @@ class Api {
 
   Future<void> salirDeCurso(int id) => _pedir('DELETE', '/inscripciones/$id');
 
+  /// Entrega el ejercicio pendiente o uno nuevo. Sin curso, sale del banco general.
+  Future<Map<String, dynamic>> pedirEjercicio(String tema, {int? cursoId}) async =>
+      await _pedir('POST', '/ejercicios/siguiente', {'tema': tema, 'curso_id': cursoId});
+
+  /// segundos es null en modo sin tiempo.
+  Future<Map<String, dynamic>> responder(int id, String respuesta, {int? segundos}) async =>
+      await _pedir('POST', '/ejercicios/$id/respuesta', {
+        'respuesta': respuesta,
+        'segundos': segundos,
+      });
+
+  Future<Map<String, dynamic>> pedirPista(int id) async =>
+      await _pedir('POST', '/ejercicios/$id/pista');
+
   Future<dynamic> _pedir(String metodo, String ruta, [Map<String, dynamic>? datos]) async {
     final pedido = http.Request(metodo, Uri.parse('$direccion$ruta'));
     if (token != null) pedido.headers['Authorization'] = 'Bearer $token';

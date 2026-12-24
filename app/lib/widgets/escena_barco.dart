@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../tema.dart';
+import 'aristoteles.dart';
 
 /// Dibujo provisional de la bienvenida: un barco rumbo a la isla.
 class EscenaBarco extends StatelessWidget {
@@ -9,7 +10,7 @@ class EscenaBarco extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: 'Un barco navega hacia una isla con un templo griego.',
+    label: 'Aristóteles navega en su barco hacia una isla con un templo griego.',
     child: Container(
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
@@ -45,6 +46,16 @@ class _PintorDelBarco extends CustomPainter {
     figura(Path()..addOval(const Rect.fromLTWH(70, 10, 38, 38)), Colores.amarillo);
     canvas.drawRect(const Rect.fromLTWH(0, 58, 130, 42), Paint()..color = const Color(0xFF7FA6E0));
 
+    // Montañas a lo lejos.
+    figura(
+      Path()
+        ..moveTo(-2, 58)
+        ..quadraticBezierTo(16, 38, 34, 50)
+        ..quadraticBezierTo(52, 36, 76, 58)
+        ..close(),
+      const Color(0xFFC3B2E6),
+    );
+
     // Isla y templo.
     figura(
       Path()
@@ -63,7 +74,13 @@ class _PintorDelBarco extends CustomPainter {
     // Barco.
     figura(Path()..addRect(const Rect.fromLTWH(41, 20, 2, 50)), const Color(0xFFB9714F));
     figura(puntos(const [Offset(39, 24), Offset(39, 62), Offset(14, 62)]), Colores.tarjeta);
-    figura(puntos(const [Offset(45, 30), Offset(45, 62), Offset(66, 62)]), Colores.lila);
+    // Aristóteles va sentado: el casco le tapa la parte de abajo.
+    canvas
+      ..save()
+      ..translate(44, 40)
+      ..scale(0.32);
+    pintarAristoteles(canvas);
+    canvas.restore();
     figura(puntos(const [Offset(43, 14), Offset(56, 18), Offset(43, 22)]), Colores.azul);
     figura(
       Path()
@@ -75,6 +92,18 @@ class _PintorDelBarco extends CustomPainter {
         ..close(),
       const Color(0xFFC97B55),
     );
+
+    // Olas.
+    for (final (x, y) in [(84.0, 72.0), (104.0, 82.0), (80.0, 92.0), (18.0, 93.0)]) {
+      canvas.drawLine(
+        Offset(x, y),
+        Offset(x + 10, y),
+        Paint()
+          ..color = Colores.tarjeta
+          ..strokeWidth = 1.4
+          ..strokeCap = StrokeCap.round,
+      );
+    }
   }
 
   @override

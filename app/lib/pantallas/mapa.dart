@@ -1,12 +1,16 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/sesion.dart';
+import '../tema.dart';
+import '../widgets/aristoteles.dart';
 import '../widgets/carga.dart';
 import '../widgets/dibujo_companero.dart';
 import '../widgets/fichas.dart';
 import '../widgets/islas.dart';
+import '../widgets/tarjeta.dart';
 import 'companero.dart';
 import 'cursos.dart';
+import 'ejercicio.dart';
 
 class PantallaDelMapa extends StatefulWidget {
   const PantallaDelMapa(this.sesion, {super.key});
@@ -27,16 +31,14 @@ class _PantallaDelMapaState extends State<PantallaDelMapa> {
     _avance = widget.sesion.api.miAvance();
   });
 
-  void _abrirIsla(Isla isla) => showDialog<void>(
-    context: context,
-    builder: (context) => AlertDialog(
-      title: Text(isla.nombre),
-      content: const Text('Muy pronto podrás practicar en esta isla.'),
-      actions: [
-        TextButton(onPressed: () => Navigator.pop(context), child: const Text('Entendido')),
-      ],
-    ),
-  );
+  Future<void> _abrirIsla(Isla isla) async {
+    await Navigator.push(
+      context,
+      MaterialPageRoute<void>(builder: (_) => PantallaDeEjercicio(widget.sesion, isla)),
+    );
+    // Al volver, el mapa muestra lo que acaba de resolver.
+    if (mounted) _recargar();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -64,7 +66,7 @@ class _PantallaDelMapaState extends State<PantallaDelMapa> {
                 ],
               ),
               const SizedBox(height: 16),
-              const Text('Elige una isla para empezar.'),
+              const AristotelesDice('¿Qué misterio resolvemos hoy? Elige una isla.'),
               const SizedBox(height: 16),
               Carga(
                 pedido: _avance,
@@ -76,6 +78,8 @@ class _PantallaDelMapaState extends State<PantallaDelMapa> {
                   return Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
+                      _Ruta(resueltos.values.where((cuantos) => cuantos > 0).length),
+                      const SizedBox(height: 20),
                       for (final isla in Isla.values)
                         TarjetaDeIsla(
                           isla,
@@ -111,4 +115,42 @@ class _PantallaDelMapaState extends State<PantallaDelMapa> {
     1 => '1 ejercicio resuelto',
     _ => '$cuantos ejercicios resueltos',
   };
+}
+
+/// Cuántas islas ya empezó. Es solo su progreso: no se compara con nadie.
+class _Ruta extends StatelessWidget {
+  const _Ruta(this.empezadas);
+
+  final int empezadas;
+
+  @override
+  Widget build(BuildContext context) => Tarjeta(
+    color: Colores.lila,
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Tu ruta: $empezadas de ${Isla.values.length} islas visitadas',
+          style: Theme.of(context).textTheme.labelLarge,
+        ),
+        const SizedBox(height: 10),
+        ExcludeSemantics(
+          child: Container(
+            height: 16,
+            decoration: BoxDecoration(
+              color: Colores.tarjeta,
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: Colores.marino, width: 2),
+            ),
+            clipBehavior: Clip.antiAlias,
+            alignment: Alignment.centerLeft,
+            child: FractionallySizedBox(
+              widthFactor: empezadas / Isla.values.length,
+              child: const ColoredBox(color: Colores.azul, child: SizedBox.expand()),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }

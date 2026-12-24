@@ -61,6 +61,7 @@ ThemeData crearTema() {
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(60),
+        side: const BorderSide(color: Colores.marino, width: 2),
         shape: const RoundedRectangleBorder(borderRadius: _borde),
         textStyle: const TextStyle(fontFamily: _letra, fontSize: 20, fontWeight: FontWeight.w700),
       ),

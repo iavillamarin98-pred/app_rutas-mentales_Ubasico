@@ -26,7 +26,7 @@ void main() {
     await tocar(tester, 'Continuar');
     // Solo se envía el compañero: el avatar y la configuración no se tocan.
     expect(enviado, {'companero': 'rutin'});
-    expect(find.text('Elige una isla para empezar.'), findsOneWidget);
+    expect(find.textContaining('Elige una isla'), findsOneWidget);
   });
 
   testWidgets('el mapa muestra las cinco islas y el avance', (tester) async {
@@ -34,6 +34,7 @@ void main() {
     expect(find.textContaining('3 ejercicios resueltos'), findsOneWidget);
     expect(find.textContaining('Aún no empiezas'), findsNWidgets(4));
     expect(find.text('Polinomios'), findsOneWidget);
+    expect(find.text('Tu ruta: 1 de 5 islas visitadas'), findsOneWidget);
   });
 
   testWidgets('si falla el avance, se puede volver a probar', (tester) async {

@@ -4,7 +4,9 @@ import '../servicios/api.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
 import '../widgets/formulario.dart';
+import '../widgets/islas.dart';
 import '../widgets/tarjeta.dart';
+import 'ejercicio.dart';
 
 /// Los cursos del estudiante y el botón para entrar a otro.
 class PantallaDeCursos extends StatefulWidget {
@@ -84,6 +86,19 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
                             children: [
                               Text('${curso['curso']}', style: letras.titleLarge),
                               Text(curso['tipo'] == 'abierto' ? 'Curso abierto' : 'Con tu tutor'),
+                              const SizedBox(height: 12),
+                              FilledButton(
+                                onPressed: () => Navigator.push(
+                                  context,
+                                  MaterialPageRoute<void>(
+                                    builder: (_) => PantallaDeTemasDelCurso(
+                                      widget.sesion,
+                                      curso as Map<String, dynamic>,
+                                    ),
+                                  ),
+                                ),
+                                child: const Text('Practicar'),
+                              ),
                               TextButton(
                                 onPressed: () => _salir(curso as Map<String, dynamic>),
                                 child: const Text('Salir del curso'),
@@ -104,6 +119,46 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
       ),
     );
   }
+}
+
+/// Elegir la isla para practicar con los ejercicios de un curso.
+class PantallaDeTemasDelCurso extends StatelessWidget {
+  const PantallaDeTemasDelCurso(this.sesion, this.curso, {super.key});
+
+  final Sesion sesion;
+  final Map<String, dynamic> curso;
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(),
+    body: SafeArea(
+      child: SingleChildScrollView(
+        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Semantics(
+              header: true,
+              child: Text('${curso['curso']}', style: Theme.of(context).textTheme.headlineMedium),
+            ),
+            const SizedBox(height: 8),
+            const Text('Elige una isla para practicar en este curso.'),
+            const SizedBox(height: 16),
+            for (final isla in Isla.values)
+              TarjetaDeIsla(
+                isla,
+                alTocar: () => Navigator.push(
+                  context,
+                  MaterialPageRoute<void>(
+                    builder: (_) => PantallaDeEjercicio(sesion, isla, cursoId: curso['id'] as int),
+                  ),
+                ),
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
 }
 
 /// Paso 1: escribir el código que dio el tutor.
