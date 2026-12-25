@@ -59,7 +59,7 @@ class PantallaDeBienvenida extends StatelessWidget {
               ),
               const SizedBox(height: 12),
               TextButton.icon(
-                onPressed: () => abrir(PantallaDeRegistroDeTutor(sesion)),
+                onPressed: () => abrir(PuertaDelTutor(sesion)),
                 icon: const Icon(Icons.school_outlined),
                 label: Text(tr('Soy docente o familiar')),
               ),

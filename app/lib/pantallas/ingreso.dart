@@ -6,16 +6,19 @@ import '../widgets/formulario.dart';
 import 'recuperacion.dart';
 
 class PantallaDeIngreso extends StatefulWidget {
-  const PantallaDeIngreso(this.sesion, {super.key});
+  const PantallaDeIngreso(this.sesion, {super.key, this.correo});
 
   final Sesion sesion;
+
+  /// Si ya lo escribió al registrarse, no lo escribe otra vez.
+  final String? correo;
 
   @override
   State<PantallaDeIngreso> createState() => _PantallaDeIngresoState();
 }
 
 class _PantallaDeIngresoState extends State<PantallaDeIngreso> {
-  final _usuario = TextEditingController();
+  late final _usuario = TextEditingController(text: widget.correo);
   final _contrasena = TextEditingController();
 
   @override

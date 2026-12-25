@@ -4,6 +4,7 @@ import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/formulario.dart';
 import '../widgets/opciones.dart';
+import 'ingreso.dart';
 import 'registro.dart';
 
 /// Los roles que acepta el backend, con su nombre para mostrar.
@@ -12,6 +13,52 @@ Map<String, String> get rolesDeTutor => {
   'familiar': tr('Familiar'),
   'especialista': tr('Especialista'),
 };
+
+/// Pregunta si ya tiene cuenta: solo quien crea una nueva necesita un código.
+class PuertaDelTutor extends StatelessWidget {
+  const PuertaDelTutor(this.sesion, {super.key});
+
+  final Sesion sesion;
+
+  @override
+  Widget build(BuildContext context) {
+    void abrir(Widget pantalla) =>
+        Navigator.push(context, MaterialPageRoute<void>(builder: (_) => pantalla));
+
+    return Scaffold(
+      appBar: AppBar(),
+      body: SafeArea(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Semantics(
+                header: true,
+                child: Text(
+                  tr('Docente o familiar'),
+                  style: Theme.of(context).textTheme.headlineMedium,
+                ),
+              ),
+              const SizedBox(height: 8),
+              Text(tr('Si ya tienes cuenta, entras con tu correo y tu contraseña, sin código.')),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: () => abrir(PantallaDeIngreso(sesion)),
+                child: Text(tr('Ya tengo cuenta')),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => abrir(PantallaDeRegistroDeTutor(sesion)),
+                child: Text(tr('Crear una cuenta')),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 /// Cuenta para quien acompaña a estudiantes. Entra con su correo: no tiene apodo.
 class PantallaDeRegistroDeTutor extends StatefulWidget {

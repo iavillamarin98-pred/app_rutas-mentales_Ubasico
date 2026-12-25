@@ -4,6 +4,7 @@ import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/codigo.dart';
 import '../widgets/formulario.dart';
+import 'ingreso.dart';
 
 /// Paso 1, después de elegir el grado: apodo, correo y contraseña.
 class PantallaDeRegistro extends StatefulWidget {
@@ -121,7 +122,25 @@ class _PantallaParaConfirmarCorreoState extends State<PantallaParaConfirmarCorre
     ]),
     boton: tr('Crear mi cuenta'),
     alEnviar: () => widget.alConfirmar(_codigo.text.trim()),
-    extra: BotonDeReenvio(() => widget.sesion.api.pedirCodigoDeRegistro(widget.correo)),
+    extra: Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        BotonDeReenvio(() => widget.sesion.api.pedirCodigoDeRegistro(widget.correo)),
+        const SizedBox(height: 16),
+        // El backend no dice en la app si un correo tiene cuenta: solo se lo escribe a su dueño.
+        Text(tr('¿Ya tenías cuenta con este correo? Entonces no te llega un código.')),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(
+              builder: (_) => PantallaDeIngreso(widget.sesion, correo: widget.correo),
+            ),
+          ),
+          child: Text(tr('Entrar con mi contraseña')),
+        ),
+      ],
+    ),
     campos: [CampoDeCodigo(_codigo)],
   );
 }

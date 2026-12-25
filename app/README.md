@@ -24,7 +24,7 @@ Mientras la app está abierta, `r` aplica los cambios del código, `R` la reinic
 
 ## Probar el panel del tutor
 
-1. En la bienvenida, toca **Soy docente o familiar**. Necesitas un Gmail distinto al de tu cuenta de estudiante.
+1. En la bienvenida, toca **Soy docente o familiar** → **Crear una cuenta**. Necesitas un Gmail distinto al de tu cuenta de estudiante. El código llega solo esta vez: después entras con **Ya tengo cuenta**.
 2. Toca **Crear un curso**. Aparece el código de 6 letras y números, y también su QR.
 3. Toca **Elegir las islas**, agrega una y ábrela. Un curso nuevo empieza sin islas, y tus estudiantes solo ven las abiertas.
 4. Entra con una cuenta de estudiante, ve a Práctica → Mis cursos → **Tengo un código** y escríbelo. Resuelve algunos ejercicios desde ese curso.

@@ -161,6 +161,7 @@ void main() {
     final aula = Aula();
     await abrir(tester, aula.call);
     await tocar(tester, 'Soy docente o familiar');
+    await tocar(tester, 'Crear una cuenta');
     await tocar(tester, 'Docente');
     await tester.tap(find.text('Familiar').last);
     await tester.pumpAndSettle();
@@ -176,6 +177,30 @@ void main() {
     });
     expect(find.text('Panel del tutor'), findsOneWidget);
     expect(find.text('2 estudiantes'), findsOneWidget);
+  });
+
+  testWidgets('un tutor con cuenta entra sin pedir código', (tester) async {
+    await abrir(tester, Aula().call);
+    await tocar(tester, 'Soy docente o familiar');
+    await tocar(tester, 'Ya tengo cuenta');
+    await escribir(tester, ['tutora@gmail.com', 'clave-segura']);
+    await tocar(tester, 'Entrar');
+    expect(find.text('Panel del tutor'), findsOneWidget);
+    expect(pedidos, isNot(contains('POST /cuentas/codigo')));
+  });
+
+  testWidgets('si el correo ya tenía cuenta, entra desde la pantalla del código', (tester) async {
+    await abrir(tester, Aula().call);
+    await tocar(tester, 'Soy docente o familiar');
+    await tocar(tester, 'Crear una cuenta');
+    await escribir(tester, ['tutora@gmail.com', 'clave-segura']);
+    await tocar(tester, 'Continuar');
+    await tocar(tester, 'Entrar con mi contraseña');
+    // No vuelve a escribir el correo.
+    expect(find.text('tutora@gmail.com'), findsOneWidget);
+    await escribir(tester, ['tutora@gmail.com', 'clave-segura']);
+    await tocar(tester, 'Entrar');
+    expect(find.text('Panel del tutor'), findsOneWidget);
   });
 
   testWidgets('crea un curso y ve el código para invitar', (tester) async {

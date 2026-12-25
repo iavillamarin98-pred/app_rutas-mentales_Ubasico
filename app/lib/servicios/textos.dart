@@ -904,4 +904,15 @@ const textos = <String, (String, String)>{
   'Agregar {}': ('Add {}', 'Adicionar {}'),
   'Agregar todas': ('Add all', 'Adicionar todas'),
   'Leer las historias': ('Read the stories', 'Ler as histórias'),
+  'Docente o familiar': ('Teacher or family member', 'Professor ou familiar'),
+  'Si ya tienes cuenta, entras con tu correo y tu contraseña, sin código.': (
+    'If you already have an account, you sign in with your email and password, without a code.',
+    'Se você já tem conta, entra com seu e-mail e sua senha, sem código.',
+  ),
+  'Crear una cuenta': ('Create an account', 'Criar uma conta'),
+  '¿Ya tenías cuenta con este correo? Entonces no te llega un código.': (
+    'Did you already have an account with this email? Then you will not get a code.',
+    'Você já tinha conta com este e-mail? Então não chega um código.',
+  ),
+  'Entrar con mi contraseña': ('Sign in with my password', 'Entrar com minha senha'),
 };
