@@ -82,9 +82,16 @@ Future<void> abrir(
   await tester.pumpAndSettle();
 }
 
+/// Como find.text, pero acepta los espacios que no se cortan de las operaciones.
+Finder conTexto(String texto) => find.byWidgetPredicate(
+  (parte) =>
+      parte is Text &&
+      (parte.data ?? parte.textSpan!.toPlainText()).replaceAll('\u00A0', ' ') == texto,
+);
+
 Future<void> tocar(WidgetTester tester, String texto) async {
-  await tester.ensureVisible(find.text(texto));
-  await tester.tap(find.text(texto));
+  await tester.ensureVisible(conTexto(texto));
+  await tester.tap(conTexto(texto));
   await tester.pumpAndSettle();
 }
 

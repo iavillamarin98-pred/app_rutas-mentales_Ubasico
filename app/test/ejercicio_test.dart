@@ -83,11 +83,11 @@ void main() {
     await abrir(tester, backend.call, token: 'abc');
     await tocar(tester, 'Enteros');
     expect(backend.enviados.last, {'tema': 'enteros', 'curso_id': null});
-    expect(find.text('¿Cuánto es -14 + 7?'), findsOneWidget);
+    expect(conTexto('¿Cuánto es -14 + 7?'), findsOneWidget);
 
     await tocar(tester, '-7');
     await tocar(tester, 'Responder');
-    expect(find.text('La cuenta es -14 + 7 = -7'), findsOneWidget);
+    expect(conTexto('La cuenta es -14 + 7 = -7'), findsOneWidget);
     expect(find.text('+15 dracmas'), findsOneWidget);
     expect(find.text('¡Llevas 3 aciertos seguidos!'), findsOneWidget);
     expect(find.text('Dracmas: 55'), findsOneWidget);
@@ -141,7 +141,7 @@ void main() {
       return backend(pedido);
     }, token: 'abc');
     await tocar(tester, 'Valores');
-    expect(find.text('Si x = 7, ¿cuánto es x + 8?'), findsOneWidget);
+    expect(conTexto('Si x = 7, ¿cuánto es x + 8?'), findsOneWidget);
     expect(find.text('Quita la x y escribe el número.'), findsOneWidget);
     expect(find.text('Pista (quedan 2)'), findsOneWidget);
   });
@@ -168,7 +168,7 @@ void main() {
 
     vacio = false;
     await tocar(tester, 'Volver a probar');
-    expect(find.text('¿Cuánto es -14 + 7?'), findsOneWidget);
+    expect(conTexto('¿Cuánto es -14 + 7?'), findsOneWidget);
   });
 
   testWidgets('si se corta internet al responder, no se pierde el acierto', (tester) async {
@@ -230,7 +230,9 @@ void main() {
       return backend(pedido);
     }, token: 'abc');
     await tocar(tester, 'Enteros');
-    expect(find.text('¿Cómo se factoriza x² − 9?'), findsOneWidget);
+    expect(conTexto('¿Cómo se factoriza x² − 9?'), findsOneWidget);
+    // La operación no se parte entre dos líneas.
+    expect(find.text('¿Cómo se factoriza x²\u00A0−\u00A09?'), findsOneWidget);
     expect(find.text('Mira x².'), findsOneWidget);
     expect(find.bySemanticsLabel(RegExp('x al cuadrado menos 9')), findsOneWidget);
     await tocar(tester, '(x − 3)(x + 3)');

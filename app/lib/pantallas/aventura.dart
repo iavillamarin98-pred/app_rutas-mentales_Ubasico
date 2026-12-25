@@ -221,7 +221,12 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
             children: [
               Expanded(child: Text('${escena['titulo']}', style: letras.titleLarge)),
               const SizedBox(width: 12),
-              BotonDeVoz('${escena['titulo']}. ${escena['texto']}', ajustes: widget.sesion.ajustes),
+              BotonDeVoz(
+                '${escena['titulo']}. ${escena['texto']}',
+                ajustes: widget.sesion.ajustes,
+                // La historia puede estar en otro idioma que la app.
+                idioma: Idioma.values.asNameMap()[historia['idioma']] ?? Idioma.es,
+              ),
             ],
           ),
           const SizedBox(height: 8),

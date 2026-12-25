@@ -56,6 +56,16 @@ void main() {
     expect(llamadas.last.method, 'callar');
   });
 
+  testWidgets('cada texto se lee con la voz de su idioma', (tester) async {
+    Idioma.actual = Idioma.pt;
+    await Voz.leer('Olá', quien: 1);
+    await Voz.leer('Hola', quien: 1, idioma: Idioma.es);
+    expect(
+      [for (final llamada in llamadas) (llamada.arguments as Map)['idioma']],
+      ['pt-BR', 'es-US'],
+    );
+  });
+
   testWidgets('el botón vuelve a su estado cuando termina de leer', (tester) async {
     await abrir(tester, BackendConEjercicio().call, token: 'abc');
     await tocar(tester, 'Enteros');

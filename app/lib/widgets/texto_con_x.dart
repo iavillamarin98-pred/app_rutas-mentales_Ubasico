@@ -21,6 +21,9 @@ class TextoConX extends StatelessWidget {
   static final _formula = RegExp(r'\$([^$]+)\$');
   static final _exponente = RegExp(r'\^(\d)');
 
+  /// Los espacios de una operación, como los de "8x = 96".
+  static final _signo = RegExp(r'(?<=[\dx)²³]) ([-−+=×]) (?=[\dx(−-])');
+
   static const _elevados = '⁰¹²³⁴⁵⁶⁷⁸⁹';
 
   static String _paraVer(String formula) =>
@@ -29,7 +32,10 @@ class TextoConX extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final conFormulas = _formula.hasMatch(texto);
-    final visible = texto.replaceAllMapped(_formula, (f) => _paraVer(f[1]!));
+    final visible = texto
+        .replaceAllMapped(_formula, (f) => _paraVer(f[1]!))
+        // Con espacios que no se cortan, la operación queda entera en una línea.
+        .replaceAllMapped(_signo, (s) => '\u00A0${s[1]}\u00A0');
     final partes = <TextSpan>[];
     var desde = 0;
     for (final x in _x.allMatches(visible)) {

@@ -7,10 +7,13 @@ import '../tema.dart';
 
 /// Lee un texto en voz alta. Si ya lo está leyendo, lo calla.
 class BotonDeVoz extends StatefulWidget {
-  const BotonDeVoz(this.texto, {super.key, required this.ajustes});
+  const BotonDeVoz(this.texto, {super.key, required this.ajustes, this.idioma});
 
   final String texto;
   final Ajustes ajustes;
+
+  /// El idioma del texto. null = el de la app.
+  final Idioma? idioma;
 
   @override
   State<BotonDeVoz> createState() => _BotonDeVozState();
@@ -33,6 +36,7 @@ class _BotonDeVozState extends State<BotonDeVoz> {
     final pudo = await Voz.leer(
       widget.texto,
       quien: this,
+      idioma: widget.idioma,
       velocidad: widget.ajustes.lectura == Lectura.lenta ? 0.7 : 0.95,
     );
     if (pudo || !mounted) return;

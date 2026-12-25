@@ -11,8 +11,14 @@ abstract final class Voz {
   /// Quién está leyendo ahora. null = nadie.
   static final leyendo = ValueNotifier<Object?>(null);
 
-  /// false = el celular no tiene voz para este idioma.
-  static Future<bool> leer(String texto, {required Object quien, double velocidad = 1}) async {
+  /// idioma: el del texto. null = el de la app.
+  /// Devuelve false si el celular no tiene voz para ese idioma.
+  static Future<bool> leer(
+    String texto, {
+    required Object quien,
+    double velocidad = 1,
+    Idioma? idioma,
+  }) async {
     _canal.setMethodCallHandler((aviso) async {
       if (aviso.method == 'termino') leyendo.value = null;
     });
@@ -22,7 +28,7 @@ abstract final class Voz {
       pudo =
           await _canal.invokeMethod<bool>('leer', {
             'texto': paraLeer(texto),
-            'idioma': switch (Idioma.actual) {
+            'idioma': switch (idioma ?? Idioma.actual) {
               Idioma.es => 'es-US',
               Idioma.en => 'en-US',
               Idioma.pt => 'pt-BR',
