@@ -12,6 +12,7 @@ import 'servicios/api.dart';
 import 'servicios/idioma.dart';
 import 'servicios/sesion.dart';
 import 'tema.dart';
+import 'widgets/escena_barco.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -121,8 +122,28 @@ class _Cargando extends StatelessWidget {
   const _Cargando();
 
   @override
-  Widget build(BuildContext context) =>
-      Scaffold(body: Center(child: Text(tr('Preparando el viaje…'))));
+  Widget build(BuildContext context) => Scaffold(
+    body: SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: Column(
+            children: [
+              Text(
+                'Aristóteles y el Mundo Algebraico',
+                textAlign: TextAlign.center,
+                style: Theme.of(context).textTheme.headlineMedium,
+              ),
+              const SizedBox(height: 20),
+              const EscenaBarco(),
+              const SizedBox(height: 20),
+              Text(tr('Preparando el viaje…'), textAlign: TextAlign.center),
+            ],
+          ),
+        ),
+      ),
+    ),
+  );
 }
 
 class _SinConexion extends StatelessWidget {

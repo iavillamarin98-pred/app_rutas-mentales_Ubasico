@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- El mismo fondo que Colores.fondo en lib/tema.dart. -->
+    <color name="fondo">#F7F3EA</color>
+</resources>
