@@ -614,4 +614,123 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "Al dividir para un número negativo, la desigualdad se da la vuelta.": (
         "When you divide by a negative number, the inequality flips.",
         "Ao dividir por um número negativo, a desigualdade se inverte."),
+
+    # ---------- 2.º de bachillerato ----------
+    "La x dice cuántas veces se multiplica la base por sí misma.": (
+        "The x says how many times the base is multiplied by itself.",
+        "O x diz quantas vezes a base é multiplicada por ela mesma."),
+    "Empieza con la base y multiplica otra vez por ella, hasta llegar al resultado.": (
+        "Start with the base and keep multiplying by it until you reach the result.",
+        "Comece com a base e continue multiplicando por ela até chegar ao resultado."),
+    "Cuenta cuántas veces usaste la base: ese es el valor de la x.": (
+        "Count how many times you used the base: that is the value of x.",
+        "Conte quantas vezes você usou a base: esse é o valor do x."),
+    "Se busca cuántas veces hay que multiplicar la base para llegar al resultado.": (
+        "Find how many times the base must be multiplied to reach the result.",
+        "Procura-se quantas vezes é preciso multiplicar a base para chegar ao resultado."),
+    "Escribe el resultado como una potencia de la misma base.": (
+        "Write the result as a power of the same base.",
+        "Escreva o resultado como uma potência da mesma base."),
+    "Si las bases son iguales, los exponentes también son iguales.": (
+        "If the bases are equal, the exponents are equal too.",
+        "Se as bases são iguais, os expoentes também são iguais."),
+    "Te queda una ecuación pequeña con x. Resuélvela con la operación contraria.": (
+        "You are left with a small equation with x. Solve it with the opposite operation.",
+        "Fica uma pequena equação com x. Resolva com a operação contrária."),
+    "Se escriben los dos lados con la misma base y se igualan los exponentes.": (
+        "Write both sides with the same base and set the exponents equal.",
+        "Escrevem-se os dois lados com a mesma base e igualam-se os expoentes."),
+    "Cambia la x por el número que está dentro del paréntesis de f.": (
+        "Replace the x with the number inside the parentheses of f.",
+        "Troque o x pelo número que está dentro do parêntese de f."),
+    "Primero calcula la potencia.": (
+        "First calculate the power.",
+        "Primeiro calcule a potência."),
+    "Al final, multiplica por el número de adelante.": (
+        "At the end, multiply by the number in front.",
+        "No final, multiplique pelo número da frente."),
+    "Se cambia la x, se calcula la potencia y al final se multiplica.": (
+        "Replace the x, calculate the power and multiply at the end.",
+        "Troca-se o x, calcula-se a potência e no final se multiplica."),
+    "Un logaritmo pregunta: ¿a qué exponente elevo la base para llegar a este número?": (
+        "A logarithm asks: to what exponent do I raise the base to reach this number?",
+        "Um logaritmo pergunta: a que expoente elevo a base para chegar a este número?"),
+    "La base es el número pequeño de abajo.": (
+        "The base is the small number at the bottom.",
+        "A base é o número pequeno de baixo."),
+    "Pregúntate cuántas veces se multiplica la base para llegar al resultado.": (
+        "Ask yourself how many times the base is multiplied to reach the result.",
+        "Pergunte-se quantas vezes a base é multiplicada para chegar ao resultado."),
+    "El logaritmo es el exponente que necesita la base para llegar al número.": (
+        "The logarithm is the exponent the base needs to reach the number.",
+        "O logaritmo é o expoente de que a base precisa para chegar ao número."),
+    "El resultado del logaritmo es un exponente.": (
+        "The result of the logarithm is an exponent.",
+        "O resultado do logaritmo é um expoente."),
+    "Escríbelo como potencia: la base elevada a ese exponente da x.": (
+        "Write it as a power: the base raised to that exponent gives x.",
+        "Escreva como potência: a base elevada a esse expoente dá x."),
+    "Calcula la potencia multiplicando la base por sí misma.": (
+        "Calculate the power by multiplying the base by itself.",
+        "Calcule a potência multiplicando a base por ela mesma."),
+    "Se escribe como potencia: la base elevada al resultado da x.": (
+        "Write it as a power: the base raised to the result gives x.",
+        "Escreve-se como potência: a base elevada ao resultado dá x."),
+    "Puedes calcular cada logaritmo por separado.": (
+        "You can calculate each logarithm separately.",
+        "Você pode calcular cada logaritmo separadamente."),
+    "Al final, suma o resta los dos exponentes.": (
+        "At the end, add or subtract the two exponents.",
+        "No final, some ou subtraia os dois expoentes."),
+    "Se calcula cada logaritmo y después se suman o se restan.": (
+        "Calculate each logarithm and then add or subtract them.",
+        "Calcula-se cada logaritmo e depois se somam ou se subtraem."),
+    "Una matriz es una tabla de números.": (
+        "A matrix is a table of numbers.",
+        "Uma matriz é uma tabela de números."),
+    "Junta cada número con el que está en el mismo lugar de la otra matriz.": (
+        "Pair each number with the one in the same place in the other matrix.",
+        "Junte cada número com o que está no mesmo lugar da outra matriz."),
+    "Haz las cuatro cuentas, una por cada casilla.": (
+        "Do the four calculations, one for each box.",
+        "Faça as quatro contas, uma para cada casa."),
+    "Se suman o se restan los números que están en el mismo lugar.": (
+        "Add or subtract the numbers that are in the same place.",
+        "Somam-se ou subtraem-se os números que estão no mesmo lugar."),
+    "El número de afuera multiplica a toda la matriz.": (
+        "The number outside multiplies the whole matrix.",
+        "O número de fora multiplica toda a matriz."),
+    "Multiplica ese número por cada casilla.": (
+        "Multiply that number by each box.",
+        "Multiplique esse número por cada casa."),
+    "Son cuatro multiplicaciones. No te olvides de la segunda fila.": (
+        "There are four multiplications. Do not forget the second row.",
+        "São quatro multiplicações. Não se esqueça da segunda linha."),
+    "El número de afuera multiplica a cada casilla de la matriz.": (
+        "The number outside multiplies each box of the matrix.",
+        "O número de fora multiplica cada casa da matriz."),
+    "Aquí no se multiplica casilla por casilla: se usa una fila y una columna.": (
+        "Here you do not multiply box by box: you use a row and a column.",
+        "Aqui não se multiplica casa por casa: usa-se uma linha e uma coluna."),
+    "Para la primera casilla, usa la primera fila de la izquierda y la primera columna de la derecha.": (
+        "For the first box, use the first row on the left and the first column on the right.",
+        "Para a primeira casa, use a primeira linha da esquerda e a primeira coluna da direita."),
+    "Multiplica por parejas y suma los dos resultados. Repite con las otras casillas.": (
+        "Multiply in pairs and add the two results. Repeat with the other boxes.",
+        "Multiplique em pares e some os dois resultados. Repita com as outras casas."),
+    "Cada casilla sale de una fila de la primera matriz y una columna de la segunda.": (
+        "Each box comes from a row of the first matrix and a column of the second.",
+        "Cada casa vem de uma linha da primeira matriz e de uma coluna da segunda."),
+    "El determinante es un solo número que sale de las dos diagonales.": (
+        "The determinant is a single number that comes from the two diagonals.",
+        "O determinante é um só número que vem das duas diagonais."),
+    "Multiplica los números de la diagonal que baja hacia la derecha.": (
+        "Multiply the numbers on the diagonal that goes down to the right.",
+        "Multiplique os números da diagonal que desce para a direita."),
+    "Multiplica la otra diagonal y réstala de la primera.": (
+        "Multiply the other diagonal and subtract it from the first.",
+        "Multiplique a outra diagonal e subtraia da primeira."),
+    "Se multiplica cada diagonal y se resta la segunda de la primera.": (
+        "Multiply each diagonal and subtract the second from the first.",
+        "Multiplica-se cada diagonal e subtrai-se a segunda da primeira."),
 }

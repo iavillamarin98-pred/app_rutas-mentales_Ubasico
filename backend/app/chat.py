@@ -59,6 +59,24 @@ CATALOGO = {
     "inecuación de un paso": "tema Inecuaciones: como x + 3 > 8",
     "inecuación de dos pasos": "tema Inecuaciones: como 2x + 3 > 11",
     "inecuación que cambia de signo": "tema Inecuaciones: con x negativa, como -2x > 6",
+    "exponencial sencilla": "tema Exponenciales: como 2^x = 8",
+    "exponencial con dos pasos": "tema Exponenciales: como 2^(x + 1) = 16",
+    "función exponencial": "tema Exponenciales: calcular f(3) si f(x) = 5 × 2^x",
+    "valor de un logaritmo": "tema Logaritmos: como log₂(8)",
+    "logaritmo con x": "tema Logaritmos: como log₂(x) = 5",
+    "sumar y restar logaritmos": "tema Logaritmos: como log₂(8) + log₂(4)",
+    "sumar y restar matrices": "tema Matrices: de 2 por 2",
+    "número por matriz": "tema Matrices: multiplicar una matriz de 2 por 2 por un número",
+    "multiplicar matrices": "tema Matrices: multiplicar dos matrices de 2 por 2",
+    "determinante": "tema Matrices: determinante de una matriz de 2 por 2",
+    "repaso de factorización": "tema Repaso general: factorizar, como x² + 5x + 6",
+    "repaso de sistemas": "tema Repaso general: sistemas de dos ecuaciones",
+    "repaso de cuadráticas": "tema Repaso general: ecuaciones como x² - 5x + 6 = 0",
+    "repaso de funciones": "tema Repaso general: pendiente de una recta",
+    "repaso de inecuaciones": "tema Repaso general: como 2x + 3 > 11",
+    "repaso de exponenciales": "tema Repaso general: como 2^(x + 1) = 16",
+    "repaso de logaritmos": "tema Repaso general: como log₂(8) + log₂(4)",
+    "repaso de matrices": "tema Repaso general: determinantes",
 }
 
 MINIMO, MAXIMO = 5, 50
@@ -71,7 +89,14 @@ MAXIMO_POR_TIPO = {
     "sistema por reducción": 12, "cuadrática sencilla": 20, "cuadrática con factor común": 20,
     "cuadrática completa": 12, "valor de una función": 15, "cero de una función": 20,
     "pendiente de una recta": 12, "inecuación de un paso": 20, "inecuación de dos pasos": 12,
-    "inecuación que cambia de signo": 15,
+    "inecuación que cambia de signo": 15, "repaso de factorización": 15, "repaso de sistemas": 12,
+    "repaso de cuadráticas": 12, "repaso de funciones": 12, "repaso de inecuaciones": 12,
+    # En estos el máximo es el exponente, y los resultados no pasan de 1000.
+    "exponencial sencilla": 9, "exponencial con dos pasos": 9, "función exponencial": 9,
+    "valor de un logaritmo": 9, "logaritmo con x": 9, "sumar y restar logaritmos": 9,
+    "repaso de exponenciales": 9, "repaso de logaritmos": 9,
+    "multiplicar matrices": 9, "sumar y restar matrices": 20, "número por matriz": 12,
+    "determinante": 12, "repaso de matrices": 12,
 }
 MENSAJES_DE_CONTEXTO = 6
 EJEMPLOS = 3
@@ -231,7 +256,7 @@ def _redactar(propuestas: list[dict], no_disponible: str) -> str:
             "Puedo crear operaciones con enteros, historias, frases en lenguaje algebraico, "
             "términos semejantes, valores de x, ecuaciones con una incógnita, polinomios, "
             "productos notables, factorización, sistemas, ecuaciones cuadráticas, "
-            "funciones e inecuaciones. ¿Qué necesitas?"
+            "funciones, inecuaciones, exponenciales, logaritmos y matrices. ¿Qué necesitas?"
         )
     return " ".join(partes)
 

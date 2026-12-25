@@ -18,9 +18,10 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
-| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas de 2.º y 3.º de bachillerato |
+| 15 | Grado escolar e islas de cada grado | Hecha; los seis grados tienen temas |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
+| 22 | Temas de 2.º de bachillerato y repaso de 3.º | Hecha; plantillas provisionales |
 | 21 | Temas de 1.º de bachillerato | Hecha; plantillas provisionales |
 | 20 | Temas de 10.º EGB | Hecha; plantillas provisionales |
 | 19 | Dibujo de cada operación | Hecha |
@@ -396,6 +397,12 @@ y comprueba que solo una opción sea ese mismo conjunto.
 
 Dibujos: dos puntos en el plano para la pendiente y una balanza inclinada para la inecuación. Al
 acertar, la inecuación se ve como una parte de la recta numérica.
+
+## Parte 22: temas de 2.º de bachillerato y repaso de 3.º
+
+Exponenciales, logaritmos y matrices de 2 por 2, en `app/temas_de_2bgu.py`. El repaso, en
+`app/repaso.py`, no tiene ejercicios propios: usa los de los temas anteriores. Las plantillas están
+en `app/migraciones/024_temas_de_2bgu_y_repaso.sql`.
 
 ## Probarlo
 

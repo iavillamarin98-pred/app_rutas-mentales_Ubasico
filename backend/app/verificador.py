@@ -3,7 +3,8 @@
 import re
 
 from sympy import (
-    Ge, Gt, Le, Line, Lt, Point, Set, Symbol, expand, solve, solve_univariate_inequality,
+    Eq, Ge, Gt, Integer, Le, Line, Lt, Matrix, Point, Set, Symbol, expand, log, simplify, solve,
+    solve_univariate_inequality,
 )
 from sympy.parsing.sympy_parser import parse_expr
 
@@ -107,6 +108,63 @@ def pendiente(punto: str, otro: str) -> int:
     """'(1, 3)' y '(4, 9)' -> 2. Falla si no es entera."""
     p, q = (Point(*map(int, re.findall(r"-?\d+", texto))) for texto in (punto, otro))
     return _entero(Line(p, q).slope)
+
+
+def resolver_exponencial(ecuacion: str) -> int:
+    """'2^(x + 1) = 16' -> 3"""
+    encaja = re.fullmatch(r"(\d{1,2})\^(?:x|\(x ([+-]) (\d)\)) = (\d{1,4})", ecuacion)
+    if encaja is None:
+        raise ValueError("expresión no permitida")
+    base, signo, suma, resultado = encaja.groups()
+    exponente = X + int(f"{signo}{suma}") if suma else X
+    soluciones = [simplify(s) for s in solve(Eq(Integer(base) ** exponente, int(resultado)), X)]
+    reales = [s for s in soluciones if s.is_real]
+    if len(reales) != 1:
+        raise ValueError("la ecuación no tiene una única solución")
+    return _entero(reales[0])
+
+
+def calcular_logaritmos(expresion: str) -> int:
+    """'log_2(8) + log_2(4)' -> 5"""
+    if not re.fullmatch(r"log_\d{1,2}\(\d{1,4}\)( [+-] log_\d{1,2}\(\d{1,4}\))?", expresion):
+        raise ValueError("expresión no permitida")
+    total = Integer(0)
+    for signo, base, numero in re.findall(r"([+-]?) ?log_(\d+)\((\d+)\)", expresion):
+        total += (-1 if signo == "-" else 1) * log(Integer(numero), Integer(base))
+    return _entero(simplify(total))
+
+
+def resolver_logaritmo(ecuacion: str) -> int:
+    """'log_2(x) = 5' -> 32"""
+    encaja = re.fullmatch(r"log_(\d{1,2})\(x\) = (\d{1,2})", ecuacion)
+    if encaja is None:
+        raise ValueError("expresión no permitida")
+    base, resultado = map(int, encaja.groups())
+    soluciones = solve(Eq(log(X, base), resultado), X)
+    if len(soluciones) != 1:
+        raise ValueError("la ecuación no tiene una única solución")
+    return _entero(soluciones[0])
+
+
+def operar_matrices(expresion: str) -> str:
+    """'[1, 2; 0, 4] + [1, 1; 1, 1]' -> '[2, 3; 1, 5]'; 'det [1, 2; 0, 4]' -> '4'"""
+    una = r"\[\d+, \d+; \d+, \d+\]"
+    if not re.fullmatch(rf"det {una}|\d+\*{una}|{una}( [+-] |\*){una}", expresion):
+        raise ValueError("expresión no permitida")
+    matrices = [Matrix(2, 2, [int(n) for n in re.findall(r"\d+", m)])
+                for m in re.findall(una, expresion)]
+    if expresion.startswith("det "):
+        return str(_entero(matrices[0].det()))
+    if len(matrices) == 1:
+        resultado = int(expresion.split("*")[0]) * matrices[0]
+    elif "] + [" in expresion:
+        resultado = matrices[0] + matrices[1]
+    elif "] - [" in expresion:
+        resultado = matrices[0] - matrices[1]
+    else:
+        resultado = matrices[0] * matrices[1]
+    a, b, c, d = resultado
+    return f"[{a}, {b}; {c}, {d}]"
 
 
 def raices(ecuacion: str) -> set[int]:

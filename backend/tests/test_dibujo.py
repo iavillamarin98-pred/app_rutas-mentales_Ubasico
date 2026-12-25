@@ -4,9 +4,12 @@ import pytest
 
 from app.aventura import MODULOS
 from app.dibujo import dibujar
+from app.islas import ISLAS
 from app.verificador import calcular, equivalentes, evaluar, resolver_ecuacion
 from ayudas import con_token, crear_estudiante, resolver
 from test_idiomas import guardar
+
+TEMAS_REVISADOS = [isla[0] for grado in ("8egb", "9egb", "10egb") for isla in ISLAS[grado]]
 
 
 def bolsas(cantidad, contenido=None, resta=False):
@@ -58,8 +61,8 @@ def test_al_acertar_se_abren_las_bolsas():
 def test_todos_los_dibujos_valen_lo_mismo_que_su_expresion(cliente, bd):
     for fila in bd.execute("SELECT tema, parametros FROM plantillas WHERE curso_id IS NULL"):
         tema = fila["tema"]
-        if tema in ("funciones", "inecuaciones"):
-            continue  # en test_temas_de_1bgu.py
+        if tema not in TEMAS_REVISADOS:
+            continue  # los de bachillerato tienen sus propias pruebas
         for expresion in MODULOS[tema].expresiones_posibles(fila["parametros"])[::5]:
             antes, despues = dibujar(tema, expresion), dibujar(tema, expresion, resuelto=True)
             assert (antes is None) == (despues is None)

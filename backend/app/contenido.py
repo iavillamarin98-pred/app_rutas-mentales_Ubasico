@@ -9,6 +9,7 @@ from app.aventura import MODULOS
 from app.formas import para_mostrar
 from app.idiomas import traducir
 from app.lenguaje_algebraico import frase
+from app.repaso import tema_de
 
 # Por tema o, si dentro de un tema cambia la pregunta, por tipo de ejercicio.
 PREGUNTAS = {
@@ -27,6 +28,13 @@ PREGUNTAS = {
     "pendiente de una recta": ("What is the slope of the line through {e}?",
                                "Qual é a inclinação da reta que passa por {e}?"),
     "inecuaciones": ("Which values of x satisfy {e}?", "Que valores de x cumprem {e}?"),
+    "exponencial sencilla": ("Which value of x satisfies {e}?", "Que valor de x cumpre {e}?"),
+    "exponencial con dos pasos": ("Which value of x satisfies {e}?", "Que valor de x cumpre {e}?"),
+    "función exponencial": ("What is {e}?", "Quanto é {e}?"),
+    "logaritmo con x": ("Which value of x satisfies {e}?", "Que valor de x cumpre {e}?"),
+    "logaritmos": ("What is {e}?", "Quanto é {e}?"),
+    "determinante": ("What is the determinant of {e}?", "Qual é o determinante de {e}?"),
+    "matrices": ("What is the result of {e}?", "Qual é o resultado de {e}?"),
     "factorizacion": ("How do you factor {e}?", "Como se fatora {e}?"),
 }
 
@@ -39,7 +47,7 @@ def _expresion_visible(tema: str, expresion: str, idioma: str) -> str:
     if tema in ("terminos_semejantes", "valores", "balanza"):
         return para_mostrar(expresion.split(" ; ")[0])
     visible = MODULOS[tema].ver_expresion(expresion)
-    if tema == "funciones":
+    if tema in ("funciones", "exponenciales"):
         si, y = {"en": (" if ", " and "), "pt": (" se ", " e ")}[idioma]
         visible = visible.replace(" si ", si).replace(" y ", y)
     return visible
@@ -51,6 +59,8 @@ def enunciado(ejercicio: dict, idioma: str) -> str:
     if idioma == "es" or solo_en_español(ejercicio["parametros"]):
         return ejercicio["enunciado"]
     tema, expresion = ejercicio["tema"], ejercicio["expresion"]
+    if tema == "repaso":
+        tema = tema_de(expresion)
     pregunta = PREGUNTAS.get(ejercicio["parametros"].get("tipo")) or PREGUNTAS[tema]
     return pregunta[("en", "pt").index(idioma)].format(
         e=_expresion_visible(tema, expresion, idioma), x=expresion.partition(" ; x = ")[2]
@@ -72,6 +82,9 @@ def explicacion(ejercicio: dict, idioma: str) -> str:
         texto = frase(ejercicio["expresion"], idioma)
         se_escribe = {"en": "is written", "pt": "se escreve"}[idioma]
         cierre = f"“{texto[0].upper()}{texto[1:]}” {se_escribe} {para_mostrar(ejercicio['expresion'])}"
+    elif cierre.startswith("El determinante es"):
+        cierre = cierre.replace("El determinante es", {
+            "en": "The determinant is", "pt": "O determinante é"}[idioma])
     elif ejercicio["tema"] == "valores":
         cierre = cierre.replace(" con x = ", {"en": " with x = ", "pt": " com x = "}[idioma])
     elif idioma == "en":

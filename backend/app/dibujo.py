@@ -11,8 +11,10 @@ import re
 
 from app import terminos_semejantes
 from app.formas import para_mostrar
+from app.repaso import tema_de
 from app.temas_de_10 import CUADRATICAS
 from app.temas_de_1bgu import INECUACIONES
+from app.temas_de_2bgu import exponente
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import calcular, raices, resolver_ecuacion, resolver_sistema
 
@@ -32,6 +34,8 @@ def dibujar(tema: str, expresion: str, resuelto: bool = False) -> dict | None:
 
 
 def _dibujar(tema: str, expresion: str, resuelto: bool) -> dict | None:
+    if tema == "repaso":
+        tema = tema_de(expresion)
     if tema == "enteros":
         return _enteros(expresion, resuelto)
     if tema == "terminos_semejantes":
@@ -56,6 +60,8 @@ def _dibujar(tema: str, expresion: str, resuelto: bool) -> dict | None:
             [int(n) for n in re.findall(r"\d+", punto)] for punto in expresion.split(" ; ")]}
     if tema == "inecuaciones":
         return _inecuacion(expresion, resuelto)
+    if tema in ("exponenciales", "logaritmos"):
+        return _potencias(expresion, resuelto)
     return None  # en Lenguaje algebraico, el dibujo sería la traducción que se pregunta
 
 
@@ -107,6 +113,18 @@ def _inecuacion(inecuacion: str, resuelto: bool) -> dict | None:
         return None  # no se pueden pesar bolsas negativas
     return {"tipo": "inecuacion", "izquierda": _terminos(izquierda, None), "signo": signo,
             "derecha": _terminos(derecha, None)}
+
+
+def _potencias(expresion: str, resuelto: bool) -> dict | None:
+    """2^x = 8 y log_2(8) son la misma pregunta: ¿cuántas veces se multiplica por 2?"""
+    encaja = re.fullmatch(r"(\d+)\^x = (\d+)|log_(\d+)\((\d+)\)", expresion)
+    if encaja is None:
+        return None
+    base, meta = (int(n) for n in encaja.groups() if n)
+    veces = exponente(base, meta)
+    # Sin resolver solo se ve el comienzo; la app dibuja puntos suspensivos hasta la meta.
+    pasos = [base ** n for n in range(veces + 1 if resuelto else 1)]
+    return {"tipo": "potencias", "base": base, "pasos": pasos, "meta": meta}
 
 
 def _enteros(expresion: str, resuelto: bool) -> dict | None:

@@ -377,6 +377,11 @@ def _dice(mensaje: str, resultado: str, visibles: set[int]) -> bool:
     valores = re.findall(r"[xy] = (-?\d+)", resultado)
     if valores:
         return any(_dice(mensaje, valor, visibles) for valor in valores)
+    limite = re.fullmatch(r"\$x (?:[<>]|\\[gl]e) (-?\d+)\$", resultado)
+    if limite:  # "x ≥ 5", "mayor o igual que 5"…: hay muchas formas de decirlo
+        return _dice(mensaje, limite[1], visibles)
+    if "pmatrix" in resultado:  # ni una sola de las casillas
+        return any(_dice(mensaje, casilla, visibles) for casilla in re.findall(r"-?\d+", resultado))
     if not re.fullmatch(r"-?\d+", resultado):
         # Sin los signos $ de las fórmulas: la IA puede escribirla con o sin ellos.
         return normalizar(resultado).strip("$") in normalizar(mensaje.replace("²", "^2"))

@@ -79,7 +79,7 @@ def test_enunciados_de_todos_los_temas(cliente, bd):
             for idioma in ("en", "pt"):
                 texto = contenido.enunciado(
                     fila | {"expresion": expresion, "enunciado": "¿?"}, idioma)
-                assert texto.endswith("?") and "{" not in texto and "None" not in texto
+                assert texto.endswith("?") and not re.search(r"\{[a-z]\}", texto) and "None" not in texto
                 assert "*" not in texto and "¿" not in texto
 
 
