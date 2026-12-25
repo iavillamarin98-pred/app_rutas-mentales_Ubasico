@@ -27,7 +27,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 21 | Temas de 1.º de bachillerato | Hecha; plantillas provisionales |
 | 22 | Temas de 2.º de bachillerato y repaso de 3.º | Hecha; plantillas provisionales |
 | 23 | Historias en inglés y portugués | Hecha; falta que alguien revise las traducciones |
-| 24 | Juego Memoria | Hecha; premio y límite provisionales |
+| 24 | Juegos: Memoria, Rompecabezas y Laberinto | Hecha; premio y límite provisionales |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -413,16 +413,17 @@ idioma y Python pone la frase con los números. Los textos fijos están en
 `app/traducciones_de_historias.py`, y los controles de palabras de cada idioma, en `app/aventura.py`.
 Si el estudiante cambia de idioma, empieza otra historia; al volver, retoma la que dejó.
 
-## Parte 24: juego Memoria
+## Parte 24: juegos
 
-En `app/juegos.py`. Son 4 operaciones y sus 4 resultados, todos distintos y comprobados con SymPy.
+En `app/juegos.py`, sin IA: las operaciones las escribe Python y las comprueba SymPy.
 
 | Ruta | Qué hace |
 | --- | --- |
-| `POST /juegos/memoria` | Entrega las 4 parejas de un tema |
-| `POST /juegos/memoria/{id}/terminado` | Suma 10 dracmas, solo en las 3 primeras partidas del día |
+| `POST /juegos/memoria` y `POST /juegos/rompecabezas` | 4 operaciones con 4 resultados distintos |
+| `POST /juegos/laberinto` | 3 cruces con 3 caminos; solo uno es correcto |
+| `POST /juegos/{juego}/{id}/terminado` | Suma 10 dracmas, solo en las 3 primeras partidas del día entre todos los juegos |
 
-`GET /yo/avance` dice en `juegos` qué islas lo tienen. Las operaciones que salieron en el juego se
+`GET /yo/avance` dice en `juegos` qué islas los tienen. Las operaciones que salieron en un juego se
 evitan después como ejercicio, y nunca sale una que el estudiante tenga por resolver.
 
 ## Probarlo

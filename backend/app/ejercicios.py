@@ -88,8 +88,8 @@ def pedir_ejercicio(
         )
         SELECT e.id, e.enunciado, e.expresion, e.opciones, p.pistas, p.parametros,
                (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos,
-               -- En Memoria ya vio el resultado de esta operación.
-               EXISTS (SELECT 1 FROM partidas_de_memoria m
+               -- En un juego ya vio el resultado de esta operación.
+               EXISTS (SELECT 1 FROM partidas m
                         WHERE m.estudiante_id = %(estudiante)s AND m.tema = p.tema
                           AND e.expresion = ANY(m.expresiones)) AS jugada
           FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id

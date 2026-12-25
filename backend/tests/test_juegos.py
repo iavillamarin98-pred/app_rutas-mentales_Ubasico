@@ -1,4 +1,4 @@
-"""Juego Memoria."""
+"""Juegos: Memoria, Rompecabezas y Laberinto."""
 
 import pytest
 
@@ -13,13 +13,13 @@ def luna(cliente):
     return con_token(crear_estudiante(cliente))
 
 
-def jugar(cliente, quien, tema="enteros"):
-    return cliente.post("/juegos/memoria", json={"tema": tema}, headers=quien)
+def jugar(cliente, quien, tema="enteros", juego="memoria"):
+    return cliente.post(f"/juegos/{juego}", json={"tema": tema}, headers=quien)
 
 
 @pytest.mark.parametrize("tema", TEMAS)
 def test_parejas_de_cada_tema(cliente, bd, luna, tema):
-    if tema not in juegos.TEMAS_DE_MEMORIA:
+    if tema not in juegos.TEMAS_CON_JUEGOS:
         assert jugar(cliente, luna, tema).status_code == 404 and juegos.juegos_de(tema) == []
         return
     vistas = []
@@ -51,7 +51,7 @@ def test_premio_una_vez_y_con_limite(cliente, bd, luna):
         assert cliente.post(f"/juegos/memoria/{partida}/terminado", headers=luna).status_code == 409
     assert premios == [10, 10, 10, 0]
     # Al día siguiente vuelve a ganar.
-    bd.execute("UPDATE partidas_de_memoria SET terminada_en = terminada_en - interval '1 day'")
+    bd.execute("UPDATE partidas SET terminada_en = terminada_en - interval '1 day'")
     bd.commit()
     partida = jugar(cliente, luna).json()["id"]
     assert cliente.post(
@@ -80,13 +80,13 @@ def test_el_juego_no_da_la_respuesta_de_un_ejercicio(cliente, bd, luna, monkeypa
     guardar(bd, "-1 + 5")
     cliente.post("/ejercicios/siguiente", json={"tema": "enteros"}, headers=luna)
     jugar(cliente, luna)
-    partida = bd.execute("SELECT expresiones FROM partidas_de_memoria").fetchone()
+    partida = bd.execute("SELECT expresiones FROM partidas").fetchone()
     assert "-1 + 5" not in partida["expresiones"]
 
 
 def test_lo_jugado_queda_para_el_final(cliente, bd, luna):
     jugar(cliente, luna)
-    jugada = bd.execute("SELECT expresiones FROM partidas_de_memoria").fetchone()["expresiones"][0]
+    jugada = bd.execute("SELECT expresiones FROM partidas").fetchone()["expresiones"][0]
     guardar(bd, jugada)
     guardar(bd, "-999 + 1000")
     entregadas = []
@@ -98,3 +98,38 @@ def test_lo_jugado_queda_para_el_final(cliente, bd, luna):
         bd.execute("UPDATE asignaciones SET resuelta_en = now()")
         bd.commit()
     assert entregadas == ["-999 + 1000", jugada]
+
+
+@pytest.mark.parametrize("tema", TEMAS)
+def test_laberinto(cliente, bd, luna, tema):
+    respuesta = jugar(cliente, luna, tema, "laberinto")
+    if tema not in juegos.TEMAS_CON_JUEGOS:
+        assert respuesta.status_code == 404
+        return
+    for _ in range(8):
+        partida = jugar(cliente, luna, tema, "laberinto").json()
+        expresiones = bd.execute(
+            "SELECT expresiones FROM partidas WHERE id = %s", (partida["id"],)
+        ).fetchone()["expresiones"]
+        assert len(partida["cruces"]) == len(expresiones) == 3
+        for cruce, expresion in zip(partida["cruces"], expresiones):
+            pregunta, correcta = juegos.TEMAS_CON_JUEGOS[tema](expresion)
+            assert cruce["pregunta"] == pregunta
+            assert len(set(cruce["caminos"])) == 3
+            assert cruce["caminos"][cruce["correcto"]] == correcta
+            assert all(len(camino) <= juegos.LARGO_MAXIMO for camino in cruce["caminos"])
+
+
+def test_el_limite_es_de_todos_los_juegos(cliente, luna):
+    premios = []
+    for juego in ("memoria", "rompecabezas", "laberinto", "rompecabezas"):
+        partida = jugar(cliente, luna, juego=juego).json()["id"]
+        otro = "laberinto" if juego == "memoria" else "memoria"
+        assert cliente.post(f"/juegos/{otro}/{partida}/terminado", headers=luna).status_code == 404
+        fin = cliente.post(f"/juegos/{juego}/{partida}/terminado", headers=luna).json()
+        premios.append(fin["cambio_de_dracmas"])
+    assert premios == [10, 10, 10, 0]
+
+
+def test_juego_desconocido(cliente, luna):
+    assert jugar(cliente, luna, juego="ajedrez").status_code == 422
