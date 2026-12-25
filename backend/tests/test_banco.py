@@ -235,7 +235,7 @@ def test_las_historias_esperan_revision(cliente, bd, ia_falsa):
     assert pedir(cliente, alumno).status_code == 201
 
 
-def test_un_curso_con_plantilla_propia_no_usa_la_base(cliente, bd, ia_falsa):
+def test_lo_propio_del_curso_va_primero_y_mientras_falta_usa_la_base(cliente, bd, ia_falsa):
     llenar(bd)
     curso, (luna,) = crear_curso_con(cliente, "Luna")
     propia = bd.execute(
@@ -247,9 +247,26 @@ def test_un_curso_con_plantilla_propia_no_usa_la_base(cliente, bd, ia_falsa):
         (curso,),
     ).fetchone()
     bd.commit()
-    assert pedir(cliente, luna, curso).status_code == 503
+
+    def pedir_y_resolver():
+        ejercicio = pedir(cliente, luna, curso)
+        bd.execute("UPDATE asignaciones SET resuelta_en = now()")
+        bd.commit()
+        return ejercicio
+    # Lo del tutor aún se escribe, o espera su aprobación: practica con el banco general.
+    assert " + " in pedir_y_resolver().json()["enunciado"]
     assert banco.generar_uno(propia) == "guardado"
-    assert " - " in pedir(cliente, luna, curso).json()["enunciado"]
+    bd.execute("UPDATE ejercicios SET estado = 'por_revisar' WHERE plantilla_id = %s", (propia["id"],))
+    bd.commit()
+    llenar(bd)
+    assert " + " in pedir_y_resolver().json()["enunciado"]
+    bd.execute("UPDATE ejercicios SET estado = 'disponible'")
+    bd.commit()
+    llenar(bd)
+    assert " - " in pedir_y_resolver().json()["enunciado"]
+    # Cuando se acaba lo del tutor, sigue con el banco general.
+    assert " + " in pedir_y_resolver().json()["enunciado"]
+    assert pedir_y_resolver().status_code == 503
 
 
 def test_no_se_piden_ejercicios_de_un_curso_ajeno(cliente, bd, ia_falsa):
