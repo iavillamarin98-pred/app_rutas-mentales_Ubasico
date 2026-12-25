@@ -242,8 +242,8 @@ const textos = <String, (String, String)>{
   'Ir al reto': ('Go to the challenge', 'Ir ao desafio'),
   'Volver': ('Go back', 'Voltar'),
   'Responder': ('Answer', 'Responder'),
-  'Pista (queda 1)': ('Hint (1 left)', 'Dica (falta 1)'),
-  'Pista (quedan {})': ('Hint ({} left)', 'Dica (faltam {})'),
+  'Pista (queda 1)': ('Hint (1 left)', 'Dica (resta 1)'),
+  'Pista (quedan {})': ('Hint ({} left)', 'Dica (restam {})'),
   'Preguntar a Aristóteles': ('Ask Aristotle', 'Perguntar a Aristóteles'),
   'Ya resolviste este ejercicio.': (
     'You already solved this exercise.',
