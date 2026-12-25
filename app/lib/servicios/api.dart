@@ -295,8 +295,11 @@ class Api {
 
   static ErrorDeApi _explicar(int codigo, Object? contenido) {
     final detalle = contenido is Map ? contenido['detail'] : null;
-    // Nuestros errores traen una frase ya escrita para la persona.
-    if (detalle is String && codigo < 500) return ErrorDeApi(detalle, codigo: codigo);
+    // Nuestros errores traen una frase ya escrita para la persona. El 503 también es nuestro:
+    // «Aristóteles está preparando más ejercicios».
+    if (detalle is String && (codigo < 500 || codigo == 503)) {
+      return ErrorDeApi(detalle, codigo: codigo);
+    }
 
     // Un 422 de FastAPI trae una lista en inglés: solo usamos qué dato falló.
     if (codigo == 422 && detalle is List && detalle.isNotEmpty) {

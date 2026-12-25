@@ -903,4 +903,5 @@ const textos = <String, (String, String)>{
   'Todavía no la ven.': ('They do not see it yet.', 'Ainda não a veem.'),
   'Agregar {}': ('Add {}', 'Adicionar {}'),
   'Agregar todas': ('Add all', 'Adicionar todas'),
+  'Leer las historias': ('Read the stories', 'Ler as histórias'),
 };

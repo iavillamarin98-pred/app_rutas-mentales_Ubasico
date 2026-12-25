@@ -79,11 +79,11 @@ void main() {
   });
 
   testWidgets('si la IA no responde, la pregunta no se pierde', (tester) async {
-    respuesta = responder(503, {'detail': 'x'});
+    respuesta = responder(503, {'detail': 'Aristóteles no pudo responder.'});
     await abrirChat(tester);
     await preguntar(tester, 'No entiendo');
     expect(find.widgetWithText(TextField, 'No entiendo'), findsOneWidget);
-    expect(find.textContaining('Vuelve a probar'), findsOneWidget);
+    expect(find.text('Aristóteles no pudo responder.'), findsOneWidget);
   });
 
   testWidgets('el mensaje de apoyo queda fijo con el 911', (tester) async {

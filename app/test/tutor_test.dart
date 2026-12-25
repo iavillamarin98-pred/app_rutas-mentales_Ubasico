@@ -40,6 +40,7 @@ class Aula {
   Map<String, dynamic>? registro;
   bool iaApagada = false;
   bool elegidas = true;
+  bool soloProblemas = false;
 
   /// tema -> desbloqueada
   final islas = <String, bool>{};
@@ -131,7 +132,9 @@ class Aula {
         estado = 'propuesta';
         return responder(201, {
           'mensaje': 'Preparé esto.',
-          'propuestas': [propuesta('propuesta')..remove('estado')],
+          'propuestas': [
+            {...propuesta('propuesta')..remove('estado'), if (soloProblemas) 'tipo': 'problema'},
+          ],
         });
       case 'GET /cursos/1/plantillas':
         return responder(200, [if (estado != null) propuesta(estado!)]);
@@ -319,6 +322,19 @@ void main() {
     expect(find.text('En uso'), findsNothing);
   });
 
+  testWidgets('tras aprobar problemas se llega a las historias por leer', (tester) async {
+    final aula = Aula()
+      ..soloProblemas = true
+      ..historias.add({'id': 9, 'enunciado': 'Ana tiene 3 goles.', 'respuesta': '5'});
+    await abrir(tester, aula.call, token: 'abc');
+    await tocar(tester, '8.º A');
+    await tocar(tester, 'Pedir ejercicios a la IA');
+    await tocar(tester, 'Problemas sobre fútbol');
+    await tocar(tester, 'Aprobar');
+    await tocar(tester, 'Leer las historias');
+    expect(find.text('Ana tiene 3 goles.'), findsOneWidget);
+  });
+
   testWidgets('si la IA falla, el pedido vuelve a la casilla', (tester) async {
     await abrir(tester, (Aula()..iaApagada = true).call, token: 'abc');
     await tocar(tester, '8.º A');
@@ -327,6 +343,7 @@ void main() {
     await tester.tap(find.byTooltip('Enviar'));
     await tester.pumpAndSettle();
     expect(tester.widget<TextField>(find.byType(TextField)).controller!.text, 'sumas');
+    expect(find.text('La IA no pudo responder.'), findsOneWidget);
   });
 
   testWidgets('el tutor lee una historia antes que sus estudiantes', (tester) async {

@@ -28,6 +28,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 22 | Temas de 2.º de bachillerato y repaso de 3.º | Hecha; plantillas provisionales |
 | 23 | Historias en inglés y portugués | Hecha; falta que alguien revise las traducciones |
 | 24 | Juegos: Memoria, Rompecabezas y Laberinto | Hecha; premio y límite provisionales |
+| 25 | Islas de cada curso, elegidas por el tutor | Hecha |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -427,6 +428,28 @@ En `app/juegos.py`, sin IA: las operaciones las escribe Python y las comprueba S
 
 `GET /yo/avance` dice en `juegos` qué islas los tienen. Las operaciones que salieron en un juego se
 evitan después como ejercicio, y nunca sale una que el estudiante tenga por resolver.
+
+## Parte 25: islas de cada curso
+
+Un curso privado nuevo empieza sin islas. El tutor las agrega y abre cuando quiere.
+
+| Archivo | Para qué |
+| --- | --- |
+| `app/migraciones/028_islas_del_curso.sql` | Tabla `islas_del_curso` y columna `cursos.islas_elegidas` |
+| `app/islas_del_curso.py` | Las rutas del tutor |
+| `app/islas.py` | `isla_a_la_vista()`: si los estudiantes de un curso pueden practicar un tema |
+
+| Ruta (todas del tutor del curso) | Para qué |
+| --- | --- |
+| `GET /cursos/{curso_id}/islas` | Todas las islas por grado; `desbloqueada` es `null` si no está en el curso |
+| `PUT /cursos/{curso_id}/islas/{tema}` | Agregarla, abrirla o cerrarla: `{"desbloqueada": true}` |
+| `DELETE /cursos/{curso_id}/islas/{tema}` | Quitarla; el progreso de los estudiantes se conserva |
+
+- `POST /ejercicios/siguiente` responde 403 si la isla está cerrada. Un ejercicio que el estudiante
+  ya tenía abierto sí lo puede terminar.
+- `GET /inscripciones` trae en `islas` solo las abiertas.
+- Los cursos anteriores tienen `islas_elegidas = false` y siguen mostrando las islas del grado de
+  cada estudiante, hasta que su tutor agregue la primera. Los cursos abiertos no cambian.
 
 ## Probarlo
 

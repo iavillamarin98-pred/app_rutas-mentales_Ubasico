@@ -10,6 +10,7 @@ import '../widgets/casilla_de_mensaje.dart';
 import '../widgets/formulario.dart';
 import '../widgets/pagina.dart';
 import '../widgets/propuesta.dart';
+import 'ejercicios_del_curso.dart';
 
 /// El chat de UN curso. La IA entiende el pedido; el backend arma y comprueba los ejercicios.
 /// Nada llega a los estudiantes hasta que el tutor aprueba.
@@ -170,6 +171,16 @@ class _PantallaDelChatDelTutorState extends State<PantallaDelChatDelTutor> with 
                       )
                     : tr('Aprobado. Tus estudiantes los recibirán en este tema.'),
               ),
+              if (propuesta['tipo'] == 'problema')
+                OutlinedButton(
+                  onPressed: () => Navigator.of(context).push(
+                    MaterialPageRoute<void>(
+                      builder: (_) =>
+                          PantallaDeEjerciciosDelCurso(widget.sesion, widget.cursoId, widget.curso),
+                    ),
+                  ),
+                  child: Text(tr('Leer las historias')),
+                ),
               if (_conIslaCerrada.contains(id))
                 Text(
                   tr('La isla {} está cerrada. Ábrela en «Islas del curso».', [

@@ -26,9 +26,10 @@ Mientras la app está abierta, `r` aplica los cambios del código, `R` la reinic
 
 1. En la bienvenida, toca **Soy docente o familiar**. Necesitas un Gmail distinto al de tu cuenta de estudiante.
 2. Toca **Crear un curso**. Aparece el código de 6 letras y números, y también su QR.
-3. Entra con una cuenta de estudiante, ve a Práctica → Mis cursos → **Tengo un código** y escríbelo. Resuelve algunos ejercicios desde ese curso.
-4. Vuelve a entrar con la cuenta del tutor: en el curso, toca al estudiante para ver su progreso y cambiar sus adaptaciones.
-5. En **Pedir ejercicios a la IA**, escribe por ejemplo "ecuaciones de un paso con números hasta el 20". Nada llega a los estudiantes hasta que tocas **Aprobar**.
+3. Toca **Elegir las islas**, agrega una y ábrela. Un curso nuevo empieza sin islas, y tus estudiantes solo ven las abiertas.
+4. Entra con una cuenta de estudiante, ve a Práctica → Mis cursos → **Tengo un código** y escríbelo. Resuelve algunos ejercicios desde ese curso.
+5. Vuelve a entrar con la cuenta del tutor: en el curso, toca al estudiante para ver su progreso y cambiar sus adaptaciones.
+6. En **Pedir ejercicios a la IA**, escribe por ejemplo "ecuaciones de un paso con números hasta el 20". Nada llega a los estudiantes hasta que tocas **Aprobar**.
 
 El aviso "Puede necesitar apoyo" sale con 5 respuestas o más si falló más de la mitad. Es una regla provisional: está en `necesitaApoyo`, en `lib/servicios/reporte.dart`.
 
@@ -121,6 +122,7 @@ app/
 │       ├── cursos_abiertos.dart  Cursos sin código y su tabla de posiciones
 │       ├── panel_del_tutor.dart  Los cursos del tutor y crear uno nuevo
 │       ├── curso_del_tutor.dart  Código, QR y estudiantes de un curso
+│       ├── islas_del_curso.dart  Agregar, quitar, abrir y cerrar islas
 │       ├── estudiante_del_tutor.dart  Progreso y adaptaciones de un estudiante
 │       ├── chat_del_tutor.dart  Pedir ejercicios a la IA y aprobarlos
 │       └── ejercicios_del_curso.dart  Lo que está en uso y lo que falta revisar
