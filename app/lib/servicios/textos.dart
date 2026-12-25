@@ -404,4 +404,57 @@ const textos = <String, (String, String)>{
     'O app não mede quanto você demora.',
   ),
   'Volver a lo normal': ('Back to normal', 'Voltar ao normal'),
+
+  // Dibujos, medalla y espera de las historias
+  '{}. Pesa igual que: {}': ('{}. It weighs the same as: {}', '{}. Pesa o mesmo que: {}'),
+  '¿Hacia dónde vas?': ('Which way do you go?', 'Para que lado você vai?'),
+  'Avanza {}': ('Go forward {}', 'Avance {}'),
+  'Retrocede {}': ('Go back {}', 'Volte {}'),
+  'Empieza en {}': ('Start at {}', 'Comece em {}'),
+  'Multiplica los lados para llenar cada parte.': (
+    'Multiply the sides to fill each part.',
+    'Multiplique os lados para preencher cada parte.',
+  ),
+  'Busca los lados: ¿qué se repite en todas las partes?': (
+    'Find the sides: what repeats in every part?',
+    'Procure os lados: o que se repete em todas as partes?',
+  ),
+  'Un rectángulo. Lados: {} y {}.': (
+    'A rectangle. Sides: {} and {}.',
+    'Um retângulo. Lados: {} e {}.',
+  ),
+  'Un rectángulo con estas partes: {}. Faltan los lados.': (
+    'A rectangle with these parts: {}. The sides are missing.',
+    'Um retângulo com estas partes: {}. Faltam os lados.',
+  ),
+  '1 manzana': ('1 apple', '1 maçã'),
+  '{} manzanas': ('{} apples', '{} maçãs'),
+  '1 bolsa con {}': ('1 bag with {}', '1 sacola com {}'),
+  '{} bolsas con {} cada una': ('{} bags with {} each', '{} sacolas com {} cada uma'),
+  'Cada bolsa guarda x manzanas.': ('Each bag holds x apples.', 'Cada sacola guarda x maçãs.'),
+  'Cada bolsa vale {}.': ('Each bag is worth {}.', 'Cada sacola vale {}.'),
+  'Cada bolsa guarda 1 manzana.': ('Each bag holds 1 apple.', 'Cada sacola guarda 1 maçã.'),
+  'Cada bolsa guarda {} manzanas.': ('Each bag holds {} apples.', 'Cada sacola guarda {} maçãs.'),
+  '{} de {} para tu medalla': ('{} of {} for your medal', '{} de {} para sua medalha'),
+  'Ayuda a Aristóteles en cinco escenas.': (
+    'Help Aristotle in five scenes.',
+    'Ajude Aristóteles em cinco cenas.',
+  ),
+  'Aristóteles está escribiendo tu historia': (
+    'Aristotle is writing your story',
+    'Aristóteles está escrevendo sua história',
+  ),
+  'Aristóteles está escribiendo lo que sigue': (
+    'Aristotle is writing what comes next',
+    'Aristóteles está escrevendo o que vem depois',
+  ),
+  'Es solo para ti. Tarda unos segundos.': (
+    'It is just for you. It takes a few seconds.',
+    'É só para você. Demora alguns segundos.',
+  ),
+  'Aristóteles no pudo escribir la historia. Tu avance está guardado.': (
+    'Aristotle could not write the story. Your progress is saved.',
+    'Aristóteles não conseguiu escrever a história. Seu progresso está salvo.',
+  ),
+  'Intentar otra vez': ('Try once more', 'Tentar outra vez'),
 };

@@ -3,7 +3,9 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/avance.dart';
 import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
+import '../widgets/escena_barco.dart';
 import '../widgets/islas.dart';
+import '../widgets/tarjeta.dart';
 import 'aventura.dart';
 import 'cursos.dart';
 import 'menu.dart';
@@ -42,9 +44,22 @@ class Practica extends StatelessWidget {
         const SizedBox(height: 16),
         Text(tr('Aventura'), style: letras.titleLarge),
         const SizedBox(height: 12),
-        OutlinedButton(
-          onPressed: () => alAbrir(PantallaDeAventuras(sesion)),
-          child: Text(tr('Vivir una historia')),
+        Tarjeta(
+          alTocar: () => alAbrir(PantallaDeAventuras(sesion)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              const ExcludeSemantics(child: EscenaBarco()),
+              const SizedBox(height: 14),
+              Row(
+                children: [
+                  Expanded(child: Text(tr('Vivir una historia'), style: letras.titleLarge)),
+                  const Icon(Icons.arrow_forward),
+                ],
+              ),
+              Text(tr('Ayuda a Aristóteles en cinco escenas.')),
+            ],
+          ),
         ),
         const SizedBox(height: 28),
         Text(tr('Con tu curso'), style: letras.titleLarge),

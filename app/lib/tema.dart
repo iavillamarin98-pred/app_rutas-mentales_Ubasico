@@ -142,6 +142,45 @@ class Paleta {
 
 const _borde = BorderRadius.all(Radius.circular(16));
 
+/// Botón con relieve: la sombra plana del diseño, igual que la de las tarjetas.
+class _ConRelieve extends RoundedRectangleBorder {
+  const _ConRelieve(this.sombra, {super.side}) : super(borderRadius: _borde);
+
+  final Color sombra;
+
+  @override
+  _ConRelieve copyWith({BorderSide? side, BorderRadiusGeometry? borderRadius}) =>
+      _ConRelieve(sombra, side: side ?? this.side);
+
+  @override
+  ShapeBorder? lerpFrom(ShapeBorder? a, double t) => this;
+
+  @override
+  void paint(Canvas canvas, Rect rect, {TextDirection? textDirection}) {
+    final boton = getOuterPath(rect, textDirection: textDirection);
+    // Solo lo que sobresale por abajo, para no tapar el botón.
+    canvas.drawPath(
+      Path.combine(PathOperation.difference, boton.shift(const Offset(0, 4)), boton),
+      Paint()..color = sombra,
+    );
+    super.paint(canvas, rect, textDirection: textDirection);
+  }
+
+  @override
+  bool operator ==(Object other) =>
+      other is _ConRelieve && other.sombra == sombra && other.side == side;
+
+  @override
+  int get hashCode => Object.hash(sombra, side);
+}
+
+/// Un botón apagado se ve plano: así se nota que todavía no se puede tocar.
+WidgetStateProperty<OutlinedBorder> _formaDeBoton() => WidgetStateProperty.resolveWith(
+  (estados) => estados.contains(WidgetState.disabled)
+      ? const RoundedRectangleBorder(borderRadius: _borde)
+      : _ConRelieve(Colores.tinta),
+);
+
 OutlineInputBorder _bordeDeCampo(Color color, double ancho) => OutlineInputBorder(
   borderRadius: _borde,
   borderSide: BorderSide(color: color, width: ancho),
@@ -251,18 +290,17 @@ ThemeData crearTema([Ajustes? elegidos, bool celularOscuro = false]) {
       style: FilledButton.styleFrom(
         minimumSize: const Size.fromHeight(60),
         side: BorderSide(color: Colores.tinta, width: 2),
-        shape: const RoundedRectangleBorder(borderRadius: _borde),
         textStyle: deBoton,
-      ),
+      ).copyWith(shape: _formaDeBoton()),
     ),
     outlinedButtonTheme: OutlinedButtonThemeData(
       style: OutlinedButton.styleFrom(
         minimumSize: const Size.fromHeight(60),
         foregroundColor: Colores.tinta,
         side: BorderSide(color: Colores.tinta, width: 2),
-        shape: const RoundedRectangleBorder(borderRadius: _borde),
+        backgroundColor: Colores.tarjeta,
         textStyle: deBoton,
-      ),
+      ).copyWith(shape: _formaDeBoton()),
     ),
     textButtonTheme: TextButtonThemeData(
       style: TextButton.styleFrom(

@@ -7,8 +7,12 @@ import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import 'aristoteles.dart';
+import 'articulos.dart';
+import 'celebracion.dart';
+import 'dibujo_companero.dart';
 import 'dracmas.dart';
 import 'formulario.dart';
+import 'operacion.dart';
 import 'tarjeta.dart';
 import 'texto_con_x.dart';
 
@@ -22,6 +26,7 @@ class ResolverEjercicio extends StatefulWidget {
     super.key,
     required this.seguir,
     required this.alSeguir,
+    this.alResolver,
   });
 
   final Sesion sesion;
@@ -30,6 +35,9 @@ class ResolverEjercicio extends StatefulWidget {
   /// Texto y acción del botón que aparece al acertar.
   final String seguir;
   final Future<void> Function() alSeguir;
+
+  /// Avisa apenas acierta.
+  final VoidCallback? alResolver;
 
   @override
   State<ResolverEjercicio> createState() => _ResolverEjercicioState();
@@ -98,7 +106,10 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
       );
       _resultado = resultado;
       _resuelto = resultado['correcto'] == true;
-      if (!_resuelto) {
+      if (_resuelto) {
+        widget.alResolver?.call();
+        if (mounted) celebrar(context);
+      } else {
         _probadas.add(respuesta);
         _elegida = null;
         _reloj.reset();
@@ -137,6 +148,10 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
         ),
       ),
       const SizedBox(height: 20),
+      if (widget.ejercicio['dibujo'] case final Map<String, dynamic> dibujo) ...[
+        Operacion(dibujo),
+        const SizedBox(height: 20),
+      ],
       for (final opcion in widget.ejercicio['opciones'] as List) _opcion('$opcion'),
       for (final pista in _pistas)
         Padding(padding: const EdgeInsets.only(bottom: 16), child: AristotelesDice(pista)),
@@ -144,7 +159,7 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
         Padding(
           key: _lugarDelResultado,
           padding: const EdgeInsets.only(bottom: 16),
-          child: _Resultado(_resultado),
+          child: _Resultado(_resultado, widget.sesion.cuenta),
         ),
       if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
       ..._botones(),
@@ -233,10 +248,11 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
 
 /// Qué pasó con la respuesta. Un error se explica con calma, sin rojo ni castigo.
 class _Resultado extends StatelessWidget {
-  const _Resultado(this.resultado);
+  const _Resultado(this.resultado, this.cuenta);
 
   /// null = la respuesta ya estaba guardada de antes.
   final Map<String, dynamic>? resultado;
+  final Map<String, dynamic> cuenta;
 
   @override
   Widget build(BuildContext context) {
@@ -247,6 +263,7 @@ class _Resultado extends StatelessWidget {
     final correcto = datos['correcto'] == true;
     final cambio = datos['cambio_de_dracmas'] as int;
     final racha = datos['racha'] as int;
+    final companero = Companero.deCuenta(cuenta);
     return Semantics(
       liveRegion: true,
       child: Tarjeta(
@@ -254,10 +271,30 @@ class _Resultado extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Text('${datos['mensaje']}', style: Theme.of(context).textTheme.titleLarge),
+            Row(
+              children: [
+                Expanded(
+                  child: Text('${datos['mensaje']}', style: Theme.of(context).textTheme.titleLarge),
+                ),
+                // Su compañero celebra con él.
+                if (correcto && companero != null)
+                  ConSalto(
+                    child: DibujoCompanero(
+                      companero,
+                      tamano: 72,
+                      accesorio: Articulo.puesto(cuenta, TipoDeArticulo.accesorio),
+                    ),
+                  ),
+              ],
+            ),
             if (datos['explicacion'] != null) ...[
               const SizedBox(height: 8),
               TextoConX('${datos['explicacion']}', estilo: Theme.of(context).textTheme.bodyLarge!),
+            ],
+            // Con las bolsas abiertas: así se ve por qué funciona.
+            if (datos['dibujo'] case final Map<String, dynamic> dibujo) ...[
+              const SizedBox(height: 12),
+              Operacion(dibujo),
             ],
             if (cambio != 0) ...[const SizedBox(height: 8), CambioDeDracmas(cambio)],
             if (!correcto && cambio < 0) Text(tr('Si lo corriges, los recuperas.')),

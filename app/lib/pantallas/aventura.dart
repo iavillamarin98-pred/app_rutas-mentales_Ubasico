@@ -1,5 +1,8 @@
+import 'dart:async';
+
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/api.dart';
 import '../servicios/avance.dart';
 import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
@@ -8,7 +11,9 @@ import '../widgets/aristoteles.dart';
 import '../widgets/cantidades.dart';
 import '../widgets/carga.dart';
 import '../widgets/escena_de_historia.dart';
+import '../widgets/escribiendo.dart';
 import '../widgets/fichas.dart';
+import '../widgets/formulario.dart';
 import '../widgets/islas.dart';
 import '../widgets/resolver_ejercicio.dart';
 
@@ -80,21 +85,63 @@ class PantallaDeHistoria extends StatefulWidget {
 }
 
 class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
-  late Future<Map<String, dynamic>> _historia = widget.sesion.api.pedirHistoria(widget.isla.tema);
+  late Future<void> _pedido = _pedir();
+
+  /// Lo último que envió el backend. La IA escribe las escenas de una en una.
+  Map<String, dynamic>? _historia;
+  String? _aviso;
+  Timer? _proxima;
   final _desplazamiento = ScrollController();
+
+  static const _cadaCuanto = Duration(seconds: 3);
+
+  Future<void> _pedir() async => _recibir(await widget.sesion.api.pedirHistoria(widget.isla.tema));
+
+  void _recibir(Map<String, dynamic> historia) {
+    if (!mounted) return;
+    setState(() {
+      _historia = historia;
+      _aviso = null;
+    });
+    if (_escenaActual(historia) == null && historia['estado'] == 'escribiendo') {
+      _proxima = Timer(_cadaCuanto, () => _preguntar(historia['id'] as int));
+    }
+  }
+
+  /// ¿Ya está lista la escena que sigue?
+  Future<void> _preguntar(int id) async {
+    try {
+      _recibir(await widget.sesion.api.verHistoria(id));
+    } on ErrorDeApi catch (error) {
+      if (mounted) setState(() => _aviso = error.mensaje);
+    }
+  }
+
+  void _pedirOtraVez() => setState(() {
+    _historia = null;
+    _aviso = null;
+    _pedido = _pedir();
+  });
 
   Future<void> _seguir(int id) async {
     final historia = await widget.sesion.api.verHistoria(id);
     if (!mounted) return;
-    setState(() {
-      _historia = Future.value(historia);
-    });
+    _recibir(historia);
     // La escena nueva se empieza a leer desde arriba.
     _desplazamiento.jumpTo(0);
   }
 
+  /// La escena que toca, o la última si ya terminó. null = todavía no está escrita.
+  static Map<String, dynamic>? _escenaActual(Map<String, dynamic> historia) {
+    final escenas = (historia['escenas'] as List).cast<Map<String, dynamic>>();
+    final actual = historia['escena_actual'];
+    if (actual == null) return escenas.last;
+    return escenas.where((e) => e['numero'] == actual).firstOrNull;
+  }
+
   @override
   void dispose() {
+    _proxima?.cancel();
     _desplazamiento.dispose();
     super.dispose();
   }
@@ -112,12 +159,10 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
             FichasDeSaldo(widget.sesion),
             const SizedBox(height: 20),
             Carga(
-              pedido: _historia,
+              pedido: _pedido,
               espera: tr('Aristóteles prepara la historia…'),
-              reintentar: () => setState(() {
-                _historia = widget.sesion.api.pedirHistoria(widget.isla.tema);
-              }),
-              mostrar: _escena,
+              reintentar: _pedirOtraVez,
+              mostrar: (_) => _mostrar(_historia!),
             ),
           ],
         ),
@@ -125,13 +170,30 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
     ),
   );
 
-  Widget _escena(Map<String, dynamic> historia) {
+  Widget _mostrar(Map<String, dynamic> historia) {
+    final escena = _escenaActual(historia);
+    if (escena != null) return _escena(historia, escena);
+    final fallo = historia['estado'] != 'escribiendo';
+    if (!fallo && _aviso == null) {
+      return Escribiendo(primera: (historia['escenas'] as List).isEmpty);
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Aviso(_aviso ?? tr('Aristóteles no pudo escribir la historia. Tu avance está guardado.')),
+        const SizedBox(height: 16),
+        FilledButton(onPressed: _pedirOtraVez, child: Text(tr('Intentar otra vez'))),
+        const SizedBox(height: 12),
+        OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Volver'))),
+      ],
+    );
+  }
+
+  Widget _escena(Map<String, dynamic> historia, Map<String, dynamic> escena) {
     final letras = Theme.of(context).textTheme;
     final escenas = historia['escenas'] as List;
     final actual = historia['escena_actual'] as int?;
-    final escena =
-        (actual == null ? escenas.last : escenas.firstWhere((e) => e['numero'] == actual))
-            as Map<String, dynamic>;
+    final total = historia['total_escenas'] as int? ?? escenas.length;
     final dibujo = escena['dibujo'] as Map<String, dynamic>;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -140,7 +202,7 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
         const SizedBox(height: 12),
         _Progreso(
           resueltas: escenas.where((e) => e['resuelta'] == true).length,
-          total: escenas.length,
+          total: total,
           actual: actual,
         ),
         const SizedBox(height: 16),
@@ -161,7 +223,7 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
             widget.sesion,
             escena['ejercicio'] as Map<String, dynamic>,
             key: ValueKey(escena['ejercicio']['id']),
-            seguir: actual == escenas.length ? tr('Ver el final') : tr('Seguir la historia'),
+            seguir: actual == total ? tr('Ver el final') : tr('Seguir la historia'),
             alSeguir: () => _seguir(historia['id'] as int),
           ),
         ],

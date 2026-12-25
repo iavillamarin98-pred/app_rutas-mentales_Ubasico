@@ -21,7 +21,10 @@ class Cantidades extends StatelessWidget {
       color: Pinturas.blanco,
       child: switch (datos['tipo']) {
         'objetos' => _Grupos(datos['grupos'] as List),
-        'balanza' => _Balanza(datos['izquierda'] as List, datos['derecha'] as List),
+        'balanza' => Balanza(
+          izquierda: _Grupos(datos['izquierda'] as List, tamano: 30),
+          derecha: _Grupos(datos['derecha'] as List, tamano: 30),
+        ),
         'recta' => SizedBox(
           height: 300,
           width: double.infinity,
@@ -64,7 +67,7 @@ class _Grupos extends StatelessWidget {
             for (var n = 0; n < (grupo['cantidad'] as int); n++)
               CustomPaint(
                 size: Size.square(grupo['pieza'] == 'cofre' ? tamano * 1.25 : tamano),
-                painter: _PintorDePieza(
+                painter: PintorDePieza(
                   '${grupo['pieza']}',
                   grupo['contenido'] as int?,
                   tachada: grupo['quitar'] == true,
@@ -77,11 +80,12 @@ class _Grupos extends StatelessWidget {
   );
 }
 
-class _Balanza extends StatelessWidget {
-  const _Balanza(this.izquierda, this.derecha);
+/// Una balanza en equilibrio: lo de la izquierda pesa igual que lo de la derecha.
+class Balanza extends StatelessWidget {
+  const Balanza({super.key, required this.izquierda, required this.derecha});
 
-  final List<dynamic> izquierda;
-  final List<dynamic> derecha;
+  final Widget izquierda;
+  final Widget derecha;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -90,9 +94,9 @@ class _Balanza extends StatelessWidget {
         // Las piezas se apoyan en los platos.
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(child: _Grupos(izquierda, tamano: 30)),
+          Expanded(child: izquierda),
           const SizedBox(width: 24),
-          Expanded(child: _Grupos(derecha, tamano: 30)),
+          Expanded(child: derecha),
         ],
       ),
       const SizedBox(height: 6),
@@ -124,12 +128,13 @@ class _PintorDeBalanza extends CustomPainter {
   bool shouldRepaint(_PintorDeBalanza anterior) => false;
 }
 
-class _PintorDePieza extends CustomPainter {
-  const _PintorDePieza(this.pieza, this.contenido, {required this.tachada});
+/// Una moneda, una manzana, un cofre, una bolsa… en una hoja de 100 x 100.
+class PintorDePieza extends CustomPainter {
+  const PintorDePieza(this.pieza, this.contenido, {required this.tachada});
 
   final String pieza;
 
-  /// Lo que se ve en un cofre abierto. null = cofre cerrado: guarda x.
+  /// Lo que guarda un cofre o una bolsa. null = está cerrado: guarda x.
   final int? contenido;
   final bool tachada;
 
@@ -182,12 +187,46 @@ class _PintorDePieza extends CustomPainter {
         pintarFigura(canvas, ovalo(68, 14, 24, 12), const Color(0xFF7BC88F), 4);
       case 'cofre':
         _cofre(canvas);
+      case 'bolsa':
+        _bolsa(canvas);
     }
     if (tachada) {
       canvas
         ..drawLine(const Offset(8, 92), const Offset(92, 8), trazo(16)..color = Pinturas.blanco)
         ..drawLine(const Offset(8, 92), const Offset(92, 8), trazo(8));
     }
+  }
+
+  void _bolsa(Canvas canvas) {
+    const tela = Color(0xFFE9B872);
+    // El cuello, atado con una cinta.
+    pintarFigura(
+      canvas,
+      poligono([(34, 26), (26, 6), (42, 12), (50, 4), (58, 12), (74, 6), (66, 26)]),
+      tela,
+      4,
+    );
+    pintarFigura(
+      canvas,
+      Path()
+        ..moveTo(36, 28)
+        ..cubicTo(6, 44, -4, 94, 20, 95)
+        ..lineTo(80, 95)
+        ..cubicTo(104, 94, 94, 44, 64, 28)
+        ..close(),
+      tela,
+      4,
+    );
+    pintarFigura(canvas, caja(30, 22, 40, 10, 5), const Color(0xFFD9694A), 4);
+    pintarFigura(canvas, caja(22, 46, 56, 38, 12), Pinturas.blanco, 3);
+    final dentro = contenido == null ? 'x' : '$contenido'.replaceAll('-', '−');
+    pintarTexto(
+      canvas,
+      dentro,
+      Offset(50, contenido == null ? 62 : 65),
+      dentro.length > 2 ? 24 : 32,
+      color: contenido == null ? Pinturas.azul : Pinturas.marino,
+    );
   }
 
   void _cofre(Canvas canvas) {
@@ -220,7 +259,7 @@ class _PintorDePieza extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_PintorDePieza anterior) =>
+  bool shouldRepaint(PintorDePieza anterior) =>
       anterior.pieza != pieza || anterior.contenido != contenido || anterior.tachada != tachada;
 }
 

@@ -58,6 +58,9 @@ app/
 │   │   ├── resolver_ejercicio.dart  Opciones, pistas y resultado de un ejercicio
 │   │   ├── escena_de_historia.dart  Paisaje y personajes de una escena
 │   │   ├── cantidades.dart     Cofres, balanza y escala de una escena
+│   │   ├── operacion.dart      La operación de un ejercicio, dibujada: bolsas, recta o área
+│   │   ├── celebracion.dart    Papelitos al acertar y estrellas hacia la medalla
+│   │   ├── escribiendo.dart    La espera mientras la IA escribe la historia
 │   │   ├── trazos.dart         Trazos que comparten los dibujos
 │   │   ├── texto_con_x.dart    Pinta la x siempre de azul
 │   │   ├── carga.dart          Espera, error y volver a probar
@@ -94,6 +97,7 @@ app/
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
     ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
     ├── aventura_test.dart      Pruebas de las historias
+    ├── operacion_test.dart     Pruebas de los dibujos de las operaciones
     ├── ajustes_test.dart       Pruebas de la configuración y las traducciones
     ├── chat_test.dart          Pruebas del chat con Aristóteles
     └── reto_test.dart          Pruebas del reto de dracmas y la tienda

@@ -1,4 +1,6 @@
 // Prueba las historias con un backend de mentira: no necesita Docker.
+import 'dart:convert';
+
 import 'package:aristoteles/widgets/cantidades.dart';
 import 'package:aristoteles/widgets/escena_de_historia.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -169,5 +171,73 @@ void main() {
       await tocar(tester, n == 5 ? 'Ver el final' : 'Seguir la historia');
     }
     expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('mientras la IA escribe se espera, y si falla se puede reintentar', (tester) async {
+    // Sin animaciones: si no, la pluma no dejaría de moverse.
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final lista = BackendConHistoria();
+    var estado = 'escribiendo';
+    var escritas = 0;
+    await abrir(tester, (pedido) {
+      final respuesta = lista(pedido);
+      if (!pedido.url.path.startsWith('/historias/')) return respuesta;
+      return agregar(respuesta, {
+        'estado': estado,
+        'titulo': escritas == 0 ? null : 'El tesoro del puerto',
+        'total_escenas': 5,
+        'escenas': (jsonDecode(utf8.decode(respuesta.bodyBytes))['escenas'] as List)
+            .take(escritas)
+            .toList(),
+      });
+    }, token: 'abc');
+    int consultas() => pedidos.where((p) => p == 'GET /historias/9').length;
+    Future<void> esperar() async {
+      await tester.pump(const Duration(seconds: 3));
+      await tester.pumpAndSettle();
+    }
+
+    await abrirHistoria(tester);
+    expect(find.text('Aristóteles está escribiendo tu historia'), findsOneWidget);
+    await esperar();
+    expect(consultas(), 1);
+    escritas = 1;
+    await esperar();
+    expect(find.text('Escena 1 de 5'), findsOneWidget);
+    // Con la escena lista ya no se pregunta más.
+    await esperar();
+    expect(consultas(), 2);
+
+    await tocar(tester, '2');
+    await tocar(tester, 'Responder');
+    await tocar(tester, 'Seguir la historia');
+    expect(find.text('Aristóteles está escribiendo lo que sigue'), findsOneWidget);
+    estado = 'fallida';
+    await esperar();
+    expect(find.textContaining('no pudo escribir la historia'), findsOneWidget);
+    estado = 'lista';
+    escritas = 5;
+    await tocar(tester, 'Intentar otra vez');
+    expect(find.text('Escena 2 de 5'), findsOneWidget);
+  });
+
+  testWidgets('al salir mientras se escribe, se deja de preguntar', (tester) async {
+    tester.platformDispatcher.accessibilityFeaturesTestValue = const FakeAccessibilityFeatures(
+      disableAnimations: true,
+    );
+    addTearDown(tester.platformDispatcher.clearAccessibilityFeaturesTestValue);
+    final lista = BackendConHistoria();
+    await abrir(tester, (pedido) {
+      final respuesta = lista(pedido);
+      if (!pedido.url.path.startsWith('/historias/')) return respuesta;
+      return agregar(respuesta, {'estado': 'escribiendo', 'titulo': null, 'escenas': <Object>[]});
+    }, token: 'abc');
+    await abrirHistoria(tester);
+    await volver(tester);
+    await tester.pump(const Duration(seconds: 10));
+    expect(pedidos, isNot(contains('GET /historias/9')));
   });
 }

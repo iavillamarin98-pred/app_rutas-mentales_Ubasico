@@ -4,6 +4,7 @@ import '../servicios/avance.dart';
 import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
+import '../widgets/celebracion.dart';
 import '../widgets/fichas.dart';
 import '../widgets/resolver_ejercicio.dart';
 
@@ -23,6 +24,7 @@ class PantallaDeEjercicio extends StatefulWidget {
 
 class _PantallaDeEjercicioState extends State<PantallaDeEjercicio> {
   late Future<Map<String, dynamic>> _ejercicio = _pedir();
+  late int _resueltos = widget.isla.resueltos;
 
   Future<Map<String, dynamic>> _pedir() =>
       widget.sesion.api.pedirEjercicio(widget.isla.tema, cursoId: widget.cursoId);
@@ -46,6 +48,11 @@ class _PantallaDeEjercicioState extends State<PantallaDeEjercicio> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             FichasDeSaldo(widget.sesion),
+            // Las medallas son de la ruta propia, no de los cursos.
+            if (widget.cursoId == null) ...[
+              const SizedBox(height: 14),
+              CaminoALaMedalla(_resueltos),
+            ],
             const SizedBox(height: 20),
             Carga(
               pedido: _ejercicio,
@@ -60,6 +67,7 @@ class _PantallaDeEjercicioState extends State<PantallaDeEjercicio> {
                 key: ValueKey(ejercicio['id']),
                 seguir: tr('Otro ejercicio'),
                 alSeguir: _siguiente,
+                alResolver: () => setState(() => _resueltos++),
               ),
             ),
           ],

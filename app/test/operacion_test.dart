@@ -1,0 +1,154 @@
+// Prueba los dibujos de las operaciones con un backend de mentira.
+import 'package:aristoteles/widgets/operacion.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:http/http.dart' as http;
+import 'package:material_ui/material_ui.dart';
+
+import 'ayudas.dart';
+import 'ejercicio_test.dart' show BackendConEjercicio;
+
+Map<String, dynamic> bolsas(int cantidad, {int? contenido, bool resta = false}) => {
+  'cantidad': cantidad,
+  'pieza': 'bolsa',
+  'contenido': contenido,
+  'resta': resta,
+};
+Map<String, dynamic> manzanas(int cantidad, {bool resta = false}) => {
+  'cantidad': cantidad,
+  'pieza': 'manzana',
+  'contenido': null,
+  'resta': resta,
+};
+
+/// Uno de cada clase, con lo que se lee en voz alta.
+final dibujos = <String, (Map<String, dynamic>, String)>{
+  'ecuacion': (
+    {
+      'tipo': 'ecuacion',
+      'izquierda': [bolsas(2), bolsas(3)],
+      'derecha': [manzanas(15)],
+    },
+    '2 bolsas con x cada una más 3 bolsas con x cada una. Pesa igual que: 15 manzanas',
+  ),
+  'semejantes': (
+    {
+      'tipo': 'expresion',
+      'terminos': [bolsas(9), manzanas(10), bolsas(2, resta: true)],
+    },
+    '9 bolsas con x cada una más 10 manzanas menos 2 bolsas con x cada una',
+  ),
+  'valores': (
+    {
+      'tipo': 'expresion',
+      'terminos': [bolsas(3, contenido: 6), manzanas(1)],
+    },
+    '3 bolsas con 6 cada una más 1 manzana',
+  ),
+  'negativo': (
+    {
+      'tipo': 'expresion',
+      'terminos': [bolsas(3, contenido: -4)],
+    },
+    '3 bolsas con −4 cada una',
+  ),
+  'recta': ({'tipo': 'recta', 'inicio': -3, 'cambio': 4}, 'Empieza en −3. Avanza 4'),
+  'recta_larga': ({'tipo': 'recta', 'inicio': 12, 'cambio': -20}, 'Empieza en 12. Retrocede 20'),
+  'recta_sin_paso': (
+    {'tipo': 'recta', 'inicio': -3, 'cambio': null},
+    'Empieza en −3. ¿Hacia dónde vas?',
+  ),
+  'area': (
+    {
+      'tipo': 'area',
+      'ancho': ['3x', '2'],
+      'alto': ['6x'],
+      'celdas': null,
+    },
+    'Un rectángulo. Lados: 3x + 2 y 6x.',
+  ),
+  'factor': (
+    {
+      'tipo': 'area',
+      'ancho': null,
+      'alto': null,
+      'celdas': [
+        ['6x^2', '48x'],
+      ],
+    },
+    'Un rectángulo con estas partes: 6x^2, 48x. Faltan los lados.',
+  ),
+};
+
+/// El backend normal, pero con dibujo al pedir el ejercicio y al acertar.
+http.Response Function(http.Request) conDibujo(
+  Map<String, dynamic> dibujo, [
+  Map<String, dynamic>? resuelto,
+]) {
+  final normal = BackendConEjercicio();
+  return (pedido) {
+    final respuesta = normal(pedido);
+    final ruta = pedido.url.path;
+    if (ruta == '/ejercicios/siguiente') return agregar(respuesta, {'dibujo': dibujo});
+    if (ruta.endsWith('/respuesta')) {
+      final acerto = respuesta.body.contains('"correcto":true');
+      return agregar(respuesta, {'dibujo': acerto ? resuelto : null});
+    }
+    return respuesta;
+  };
+}
+
+void main() {
+  for (final MapEntry(key: nombre, value: (dibujo, descripcion)) in dibujos.entries) {
+    testWidgets('dibuja $nombre y cabe con letra muy grande', (tester) async {
+      tester.view.physicalSize = const Size(360, 640);
+      tester.view.devicePixelRatio = 1;
+      tester.platformDispatcher.textScaleFactorTestValue = 2;
+      addTearDown(tester.view.reset);
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await abrir(tester, conDibujo(dibujo), token: 'abc');
+      await tocar(tester, 'Enteros');
+      expect(find.bySemanticsLabel(descripcion), findsOneWidget);
+      expect(tester.takeException(), isNull);
+    });
+  }
+
+  testWidgets('las cantidades grandes se escriben en vez de dibujarse una por una', (tester) async {
+    final dibujo = {
+      'tipo': 'expresion',
+      'terminos': [manzanas(48)],
+    };
+    await abrir(tester, conDibujo(dibujo), token: 'abc');
+    await tocar(tester, 'Enteros');
+    expect(find.text('× 48'), findsOneWidget);
+  });
+
+  testWidgets('un dibujo desconocido no estorba', (tester) async {
+    await abrir(tester, conDibujo({'tipo': 'nuevo'}), token: 'abc');
+    await tocar(tester, 'Enteros');
+    expect(find.text('Responder'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('al acertar se abren las bolsas y sube la medalla', (tester) async {
+    final (ecuacion, _) = dibujos['ecuacion']!;
+    final abiertas = {
+      'tipo': 'ecuacion',
+      'izquierda': [bolsas(2, contenido: 3), bolsas(3, contenido: 3)],
+      'derecha': [manzanas(15)],
+    };
+    await abrir(tester, conDibujo(ecuacion, abiertas), token: 'abc');
+    await tocar(tester, 'Enteros');
+    expect(find.text('0 de 5 para tu medalla'), findsOneWidget);
+
+    await tocar(tester, '7');
+    await tocar(tester, 'Responder');
+    // Al fallar no aparece nada que delate la respuesta.
+    expect(find.byType(Operacion), findsNWidgets(1));
+    expect(find.text('0 de 5 para tu medalla'), findsOneWidget);
+
+    await tocar(tester, '-7');
+    await tocar(tester, 'Responder');
+    expect(find.text('Cada bolsa guarda 3 manzanas.'), findsOneWidget);
+    expect(find.text('1 de 5 para tu medalla'), findsOneWidget);
+  });
+}

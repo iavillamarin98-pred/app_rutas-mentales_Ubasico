@@ -7,10 +7,14 @@ import '../tema.dart';
 ///
 /// El backend escribe las fórmulas entre signos $, como "$x^2 - 9$". Aquí se ven como x² − 9.
 class TextoConX extends StatelessWidget {
-  const TextoConX(this.texto, {super.key, this.estilo});
+  const TextoConX(this.texto, {super.key, this.estilo, this.colorDeX, this.alineacion});
 
   final String texto;
   final TextStyle? estilo;
+
+  /// null = el azul del tema.
+  final Color? colorDeX;
+  final TextAlign? alineacion;
 
   /// Una x sola o pegada a un número (2x), pero no la de una palabra como "expresión".
   static final _x = RegExp(r'(?<!\p{L})x(?!\p{L})', unicode: true);
@@ -52,7 +56,7 @@ class TextoConX extends StatelessWidget {
         ..add(
           TextSpan(
             text: 'x',
-            style: TextStyle(color: Colores.azul, fontWeight: FontWeight.w800),
+            style: TextStyle(color: colorDeX ?? Colores.azul, fontWeight: FontWeight.w800),
           ),
         );
       desde = x.end;
@@ -61,6 +65,7 @@ class TextoConX extends StatelessWidget {
     return Text.rich(
       TextSpan(children: partes),
       style: estilo,
+      textAlign: alineacion,
       semanticsLabel: conFormulas ? texto.replaceAllMapped(_formula, (f) => _paraOir(f[1]!)) : null,
     );
   }

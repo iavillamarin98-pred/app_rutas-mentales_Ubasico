@@ -100,6 +100,12 @@ Future<void> escribir(WidgetTester tester, List<String> textos) async {
   }
 }
 
+/// La misma respuesta con más datos.
+http.Response agregar(http.Response respuesta, Map<String, dynamic> datos) => responder(
+  respuesta.statusCode,
+  {...jsonDecode(utf8.decode(respuesta.bodyBytes)) as Map<String, dynamic>, ...datos},
+);
+
 http.Response backendNormal(http.Request pedido) => switch (pedido.url.path) {
   '/yo' => responder(200, cuentaDeAna),
   '/yo/avance' => responder(200, [
