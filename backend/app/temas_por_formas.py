@@ -36,8 +36,12 @@ class TemaPorFormas:
     def _moldes(self) -> list[str]:
         return [forma.molde for formas in self.tipos.values() for forma in formas]
 
+    def buscar(self, expresion: str) -> tuple[str, dict]:
+        """El molde de una expresión y sus números."""
+        return separar(expresion, self._moldes)
+
     def _buscar(self, expresion: str) -> tuple[Forma, dict]:
-        molde, n = separar(expresion, self._moldes)
+        molde, n = self.buscar(expresion)
         formas = (forma for formas in self.tipos.values() for forma in formas)
         return next(forma for forma in formas if forma.molde == molde), n
 

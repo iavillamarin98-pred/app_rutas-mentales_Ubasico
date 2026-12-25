@@ -8,6 +8,7 @@ from pydantic import BaseModel
 from app.banco import TEMAS, generador
 from app.base_de_datos import Conexion
 from app.contenido import enunciado, solo_en_español
+from app.dibujo import dibujar
 from app.idiomas import Idioma, traducir
 from app.seguridad import EstudianteActual
 
@@ -136,6 +137,9 @@ def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict, idioma: str) -> 
         "tema": tema,
         "enunciado": enunciado(ejercicio | {"tema": tema}, idioma),
         "opciones": ejercicio["opciones"],
+        # Las escenas de Aventura ya traen su propio dibujo.
+        "dibujo": None if "paso" in ejercicio["parametros"]
+        else dibujar(tema, ejercicio["expresion"]),
         "pistas_usadas": ejercicio["pistas_usadas"],
         # El texto de las que ya pidió, por si cerró la app.
         "pistas_vistas": pistas[: ejercicio["pistas_usadas"]],

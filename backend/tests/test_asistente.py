@@ -21,7 +21,8 @@ def dice(monkeypatch):
     def preparar(*respuestas, tipo="matematicas"):
         def responder(instrucciones, mensaje, esquema, temperatura):
             pedidos.append(str(mensaje))
-            return {"tipo": tipo, "respuesta": respuestas[min(len(pedidos), len(respuestas)) - 1]}
+            texto = respuestas[min(len(pedidos), len(respuestas)) - 1]
+            return {"tipo": tipo, "respuesta": texto, "traduccion": texto}
         monkeypatch.setattr(ia, "pedir_json", responder)
         return pedidos
     return preparar
@@ -192,3 +193,15 @@ def test_la_frustracion_con_el_estudio_no_es_malestar(cliente, luna, dice, mensa
 def test_ante_la_duda_sale_el_mensaje_de_apoyo(cliente, luna, dice, mensaje):
     dice("Ánimo.", tipo="malestar")
     assert preguntar(cliente, luna, mensaje).json()["mensaje"] == asistente.RESPUESTA_MALESTAR
+
+
+def test_al_cambiar_de_idioma_no_se_ven_los_mensajes_viejos(cliente, luna, dice):
+    pedidos = dice("Una variable es una letra que guarda un número.",
+                   "Una ecuación es una igualdad con el número que buscas.",
+                   "An equation is like a balance.")  # la traducción de la anterior
+    preguntar(cliente, luna, "¿Qué es una variable?")
+    ingles = luna | {"Accept-Language": "en"}
+    r = preguntar(cliente, ingles, "¿Y una ecuación?").json()
+    assert "variable" not in pedidos[1]
+    assert r["mensaje"] == "An equation is like a balance."
+    assert len(ver(cliente, luna)) == 4  # el estudiante sigue viendo todo

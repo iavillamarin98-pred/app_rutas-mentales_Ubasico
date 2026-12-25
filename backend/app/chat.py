@@ -37,6 +37,7 @@ CATALOGO = {
     "valor en dos pasos": "tema Valores: calcular una expresión de dos operaciones cuando se conoce x, como 2x + 5 con x = 3",
     "ecuación de un paso": "tema Balanza: ecuaciones con una incógnita y una operación, como x + 5 = 12",
     "ecuación de dos pasos": "tema Balanza: ecuaciones con una incógnita y dos operaciones, como 2x + 5 = 11",
+    "ecuación con términos semejantes": "tema Balanza: ecuaciones donde primero se juntan las x, como 2x + 3x = 15",
     "sumar polinomios": "tema Polinomios: como (3x² + 2x) + (x² + 5x)",
     "restar polinomios": "tema Polinomios: como (5x² + 4x) - (2x² + x)",
     "monomio por polinomio": "tema Polinomios: multiplicar, como 3x(2x + 5)",

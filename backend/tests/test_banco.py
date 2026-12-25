@@ -144,10 +144,10 @@ def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monk
     monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
     monkeypatch.setattr(banco, "HISTORIAS_POR_REVISAR", 0)
     hilo = banco.Generador()  # no se arranca: se avanza paso a paso
-    for _ in range(52):
+    for _ in range(54):
         assert hilo._un_paso() == 0
     assert hilo._un_paso() > 0
-    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 26
+    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 27
     # Un pedido urgente genera uno más aunque la reserva esté llena.
     hilo.pedir_mas([plantilla(bd, "resta")["id"]])
     assert hilo._un_paso() == 0
@@ -181,7 +181,7 @@ def test_no_se_envia_la_respuesta(cliente, bd, ia_falsa):
     assert respuesta.status_code == 201
     assert set(respuesta.json()) == {
         "id", "tema", "enunciado", "opciones", "pistas_usadas",
-        "pistas_vistas", "pistas_en_total", "sin_tiempo",
+        "pistas_vistas", "pistas_en_total", "sin_tiempo", "dibujo",
     }
 
 

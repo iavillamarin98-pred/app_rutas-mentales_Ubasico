@@ -8,6 +8,7 @@ from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
 from app.contenido import explicacion
+from app.dibujo import dibujar
 from app.idiomas import Idioma, traducir
 from app.retos import anotar_en_el_bloque
 from app.seguridad import EstudianteActual
@@ -114,6 +115,9 @@ def responder(
         ),
         # La explicación incluye el resultado: solo se envía al acertar.
         "explicacion": explicacion(asignacion, idioma) if correcto else None,
+        # Al acertar, el mismo dibujo con las bolsas abiertas, para ver por qué funciona.
+        "dibujo": dibujar(asignacion["tema"], asignacion["expresion"], resuelto=True)
+        if correcto and "paso" not in asignacion["parametros"] else None,
         "cambio_de_dracmas": cambio,
         "dracmas": saldo["dracmas"] + cambio,
         "racha": racha,

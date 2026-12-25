@@ -15,7 +15,7 @@ from pydantic import BaseModel, StringConstraints
 from app import ia
 from app.base_de_datos import Conexion
 from app.contenido import enunciado
-from app.idiomas import NOMBRES, Idioma, traducir
+from app.idiomas import NOMBRES, Idioma, parece_otro_idioma, traducir
 from app.islas import GRADOS
 from app.seguridad import EstudianteActual
 from app.verificador import calcular, normalizar, numeros, numeros_en_tres_idiomas
@@ -56,6 +56,10 @@ ESQUEMA = {
         "respuesta": {"type": "string"},
     },
     "required": ["tipo", "respuesta"],
+}
+
+ESQUEMA_DE_TRADUCCION = {
+    "type": "object", "properties": {"traduccion": {"type": "string"}}, "required": ["traduccion"],
 }
 
 RESPUESTA_MALESTAR = (
@@ -161,7 +165,7 @@ def preguntar(
     _exigir_calma(conexion, estudiante["id"])
     if GRACIAS.fullmatch(texto):
         mensaje = traducir(RESPUESTA_GRACIAS, idioma)
-        _guardar(conexion, estudiante["id"], datos.mensaje, mensaje)
+        _guardar(conexion, estudiante["id"], datos.mensaje, mensaje, idioma)
         return {"tipo": "saludo", "mensaje": mensaje}
     ejercicio = _ejercicio_de(conexion, estudiante["id"], datos, idioma)
     try:
@@ -169,7 +173,7 @@ def preguntar(
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(503, "Aristóteles no pudo responder. Prueba otra vez en un momento.")
     if tipo != "malestar":
-        _guardar(conexion, estudiante["id"], datos.mensaje, mensaje)
+        _guardar(conexion, estudiante["id"], datos.mensaje, mensaje, idioma)
     return {"tipo": tipo, "mensaje": mensaje}
 
 
@@ -241,8 +245,8 @@ def _responder(
     ).fetchone()["grado"]
     anteriores = conexion.execute(
         """SELECT autor, texto FROM mensajes_asistente
-            WHERE estudiante_id = %s ORDER BY id DESC LIMIT %s""",
-        (estudiante_id, MENSAJES_DE_CONTEXTO),
+            WHERE estudiante_id = %s AND idioma = %s ORDER BY id DESC LIMIT %s""",
+        (estudiante_id, idioma, MENSAJES_DE_CONTEXTO),
     ).fetchall()
     return contestar(GRADOS[grado], anteriores[::-1], pregunta, ejercicio, idioma)
 
@@ -273,8 +277,12 @@ def contestar(
             return tipo, traducir(RESPUESTA_OTRO, idioma)
         if tipo != "saludo":
             mensaje = SALUDO.sub("", mensaje) or mensaje
+        if parece_otro_idioma(mensaje, idioma):
+            # A veces insiste en el idioma de la pregunta. Traducir sí lo hace siempre bien.
+            mensaje = _traducir_con_ia(mensaje, idioma)
         mensaje = _con_mayusculas(mensaje, idioma)
         if (mensaje and len(mensaje) <= 600 and normalizar(mensaje) not in ya_dichas
+                and not parece_otro_idioma(mensaje, idioma)
                 and not (ejercicio and _revela(mensaje, pregunta, ejercicio))
                 and not _tiene_cuentas_malas(mensaje)):
             return tipo, mensaje
@@ -282,6 +290,14 @@ def contestar(
         cuenta = _cuenta_resuelta(pregunta)
         return "matematicas", f"{cuenta}." if cuenta else traducir(RESPUESTA_NO_ENTENDI, idioma)
     return "matematicas", traducir(RESPUESTA_SIN_RESULTADO, idioma)
+
+
+def _traducir_con_ia(mensaje: str, idioma: str) -> str:
+    dada = ia.pedir_json(
+        f"Traduce el texto a {NOMBRES[idioma]}. No agregues nada. {RECORDATORIO[idioma]}",
+        mensaje, ESQUEMA_DE_TRADUCCION, temperatura=0,
+    )
+    return " ".join(dada["traduccion"].split())
 
 
 def _con_mayusculas(mensaje: str, idioma: str) -> str:
@@ -295,6 +311,13 @@ def _con_mayusculas(mensaje: str, idioma: str) -> str:
 SALUDO = re.compile(r"^[¡!]?(hola|hello|hi|olá|oi)\b[^.!?]{0,20}[.!,]\s*", re.IGNORECASE)
 
 
+RECORDATORIO = {
+    "es": "Responde solo en español.",
+    "en": "Answer only in English, even if the question is in another language.",
+    "pt": "Responda só em português do Brasil, mesmo que a pergunta esteja em outro idioma.",
+}
+
+
 def _con_notas(pregunta: str, ejercicio: dict | None, idioma: str) -> str:
     """La pregunta con lo que la IA necesita saber. El resultado de un ejercicio no se le da."""
     notas = [f"Escribe en {NOMBRES[idioma]}."]
@@ -305,7 +328,8 @@ def _con_notas(pregunta: str, ejercicio: dict | None, idioma: str) -> str:
     elif cuenta := _cuenta_resuelta(pregunta):
         # Python hace la cuenta: la IA solo la explica.
         notas.append(f"Cuenta ya comprobada: {cuenta}.")
-    return f"{pregunta}\n\n(Nota de la app: {' '.join(notas)})"
+    # Va al final y en ese idioma: es lo que más respeta el modelo.
+    return f"{pregunta}\n\n(Nota de la app: {' '.join(notas)})\n{RECORDATORIO[idioma]}"
 
 
 def _es_otra_cuenta(pregunta: str, pendientes: list[dict]) -> bool:
@@ -385,12 +409,13 @@ def _calcular(operacion: str) -> int | None:
 
 
 def _guardar(
-    conexion: psycopg.Connection, estudiante_id: int, pregunta: str, respuesta: str
+    conexion: psycopg.Connection, estudiante_id: int, pregunta: str, respuesta: str, idioma: str
 ) -> None:
     for autor, texto in (("estudiante", pregunta), ("aristoteles", respuesta)):
         conexion.execute(
-            "INSERT INTO mensajes_asistente (estudiante_id, autor, texto) VALUES (%s, %s, %s)",
-            (estudiante_id, autor, texto),
+            """INSERT INTO mensajes_asistente (estudiante_id, autor, texto, idioma)
+               VALUES (%s, %s, %s, %s)""",
+            (estudiante_id, autor, texto, idioma),
         )
     conexion.execute(
         """DELETE FROM mensajes_asistente WHERE estudiante_id = %(id)s AND id NOT IN (

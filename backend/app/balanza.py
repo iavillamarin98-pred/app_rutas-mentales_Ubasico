@@ -9,12 +9,21 @@ REGLA_DE_RESPUESTA = '"respuesta": el valor de x, un número entero. No lo digas
 FORMAS = {
     1: ["x + {b} = {c}", "x - {b} = {c}", "{a}*x = {c}"],
     2: ["{a}*x + {b} = {c}", "{a}*x - {b} = {c}"],
+    3: ["{a}*x + {b}*x = {c}", "{a}*x - {b}*x = {c}"],  # primero se juntan las x
 }
-TODAS = FORMAS[2] + FORMAS[1]
+TODAS = FORMAS[3] + FORMAS[2] + FORMAS[1]
 
 
 def expresiones_posibles(parametros: dict) -> list[str]:
     """Primero elige x y después calcula el otro lado: así x siempre es entero."""
+    if parametros["pasos"] == 3:
+        return [
+            forma.format(a=a, b=b, c=x * (a - b if "-" in forma else a + b))
+            for forma in FORMAS[3] for a in range(2, 9) for b in range(2, 7)
+            # Al restar deben quedar al menos 2 x: con una sola ya estaría resuelta.
+            if "-" not in forma or a - b >= 2
+            for x in range(1, parametros["maximo"] + 1)
+        ]
     expresiones = []
     for forma in FORMAS[parametros["pasos"]]:
         for a in range(2, 11) if "{a}" in forma else [1]:
@@ -32,9 +41,8 @@ def elegir(libres: list[str]) -> str:
 
 def nivel(expresion: str, parametros: dict) -> int:
     """Fácil: sin restas y con x en la mitad baja del rango."""
-    _, n = separar(expresion, TODAS)
     signo = -1 if " - " in expresion else 1
-    x = (n["c"] - signo * n.get("b", 0)) // n.get("a", 1)
+    x = resolver_ecuacion(expresion)
     return 1 if signo == 1 and 2 * x <= parametros["maximo"] else 2
 
 
@@ -60,6 +68,10 @@ def crear_opciones(expresion: str, respuesta: str) -> list[str]:
     forma, n = separar(expresion, TODAS)
     a, b, c = n.get("a", 1), n.get("b", 0), n["c"]
     signo = -1 if " - " in forma else 1
+    if forma in FORMAS[3]:
+        juntas = a + signo * b
+        # No dividir, restar en vez de dividir, dividir solo para uno, cambiar la operación.
+        return opciones_numericas(int(respuesta), [c, c - juntas, c // a, juntas])
     confusiones = []
     if b:
         confusiones += [c + signo * b, c]        # no hacer lo contrario, olvidar el número

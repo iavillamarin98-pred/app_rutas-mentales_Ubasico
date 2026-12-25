@@ -18,7 +18,7 @@ TEMAS = {
 def test_todo_lo_que_puede_salir_es_valido(cliente, bd, nombre):
     tema = TEMAS[nombre]
     filas = bd.execute("SELECT * FROM plantillas WHERE tema = %s", (nombre,)).fetchall()
-    assert len(filas) == 2
+    assert len(filas) >= 2
     azar = random.Random(1)
     for fila in filas:
         parametros = fila["parametros"]

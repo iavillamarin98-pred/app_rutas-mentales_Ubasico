@@ -21,6 +21,7 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 10.º |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
+| 19 | Dibujo de cada operación | Hecha |
 | 18 | Español, inglés y portugués | Hecha; faltan las historias y que alguien revise las traducciones |
 
 ## Parte 1: cuentas e inicio de sesión
@@ -358,6 +359,21 @@ todo sale en español.
 
 `tests/test_idiomas.py` avisa si falta traducir algún texto. Las traducciones, sobre todo las de
 seguridad, las debe revisar una persona que domine cada idioma.
+
+## Parte 19: el dibujo de cada operación
+
+`app/dibujo.py` convierte la expresión del ejercicio en datos que la app dibuja. x es cuántas
+manzanas guarda cada bolsa: en `2x + 3x = 15` hay 2 bolsas y 3 bolsas de un lado, y 15 manzanas del
+otro. Al acertar llega el mismo dibujo con las bolsas abiertas.
+
+| Tipo | Se usa en |
+| --- | --- |
+| `expresion` | Términos semejantes, Valores y multiplicación de enteros |
+| `ecuacion` | Balanza |
+| `recta` | Suma y resta de enteros |
+| `area` | Multiplicar polinomios, cuadrado de una suma y factor común |
+
+Si una operación no tiene un dibujo que ayude, `dibujo` es `null`.
 
 ## Probarlo
 

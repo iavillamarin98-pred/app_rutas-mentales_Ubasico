@@ -350,6 +350,19 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
         "First remove the number that is alone. Then divide by the number that multiplies the x.",
         "Primeiro se tira o número que está sozinho. Depois se divide pelo número que multiplica o x."),
 
+    "Cada x es una bolsa con la misma cantidad adentro.": (
+        "Each x is a bag with the same amount inside.",
+        "Cada x é uma sacola com a mesma quantidade dentro."),
+    "Primero junta las bolsas: ¿cuántas x hay en total?": (
+        "First put the bags together: how many x are there in total?",
+        "Primeiro junte as sacolas: quantos x há no total?"),
+    "Después reparte el número del otro lado entre todas las bolsas.": (
+        "Then share the number on the other side among all the bags.",
+        "Depois reparta o número do outro lado entre todas as sacolas."),
+    "Primero se juntan los términos con x. Después se divide para el número que multiplica a la x.": (
+        "First combine the terms with x. Then divide by the number that multiplies the x.",
+        "Primeiro se juntam os termos com x. Depois se divide pelo número que multiplica o x."),
+
     # ---------- Polinomios ----------
     "Al sumar, puedes quitar los paréntesis sin cambiar ningún signo.": (
         "When adding, you can remove the parentheses without changing any sign.",

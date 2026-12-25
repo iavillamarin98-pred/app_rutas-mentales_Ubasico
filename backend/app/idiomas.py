@@ -3,6 +3,7 @@
 La app indica el idioma en cada petición con la cabecera Accept-Language: es, en o pt.
 """
 
+import re
 from typing import Annotated
 
 from fastapi import Depends, Header
@@ -10,7 +11,7 @@ from fastapi import Depends, Header
 from app.traducciones import TRADUCCIONES
 
 IDIOMAS = ("es", "en", "pt")
-NOMBRES = {"es": "español", "en": "inglés", "pt": "portugués de Brasil"}
+NOMBRES = {"es": "español", "en": "inglés", "pt": "portugués de Brasil, tratándolo de você"}
 
 
 def elegir_idioma(cabecera: str | None) -> str:
@@ -24,6 +25,24 @@ def _idioma(accept_language: Annotated[str | None, Header()] = None) -> str:
 
 
 Idioma = Annotated[str, Depends(_idioma)]
+
+
+# Palabras que solo existen en uno de los tres.
+_PROPIAS = {
+    "es": "el los las una es que y con por eso son está también número qué cómo hay del tienes "
+          "puedes dos tres cuatro vamos hola",
+    "en": "the is are an and of that you with number it this what how to in can let we hello",
+    "pt": "é uma um os não você com são está também número que e do da dois três quatro ou como "
+          "vamos olá em isso mais",
+}
+_PROPIAS = {idioma: set(palabras.split()) for idioma, palabras in _PROPIAS.items()}
+
+
+def parece_otro_idioma(texto: str, idioma: str) -> bool:
+    """Compara cuántas palabras propias de cada idioma tiene. En caso de empate, se acepta."""
+    palabras = re.findall(r"[a-záéíóúñãõâêôç]+", texto.lower())
+    puntos = {i: sum(p in propias for p in palabras) for i, propias in _PROPIAS.items()}
+    return max(puntos.values()) > puntos[idioma] + 1
 
 
 def traducir(texto: str, idioma: str, **datos) -> str:
