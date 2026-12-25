@@ -5,10 +5,10 @@ expresión es la misma que comprobó SymPy: así no se traduce nada que pueda sa
 """
 
 from app import enteros
+from app.aventura import MODULOS
 from app.formas import para_mostrar
 from app.idiomas import traducir
 from app.lenguaje_algebraico import frase
-from app.temas_por_formas import en_latex
 
 PREGUNTAS = {
     "enteros": ("What is {e}?", "Quanto é {e}?"),
@@ -19,6 +19,8 @@ PREGUNTAS = {
     "balanza": ("What is the value of x in {e}?", "Qual é o valor de x em {e}?"),
     "polinomios": ("How do you simplify {e}?", "Como se simplifica {e}?"),
     "productos_notables": ("How do you expand {e}?", "Como se desenvolve {e}?"),
+    "sistemas": ("What are the values of x and y if {e}?", "Quanto valem x e y se {e}?"),
+    "cuadraticas": ("Which values of x satisfy {e}?", "Que valores de x cumprem {e}?"),
     "factorizacion": ("How do you factor {e}?", "Como se fatora {e}?"),
 }
 
@@ -30,7 +32,7 @@ def _expresion_visible(tema: str, expresion: str, idioma: str) -> str:
         return frase(expresion, idioma)
     if tema in ("terminos_semejantes", "valores", "balanza"):
         return para_mostrar(expresion.split(" ; ")[0])
-    return en_latex(expresion)
+    return MODULOS[tema].ver_expresion(expresion)
 
 
 def enunciado(ejercicio: dict, idioma: str) -> str:

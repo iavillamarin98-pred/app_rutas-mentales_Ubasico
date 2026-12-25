@@ -469,4 +469,78 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "Se buscan dos números que multiplicados den el último y sumados den el del medio.": (
         "Look for two numbers that multiply to give the last one and add up to the middle one.",
         "Procuram-se dois números que multiplicados deem o último e somados deem o do meio."),
+
+    # ---------- 10.º EGB ----------
+    "Hay dos números escondidos: x e y. Deben cumplir las dos ecuaciones.": (
+        "There are two hidden numbers: x and y. They must work in both equations.",
+        "Há dois números escondidos: x e y. Eles devem cumprir as duas equações."),
+    "Suma las dos ecuaciones: la y se cancela y queda solo x.": (
+        "Add the two equations: the y cancels out and only x is left.",
+        "Some as duas equações: o y se cancela e fica só x."),
+    "Cuando sepas x, ponla en la primera ecuación para encontrar y.": (
+        "When you know x, put it in the first equation to find y.",
+        "Quando souber x, coloque-o na primeira equação para encontrar y."),
+    "Al sumar las dos ecuaciones, la y se cancela. Después se busca y con el valor de x.": (
+        "When you add the two equations, the y cancels out. Then find y with the value of x.",
+        "Ao somar as duas equações, o y se cancela. Depois se encontra y com o valor de x."),
+    "La primera ecuación ya te dice a qué es igual y.": (
+        "The first equation already tells you what y equals.",
+        "A primeira equação já diz a que y é igual."),
+    "En la segunda ecuación, cambia la y por eso mismo. Así solo queda x.": (
+        "In the second equation, replace y with that. Now only x is left.",
+        "Na segunda equação, troque o y por isso. Assim só fica x."),
+    "Cuando sepas x, vuelve a la primera ecuación para encontrar y.": (
+        "When you know x, go back to the first equation to find y.",
+        "Quando souber x, volte à primeira equação para encontrar y."),
+    "Se cambia la y por lo que vale en la primera ecuación. Así queda una ecuación solo con x.": (
+        "Replace y with what it equals in the first equation. That leaves an equation with only x.",
+        "Troca-se o y pelo que vale na primeira equação. Assim fica uma equação só com x."),
+    "Mira la parte con y en las dos ecuaciones.": (
+        "Look at the part with y in both equations.",
+        "Olhe a parte com y nas duas equações."),
+    "Suma o resta las dos ecuaciones para que la y desaparezca.": (
+        "Add or subtract the two equations to make the y disappear.",
+        "Some ou subtraia as duas equações para que o y desapareça."),
+    "Cuando sepas x, ponla en una ecuación para encontrar y.": (
+        "When you know x, put it in one equation to find y.",
+        "Quando souber x, coloque-o em uma equação para encontrar y."),
+    "Se suman o se restan las ecuaciones para que la y desaparezca. Después se busca y.": (
+        "Add or subtract the equations to make the y disappear. Then find y.",
+        "Somam-se ou subtraem-se as equações para que o y desapareça. Depois se encontra y."),
+    "Deja $x^2$ solo en un lado.": (
+        "Leave $x^2$ alone on one side.",
+        "Deixe $x^2$ sozinho em um lado."),
+    "Busca un número que multiplicado por sí mismo dé ese resultado.": (
+        "Look for a number that gives that result when multiplied by itself.",
+        "Procure um número que multiplicado por ele mesmo dê esse resultado."),
+    "Hay dos respuestas: una positiva y una negativa, porque menos por menos es más.": (
+        "There are two answers: one positive and one negative, because minus times minus is plus.",
+        "Há duas respostas: uma positiva e uma negativa, porque menos vezes menos é mais."),
+    "Se busca la raíz cuadrada. Hay dos soluciones: una positiva y una negativa.": (
+        "Find the square root. There are two solutions: one positive and one negative.",
+        "Procura-se a raiz quadrada. Há duas soluções: uma positiva e uma negativa."),
+    "Los dos términos tienen $x$. Sácala fuera de un paréntesis.": (
+        "Both terms have $x$. Take it outside the parentheses.",
+        "Os dois termos têm $x$. Coloque-o para fora de um parêntese."),
+    "Si una multiplicación da cero, una de sus partes es cero.": (
+        "If a multiplication gives zero, one of its parts is zero.",
+        "Se uma multiplicação dá zero, uma das partes é zero."),
+    "Una respuesta es cero. Para la otra, pregúntate cuándo el paréntesis vale cero.": (
+        "One answer is zero. For the other, ask yourself when the parentheses equal zero.",
+        "Uma resposta é zero. Para a outra, pergunte-se quando o parêntese vale zero."),
+    "Se saca la x como factor común. Una solución es cero y la otra hace cero el paréntesis.": (
+        "Take out x as a common factor. One solution is zero and the other makes the parentheses zero.",
+        "Coloca-se o x como fator comum. Uma solução é zero e a outra faz o parêntese valer zero."),
+    "Busca dos números que multiplicados den el último número y sumados den el del medio.": (
+        "Look for two numbers that multiply to give the last number and add up to the middle one.",
+        "Procure dois números que multiplicados deem o último número e somados deem o do meio."),
+    "Escribe la ecuación como dos paréntesis que se multiplican.": (
+        "Write the equation as two parentheses multiplied together.",
+        "Escreva a equação como dois parênteses que se multiplicam."),
+    "Cada respuesta hace cero un paréntesis: por eso cambia de signo.": (
+        "Each answer makes one of the parentheses zero: that is why the sign changes.",
+        "Cada resposta faz um parêntese valer zero: por isso o sinal muda."),
+    "Se factoriza en dos paréntesis. Cada solución hace que un paréntesis valga cero.": (
+        "Factor into two parentheses. Each solution makes one of the parentheses equal zero.",
+        "Fatora-se em dois parênteses. Cada solução faz um parêntese valer zero."),
 }

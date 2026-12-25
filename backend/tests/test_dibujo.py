@@ -69,6 +69,13 @@ def test_todos_los_dibujos_valen_lo_mismo_que_su_expresion(cliente, bd):
                 assert all(t["contenido"] is None for t in antes["izquierda"])
             elif antes["tipo"] == "recta":
                 assert despues["inicio"] + despues["cambio"] == calcular(expresion)
+            elif antes["tipo"] == "sistema":
+                for ecuacion in despues["ecuaciones"]:
+                    lados = [sum((-1 if t["resta"] else 1) * t["cantidad"] * (t["contenido"] or 1)
+                                 for t in ecuacion[lado]) for lado in ("izquierda", "derecha")]
+                    assert lados[0] == lados[1]
+            elif tema == "cuadraticas":
+                assert int(despues["ancho"][0]) ** 2 == int(despues["celdas"][0][0])
             elif antes["tipo"] == "area":
                 partes = [c for fila_ in despues["celdas"] for c in fila_]
                 lados = [" + ".join(despues[lado]) for lado in ("ancho", "alto")]

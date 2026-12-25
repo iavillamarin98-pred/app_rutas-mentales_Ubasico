@@ -47,6 +47,12 @@ CATALOGO = {
     "factor común": "tema Factorización: como 3x + 6",
     "diferencia de cuadrados": "tema Factorización: como x² - 9",
     "trinomio": "tema Factorización: como x² + 5x + 6",
+    "sistema con suma y resta": "tema Sistemas de ecuaciones: como x + y = 8, x - y = 2",
+    "sistema con una letra despejada": "tema Sistemas de ecuaciones, por sustitución: como y = 2x, x + y = 9",
+    "sistema por reducción": "tema Sistemas de ecuaciones, por reducción: como 3x + y = 11, x + y = 5",
+    "cuadrática sencilla": "tema Ecuaciones cuadráticas: como x² = 25",
+    "cuadrática con factor común": "tema Ecuaciones cuadráticas: como x² + 5x = 0",
+    "cuadrática completa": "tema Ecuaciones cuadráticas: como x² - 5x + 6 = 0",
 }
 
 MINIMO, MAXIMO = 5, 50
@@ -55,6 +61,9 @@ MAXIMO_POR_TIPO = {
     "juntar x con un número": 30, "sumar polinomios": 10, "restar polinomios": 10,
     "monomio por polinomio": 12, "factor común": 12, "diferencia de cuadrados": 20, "trinomio": 15,
     "cuadrado de una suma": 20, "cuadrado de una resta": 20, "suma por diferencia": 20,
+    "sistema con suma y resta": 20, "sistema con una letra despejada": 20,
+    "sistema por reducción": 12, "cuadrática sencilla": 20, "cuadrática con factor común": 20,
+    "cuadrática completa": 12,
 }
 MENSAJES_DE_CONTEXTO = 6
 EJEMPLOS = 3
@@ -70,7 +79,7 @@ Reglas:
 - "maximo": el número más grande que pide el tutor. 0 si no lo dice.
 - "contexto": solo para "problema", de qué tratan las historias, en pocas palabras. Vacío si no lo dice.
 - "no_disponible": la parte del pedido que ningún tipo de la lista cubre, en pocas palabras.
-  Por ejemplo: dos incógnitas, fracciones, geometría. Vacío si todo se puede."""
+  Por ejemplo: fracciones, geometría, derivadas. Vacío si todo se puede."""
 
 ESQUEMA = {
     "type": "object",
@@ -213,7 +222,7 @@ def _redactar(propuestas: list[dict], no_disponible: str) -> str:
         partes.append(
             "Puedo crear operaciones con enteros, historias, frases en lenguaje algebraico, "
             "términos semejantes, valores de x, ecuaciones con una incógnita, polinomios, "
-            "productos notables y factorización. ¿Qué necesitas?"
+            "productos notables, factorización, sistemas y ecuaciones cuadráticas. ¿Qué necesitas?"
         )
     return " ".join(partes)
 

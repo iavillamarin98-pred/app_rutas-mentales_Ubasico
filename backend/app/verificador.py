@@ -5,7 +5,7 @@ import re
 from sympy import Symbol, expand, solve
 from sympy.parsing.sympy_parser import parse_expr
 
-X = Symbol("x")
+X, Y = Symbol("x"), Symbol("y")
 
 # La IA a veces escribe símbolos bonitos; SymPy necesita los de programación.
 CAMBIOS = {"−": "-", "–": "-", "×": "*", "·": "*", "÷": "/", ":": "/", "[": "(", "]": ")"}
@@ -91,19 +91,37 @@ def equivalentes(una: str, otra: str) -> bool:
     return expand(_leer_expresion(una) - _leer_expresion(otra)) == 0
 
 
-def _leer_expresion(texto: str):
+def raices(ecuacion: str) -> set[int]:
+    """Las soluciones de 'x^2 - 5*x + 6 = 0'. Falla si alguna no es entera."""
+    izquierda, derecha = ecuacion.split("=")
+    return {_entero(n) for n in solve(_leer_expresion(izquierda) - _leer_expresion(derecha), X)}
+
+
+def resolver_sistema(sistema: str) -> dict[str, int]:
+    """'x + y = 8 ; x - y = 2' -> {'x': 5, 'y': 3}. Falla si no hay una única solución."""
+    ecuaciones = []
+    for ecuacion in sistema.split(" ; "):
+        izquierda, derecha = ecuacion.split("=")
+        ecuaciones.append(_leer_expresion(izquierda, "xy") - _leer_expresion(derecha, "xy"))
+    soluciones = solve(ecuaciones, [X, Y], dict=True)
+    if len(soluciones) != 1 or set(soluciones[0]) != {X, Y}:
+        raise ValueError("el sistema no tiene una única solución")
+    return {"x": _entero(soluciones[0][X]), "y": _entero(soluciones[0][Y])}
+
+
+def _leer_expresion(texto: str, letras: str = "x"):
     for viejo, nuevo in CAMBIOS.items():
         texto = texto.replace(viejo, nuevo)
     # Igual que en calcular(): se filtra ANTES de que parse_expr lo ejecute.
     # Los exponentes van con ^ y solo de 2 a 4: uno enorme bloquearía el servidor.
-    if (not re.fullmatch(r"[0-9x+\-*/^() ]{1,60}", texto) or "**" in texto or "//" in texto
+    if (not re.fullmatch(rf"[0-9{letras}+\-*/^() ]{{1,60}}", texto) or "**" in texto or "//" in texto
             or re.search(r"\^(?![2-4](?![\d^]))", texto)):
         raise ValueError("expresión no permitida")
     texto = texto.replace("^", "**")
     # 2x -> 2*x, 2(x + 1) -> 2*(x + 1), x(x + 1) -> x*(x + 1)
-    texto = re.sub(r"(?<=[0-9)x])\s*(?=[x(])", "*", texto)
+    texto = re.sub(rf"(?<=[0-9){letras}])\s*(?=[{letras}(])", "*", texto)
     try:
-        return parse_expr(texto, local_dict={"x": X})
+        return parse_expr(texto, local_dict={"x": X, "y": Y})
     except Exception as error:
         raise ValueError("expresión mal escrita") from error
 

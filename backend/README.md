@@ -18,9 +18,10 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
-| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas desde 10.º |
+| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas de bachillerato |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
+| 20 | Temas de 10.º EGB | Hecha; plantillas provisionales |
 | 19 | Dibujo de cada operación | Hecha |
 | 18 | Español, inglés y portugués | Hecha; faltan las historias y que alguien revise las traducciones |
 
@@ -376,6 +377,15 @@ otro. Al acertar llega el mismo dibujo con las bolsas abiertas.
 | `area` | Multiplicar polinomios, cuadrado de una suma y factor común |
 
 Si una operación no tiene un dibujo que ayude, `dibujo` es `null`.
+
+## Parte 20: temas de 10.º EGB
+
+Sistemas de dos ecuaciones y ecuaciones cuadráticas, en `app/temas_de_10.py` y
+`app/migraciones/022_temas_de_10.sql`. Python elige primero la solución, que siempre es entera, y
+arma la ecuación. SymPy la resuelve por su cuenta y comprueba que solo una opción sea correcta.
+
+Un sistema se dibuja como dos balanzas, con bolsas para x y cajas para y. `x^2 = 25` se dibuja como
+un cuadrado de área 25.
 
 ## Probarlo
 

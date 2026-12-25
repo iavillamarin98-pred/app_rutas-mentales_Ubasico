@@ -373,6 +373,10 @@ def _revela(mensaje: str, pregunta: str, ejercicio: dict | None) -> bool:
 
 
 def _dice(mensaje: str, resultado: str, visibles: set[int]) -> bool:
+    # "x = 5, y = 3": tampoco puede decir uno solo de los valores.
+    valores = re.findall(r"[xy] = (-?\d+)", resultado)
+    if valores:
+        return any(_dice(mensaje, valor, visibles) for valor in valores)
     if not re.fullmatch(r"-?\d+", resultado):
         # Sin los signos $ de las fórmulas: la IA puede escribirla con o sin ellos.
         return normalizar(resultado).strip("$") in normalizar(mensaje.replace("²", "^2"))

@@ -1,8 +1,8 @@
 """Temas desde 9.º: cada tipo de ejercicio es una lista de moldes con su solución.
 
-Python elige los números y escribe la solución; SymPy comprueba que equivalga a la expresión;
+Python elige los números y escribe la solución; SymPy la comprueba;
 la IA redacta la pregunta. Lo que lleva potencias se muestra en LaTeX, entre signos $.
-Para agregar un tema basta otro diccionario de tipos y un TemaPorFormas.
+Para agregar un tema basta otro TemaPorFormas, como los de temas_de_10.py.
 """
 
 from collections.abc import Callable
@@ -22,11 +22,26 @@ class Forma:
     confusiones: Callable[..., list[str]]           # errores comunes
 
 
+def en_latex(expresion: str) -> str:
+    """'3*x^2 + 5*x' -> '$3x^2 + 5x$'. Los exponentes son de una cifra."""
+    return f"${para_mostrar(expresion)}$"
+
+
+def _igualdad(expresion: str, solucion: str) -> str:
+    return en_latex(f"{expresion} = {solucion}")
+
+
 @dataclass(frozen=True)
 class TemaPorFormas:
     tipos: dict[str, list[Forma]]
-    verbo: str              # "factoriza": va en la pregunta
+    pregunta: str           # el ejemplo que ve la IA: "¿Cómo se factoriza (expresión)?"
     raiz: str               # "factoriz": debe aparecer en lo que escribe la IA
+    # Lo que cambia cuando la solución no es otra expresión, como en una ecuación.
+    comprobar: Callable[[str, str], bool] = equivalentes    # ¿SymPy acepta (solución, expresión)?
+    iguales: Callable[[str, str], bool] = equivalentes      # ¿dos opciones dicen lo mismo?
+    ver_expresion: Callable[[str], str] = en_latex
+    ver_respuesta: Callable[[str], str] = en_latex
+    cierre: Callable[[str, str], str] = _igualdad           # el final de la explicación
 
     # La respuesta no se le pide a la IA: la pone Python y la comprueba SymPy.
     RESPUESTA_DE_LA_IA = None
@@ -62,39 +77,37 @@ class TemaPorFormas:
 
     def mensaje(self, expresion: str, parametros: dict) -> str:
         return (
-            f"Expresión: {en_latex(expresion)}\n"
+            f"Expresión: {self.ver_expresion(expresion)}\n"
             "El enunciado es una sola pregunta que contiene la expresión copiada exactamente "
-            f"así, con los signos $. Por ejemplo: ¿Cómo se {self.verbo} (expresión)?"
+            f"así, con todos sus signos. Por ejemplo: {self.pregunta}"
         )
 
     def solucion(self, expresion: str) -> str:
         forma, n = self._buscar(expresion)
         correcta = forma.solucion(**n)
-        if not equivalentes(correcta, expresion):
+        if not self.comprobar(correcta, expresion):
             raise ValueError("la solución de Python no coincide con SymPy")
         return correcta
 
     def verificar(self, propuesta: dict, expresion: str, parametros: dict) -> tuple[str, list[str]]:
         enunciado = propuesta["enunciado"]
         errores = revisar_enunciado(enunciado, numeros(expresion))
-        if enunciado.count(en_latex(expresion)) != 1 or enunciado.count("$") != 2:
+        visible = self.ver_expresion(expresion)
+        if enunciado.count(visible) != 1 or enunciado.count("$") != visible.count("$"):
             errores.append("el enunciado no muestra la expresión pedida")
         if self.raiz not in enunciado.lower():
-            errores.append(f"el enunciado no pide que se {self.verbo}")
-        return en_latex(self.solucion(expresion)), errores
+            errores.append("el enunciado no hace la pregunta de este tema")
+        return self.ver_respuesta(self.solucion(expresion)), errores
 
     def crear_opciones(self, expresion: str, respuesta: str) -> list[str]:
         forma, n = self._buscar(expresion)
-        opciones = armar_opciones(self.solucion(expresion), forma.confusiones(**n), equivalentes)
-        return [en_latex(opcion) for opcion in opciones]
+        # Una confusión que por casualidad también sea correcta no puede ser una opción.
+        malas = [c for c in forma.confusiones(**n) if not self.comprobar(c, expresion)]
+        opciones = armar_opciones(self.solucion(expresion), malas, self.iguales)
+        return [self.ver_respuesta(opcion) for opcion in opciones]
 
     def resolver(self, expresion: str) -> str:
-        return en_latex(f"{expresion} = {self.solucion(expresion)}")
-
-
-def en_latex(expresion: str) -> str:
-    """'3*x^2 + 5*x' -> '$3x^2 + 5x$'. Los exponentes son de una cifra."""
-    return f"${para_mostrar(expresion)}$"
+        return self.cierre(expresion, self.solucion(expresion))
 
 
 def polinomio(*coeficientes: int) -> str:
@@ -111,7 +124,7 @@ def polinomio(*coeficientes: int) -> str:
     return texto or "0"
 
 
-def _casos(cumple: Callable[..., bool] = lambda **n: True, **rangos) -> list[dict]:
+def casos(cumple: Callable[..., bool] = lambda **n: True, **rangos) -> list[dict]:
     todos = (dict(zip(rangos, valores)) for valores in product(*rangos.values()))
     return [caso for caso in todos if cumple(**caso)]
 
@@ -122,10 +135,10 @@ def _hasta(maximo: int) -> range:
 
 # ---------- 9.º EGB: polinomios ----------
 
-POLINOMIOS = TemaPorFormas(verbo="simplifica", raiz="simplific", tipos={
+POLINOMIOS = TemaPorFormas(pregunta="¿Cómo se simplifica (expresión)?", raiz="simplific", tipos={
     "sumar polinomios": [Forma(
         "({a}*x^2 + {b}*x) + ({c}*x^2 + {d}*x)",
-        lambda m: _casos(a=_hasta(m), b=_hasta(m), c=_hasta(m), d=_hasta(m)),
+        lambda m: casos(a=_hasta(m), b=_hasta(m), c=_hasta(m), d=_hasta(m)),
         lambda a, b, c, d: polinomio(a + c, b + d, 0),
         lambda a, b, c, d: [
             polinomio(a + b + c + d, 0, 0),             # juntar x² con x
@@ -135,7 +148,7 @@ POLINOMIOS = TemaPorFormas(verbo="simplifica", raiz="simplific", tipos={
         ])],
     "restar polinomios": [Forma(
         "({a}*x^2 + {b}*x) - ({c}*x^2 + {d}*x)",
-        lambda m: _casos(lambda a, b, c, d: a > c and b != d,
+        lambda m: casos(lambda a, b, c, d: a > c and b != d,
                          a=_hasta(m), b=_hasta(m), c=_hasta(m), d=_hasta(m)),
         lambda a, b, c, d: polinomio(a - c, b - d, 0),
         lambda a, b, c, d: [
@@ -146,7 +159,7 @@ POLINOMIOS = TemaPorFormas(verbo="simplifica", raiz="simplific", tipos={
         ])],
     "monomio por polinomio": [Forma(
         "{a}*x*({b}*x + {c})",
-        lambda m: _casos(a=_hasta(m), b=_hasta(m), c=_hasta(m)),
+        lambda m: casos(a=_hasta(m), b=_hasta(m), c=_hasta(m)),
         lambda a, b, c: polinomio(a * b, a * c, 0),
         lambda a, b, c: [
             polinomio(a * b, 0, c),                     # multiplicar solo el primero
@@ -155,7 +168,7 @@ POLINOMIOS = TemaPorFormas(verbo="simplifica", raiz="simplific", tipos={
             polinomio(a * b, a * c + 1, 0),
         ]), Forma(
         "{a}*x*({b}*x - {c})",
-        lambda m: _casos(a=_hasta(m), b=_hasta(m), c=_hasta(m)),
+        lambda m: casos(a=_hasta(m), b=_hasta(m), c=_hasta(m)),
         lambda a, b, c: polinomio(a * b, -a * c, 0),
         lambda a, b, c: [
             polinomio(a * b, 0, -c), polinomio(a * b, a * c, 0), polinomio(a + b, a - c, 0),
@@ -168,12 +181,12 @@ POLINOMIOS = TemaPorFormas(verbo="simplifica", raiz="simplific", tipos={
 
 def _primos_entre_si(maximo: int) -> list[dict]:
     # (3x + 5) sí; (2x + 4) no, porque todavía se puede sacar factor común.
-    return _casos(lambda b, a: gcd(a, b) == 1, b=range(2, 6), a=_hasta(maximo))
+    return casos(lambda b, a: gcd(a, b) == 1, b=range(2, 6), a=_hasta(maximo))
 
 
-PRODUCTOS_NOTABLES = TemaPorFormas(verbo="desarrolla", raiz="desarroll", tipos={
+PRODUCTOS_NOTABLES = TemaPorFormas(pregunta="¿Cómo se desarrolla (expresión)?", raiz="desarroll", tipos={
     "cuadrado de una suma": [Forma(
-        "(x + {a})^2", lambda m: _casos(a=_hasta(m)),
+        "(x + {a})^2", lambda m: casos(a=_hasta(m)),
         lambda a: polinomio(1, 2 * a, a * a),
         lambda a: [polinomio(1, 0, a * a), polinomio(1, a, a * a), polinomio(1, 2 * a, 2 * a),
                    polinomio(1, -2 * a, a * a), polinomio(1, 2 * a, a)],
@@ -184,7 +197,7 @@ PRODUCTOS_NOTABLES = TemaPorFormas(verbo="desarrolla", raiz="desarroll", tipos={
                       polinomio(b, 2 * a * b, a * a), polinomio(b * b, -2 * a * b, a * a)],
     )],
     "cuadrado de una resta": [Forma(
-        "(x - {a})^2", lambda m: _casos(a=_hasta(m)),
+        "(x - {a})^2", lambda m: casos(a=_hasta(m)),
         lambda a: polinomio(1, -2 * a, a * a),
         lambda a: [polinomio(1, 0, -a * a), polinomio(1, -2 * a, -a * a),
                    polinomio(1, -a, a * a), polinomio(1, 2 * a, a * a)],
@@ -195,7 +208,7 @@ PRODUCTOS_NOTABLES = TemaPorFormas(verbo="desarrolla", raiz="desarroll", tipos={
                       polinomio(b * b, -a * b, a * a), polinomio(b * b, 2 * a * b, a * a)],
     )],
     "suma por diferencia": [Forma(
-        "(x + {a})*(x - {a})", lambda m: _casos(a=_hasta(m)),
+        "(x + {a})*(x - {a})", lambda m: casos(a=_hasta(m)),
         lambda a: polinomio(1, 0, -a * a),
         lambda a: [polinomio(1, 0, a * a), polinomio(1, -2 * a, a * a), polinomio(1, 2 * a, -a * a),
                    polinomio(1, 0, -2 * a), polinomio(1, 0, -a)],
@@ -210,11 +223,11 @@ PRODUCTOS_NOTABLES = TemaPorFormas(verbo="desarrolla", raiz="desarroll", tipos={
 # ---------- 9.º EGB: factorización ----------
 
 
-def _raiz(n: int) -> int:
+def raiz(n: int) -> int:
     return round(n ** 0.5)
 
 
-def _dos_numeros(suma: int, producto: int) -> tuple[int, int]:
+def dos_numeros(suma: int, producto: int) -> tuple[int, int]:
     """Los dos números que suman y multiplican eso: (7, 12) -> (3, 4)."""
     return next((a, suma - a) for a in range(1, suma) if a * (suma - a) == producto)
 
@@ -223,7 +236,7 @@ def _sumas_y_productos(maximo: int) -> list[dict]:
     return [{"s": a + b, "p": a * b} for a in _hasta(maximo) for b in range(a + 1, maximo + 1)]
 
 
-FACTORIZACION = TemaPorFormas(verbo="factoriza", raiz="factoriz", tipos={
+FACTORIZACION = TemaPorFormas(pregunta="¿Cómo se factoriza (expresión)?", raiz="factoriz", tipos={
     "factor común": [Forma(
         "{a}*x + {d}",
         lambda m: [{"a": a, "d": a * b} for a in _hasta(m) for b in _hasta(m)],
@@ -239,28 +252,28 @@ FACTORIZACION = TemaPorFormas(verbo="factoriza", raiz="factoriz", tipos={
     )],
     "diferencia de cuadrados": [Forma(
         "x^2 - {d}", lambda m: [{"d": a * a} for a in _hasta(m)],
-        lambda d: f"(x + {_raiz(d)})*(x - {_raiz(d)})",
-        lambda d: [f"(x - {_raiz(d)})^2", f"(x + {_raiz(d)})^2", f"(x + {d})*(x - {d})",
+        lambda d: f"(x + {raiz(d)})*(x - {raiz(d)})",
+        lambda d: [f"(x - {raiz(d)})^2", f"(x + {raiz(d)})^2", f"(x + {d})*(x - {d})",
                    f"(x + 1)*(x - {d})"],
     ), Forma(
         "{c}*x^2 - {d}",
         lambda m: [{"c": n["b"] ** 2, "d": n["a"] ** 2} for n in _primos_entre_si(m)],
-        lambda c, d: f"({_raiz(c)}*x + {_raiz(d)})*({_raiz(c)}*x - {_raiz(d)})",
-        lambda c, d: [f"({_raiz(c)}*x - {_raiz(d)})^2", f"({_raiz(c)}*x + {_raiz(d)})^2",
-                      f"({c}*x + {_raiz(d)})*(x - {_raiz(d)})",
-                      f"({_raiz(c)}*x + {d})*({_raiz(c)}*x - 1)"],
+        lambda c, d: f"({raiz(c)}*x + {raiz(d)})*({raiz(c)}*x - {raiz(d)})",
+        lambda c, d: [f"({raiz(c)}*x - {raiz(d)})^2", f"({raiz(c)}*x + {raiz(d)})^2",
+                      f"({c}*x + {raiz(d)})*(x - {raiz(d)})",
+                      f"({raiz(c)}*x + {d})*({raiz(c)}*x - 1)"],
     )],
     "trinomio": [Forma(
         "x^2 + {s}*x + {p}", _sumas_y_productos,
-        lambda s, p: "(x + {})*(x + {})".format(*_dos_numeros(s, p)),
-        lambda s, p: ["(x - {})*(x - {})".format(*_dos_numeros(s, p)),
-                      "(x + {})*(x - {})".format(*_dos_numeros(s, p)),
+        lambda s, p: "(x + {})*(x + {})".format(*dos_numeros(s, p)),
+        lambda s, p: ["(x - {})*(x - {})".format(*dos_numeros(s, p)),
+                      "(x + {})*(x - {})".format(*dos_numeros(s, p)),
                       f"(x + {s})*(x + {p})", f"(x + 1)*(x + {p})"],
     ), Forma(
         "x^2 - {s}*x + {p}", _sumas_y_productos,
-        lambda s, p: "(x - {})*(x - {})".format(*_dos_numeros(s, p)),
-        lambda s, p: ["(x + {})*(x + {})".format(*_dos_numeros(s, p)),
-                      "(x + {})*(x - {})".format(*_dos_numeros(s, p)),
+        lambda s, p: "(x - {})*(x - {})".format(*dos_numeros(s, p)),
+        lambda s, p: ["(x + {})*(x + {})".format(*dos_numeros(s, p)),
+                      "(x + {})*(x - {})".format(*dos_numeros(s, p)),
                       f"(x - {s})*(x + {p})", f"(x - 1)*(x - {p})"],
     )],
 })

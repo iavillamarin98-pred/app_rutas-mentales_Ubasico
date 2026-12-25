@@ -2,6 +2,7 @@
 
 Sale de la misma expresión que comprueba SymPy, así que siempre coincide con el ejercicio.
 x es CUÁNTAS manzanas guarda cada bolsa, no la manzana: 2x son 2 bolsas iguales.
+En los sistemas, y es cuántas guarda cada caja.
 Antes de responder nunca muestra la respuesta. Con resuelto=True, las bolsas se abren.
 """
 
@@ -10,12 +11,14 @@ import re
 
 from app import terminos_semejantes
 from app.formas import para_mostrar
+from app.temas_de_10 import CUADRATICAS
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
-from app.verificador import calcular, resolver_ecuacion
+from app.verificador import calcular, raices, resolver_ecuacion, resolver_sistema
 
 registro = logging.getLogger("uvicorn.error")
 
 LIMITE_DE_LA_RECTA = 20
+PIEZAS = {"x": "bolsa", "y": "caja", "": "manzana"}
 
 
 def dibujar(tema: str, expresion: str, resuelto: bool = False) -> dict | None:
@@ -43,6 +46,10 @@ def _dibujar(tema: str, expresion: str, resuelto: bool) -> dict | None:
                 "derecha": _terminos(derecha, x)}
     if tema in ("polinomios", "productos_notables", "factorizacion"):
         return _area(tema, expresion, resuelto)
+    if tema == "sistemas":
+        return _sistema(expresion, resuelto)
+    if tema == "cuadraticas":
+        return _cuadrado(expresion, resuelto)
     return None  # en Lenguaje algebraico, el dibujo sería la traducción que se pregunta
 
 
@@ -50,17 +57,37 @@ def _expresion(formula: str, x: int | None = None) -> dict:
     return {"tipo": "expresion", "terminos": _terminos(formula, x)}
 
 
-def _terminos(formula: str, x: int | None) -> list[dict]:
+def _terminos(formula: str, x: int | None, y: int | None = None) -> list[dict]:
     """'3*x - 2' -> 3 bolsas y 2 manzanas que se quitan."""
     terminos = []
-    for signo, parte in re.findall(r"(?:^|([+-]) )(\d+\*x|\d+|x)", formula):
-        numero, _, letra = parte.rpartition("*") if "x" in parte else (parte, "", "")
-        es_bolsa = letra == "x"
+    for signo, parte in re.findall(r"(?:^|([+-]) )(\d+\*[xy]|\d+|[xy])", formula):
+        letra = parte[-1] if parte[-1] in "xy" else ""
+        numero = parte.rstrip("*xy")
         terminos.append({
-            "cantidad": int(numero or 1), "pieza": "bolsa" if es_bolsa else "manzana",
-            "contenido": x if es_bolsa else None, "resta": signo == "-",
+            "cantidad": int(numero or 1), "pieza": PIEZAS[letra],
+            "contenido": {"x": x, "y": y}.get(letra), "resta": signo == "-",
         })
     return terminos
+
+
+def _sistema(sistema: str, resuelto: bool) -> dict:
+    """Dos balanzas con las mismas bolsas (x) y cajas (y)."""
+    valores = resolver_sistema(sistema) if resuelto else {"x": None, "y": None}
+    balanzas = []
+    for ecuacion in sistema.split(" ; "):
+        izquierda, derecha = ecuacion.split(" = ")
+        balanzas.append({"izquierda": _terminos(izquierda, valores["x"], valores["y"]),
+                         "derecha": _terminos(derecha, valores["x"], valores["y"])})
+    return {"tipo": "sistema", "ecuaciones": balanzas}
+
+
+def _cuadrado(ecuacion: str, resuelto: bool) -> dict | None:
+    """x^2 = 25 es un cuadrado de área 25: ¿cuánto mide su lado?"""
+    molde, n = CUADRATICAS.buscar(ecuacion)
+    if molde != "x^2 = {c}":
+        return None
+    lado = str(max(raices(ecuacion))) if resuelto else "x"
+    return {"tipo": "area", "ancho": [lado], "alto": [lado], "celdas": [[str(n["c"])]]}
 
 
 def _enteros(expresion: str, resuelto: bool) -> dict | None:
