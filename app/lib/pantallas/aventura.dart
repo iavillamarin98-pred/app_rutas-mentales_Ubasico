@@ -8,6 +8,7 @@ import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
+import '../widgets/boton_de_voz.dart';
 import '../widgets/cantidades.dart';
 import '../widgets/carga.dart';
 import '../widgets/escena_de_historia.dart';
@@ -44,7 +45,10 @@ class _PantallaDeAventurasState extends State<PantallaDeAventuras> {
               child: Text(tr('Aventura'), style: Theme.of(context).textTheme.headlineMedium),
             ),
             const SizedBox(height: 16),
-            AristotelesDice(tr('Elige una isla y vive una historia.')),
+            AristotelesDice(
+              tr('Elige una isla y vive una historia.'),
+              ajustes: widget.sesion.ajustes,
+            ),
             const SizedBox(height: 20),
             Carga(
               pedido: _avance,
@@ -213,7 +217,13 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
           const SizedBox(height: 20),
           FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Volver'))),
         ] else ...[
-          Text('${escena['titulo']}', style: letras.titleLarge),
+          Row(
+            children: [
+              Expanded(child: Text('${escena['titulo']}', style: letras.titleLarge)),
+              const SizedBox(width: 12),
+              BotonDeVoz('${escena['titulo']}. ${escena['texto']}', ajustes: widget.sesion.ajustes),
+            ],
+          ),
           const SizedBox(height: 8),
           Text('${escena['texto']}'),
           const SizedBox(height: 16),

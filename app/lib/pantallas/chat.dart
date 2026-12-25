@@ -161,7 +161,9 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
           const SizedBox(height: 12),
         ],
       for (final mensaje in _mensajes) ...[
-        mensaje.mio ? _Mio(mensaje.texto) : AristotelesDice(mensaje.texto),
+        mensaje.mio
+            ? _Mio(mensaje.texto)
+            : AristotelesDice(mensaje.texto, ajustes: widget.sesion.ajustes),
         const SizedBox(height: 16),
       ],
       if (_enviada != null) ...[

@@ -114,6 +114,16 @@ class PantallaDeConfiguracion extends StatelessWidget {
           valor: ajustes.dislexia,
           alCambiar: (valor) => _cambiar('modo_dislexia', valor),
         ),
+        _Lista(
+          nombre: tr('Escuchar los textos'),
+          valor: ajustes.lectura,
+          opciones: {
+            Lectura.normal: tr('Voz normal'),
+            Lectura.lenta: tr('Voz lenta'),
+            Lectura.apagada: tr('Sin botones de voz'),
+          },
+          alCambiar: (valor) => _cambiar('voz', valor),
+        ),
       ]),
       _Seccion(Icons.timer_off_outlined, tr('Ejercicios'), [
         _Interruptor(

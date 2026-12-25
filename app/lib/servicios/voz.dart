@@ -1,0 +1,78 @@
+import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
+
+import 'idioma.dart';
+
+/// Lee textos en voz alta con la voz que ya trae el celular.
+/// La parte de Android está en android/app/src/main/kotlin/…/MainActivity.kt.
+abstract final class Voz {
+  static const _canal = MethodChannel('aristoteles/voz');
+
+  /// Quién está leyendo ahora. null = nadie.
+  static final leyendo = ValueNotifier<Object?>(null);
+
+  /// false = el celular no tiene voz para este idioma.
+  static Future<bool> leer(String texto, {required Object quien, double velocidad = 1}) async {
+    _canal.setMethodCallHandler((aviso) async {
+      if (aviso.method == 'termino') leyendo.value = null;
+    });
+    leyendo.value = quien;
+    var pudo = false;
+    try {
+      pudo =
+          await _canal.invokeMethod<bool>('leer', {
+            'texto': paraLeer(texto),
+            'idioma': switch (Idioma.actual) {
+              Idioma.es => 'es-US',
+              Idioma.en => 'en-US',
+              Idioma.pt => 'pt-BR',
+            },
+            'velocidad': velocidad,
+          }) ??
+          false;
+    } on MissingPluginException {
+      // En la web o en las pruebas no hay voz.
+    } on PlatformException {
+      // El celular no pudo: se avisa igual que si no tuviera voz.
+    }
+    if (!pudo && leyendo.value == quien) leyendo.value = null;
+    return pudo;
+  }
+
+  static Future<void> callar() async {
+    leyendo.value = null;
+    try {
+      await _canal.invokeMethod<void>('callar');
+    } on MissingPluginException {
+      // No hay nada que callar.
+    }
+  }
+
+  static final _exponente = RegExp(r'\^(\d)');
+
+  /// Cambia los signos por palabras: "-3x + 5" -> "menos 3 x más 5".
+  static String paraLeer(String texto) => texto
+      .replaceAll(r'$', '')
+      .replaceAllMapped(
+        _exponente,
+        (e) => switch (e[1]) {
+          '2' => ' ${tr('al cuadrado')}',
+          '3' => ' ${tr('al cubo')}',
+          final numero => ' ${tr('a la {}', [numero])}',
+        },
+      )
+      // Un guion entre palabras no es un menos.
+      .replaceAll(
+        RegExp(r'(?<!\p{L})[-−]\s?(?=[\dx(])|(?<=[\dx)])\s?[-−]\s?', unicode: true),
+        ' ${tr('menos')} ',
+      )
+      .replaceAll('+', ' ${tr('más')} ')
+      .replaceAll('=', ' ${tr('es igual a')} ')
+      .replaceAll('×', ' ${tr('por')} ')
+      .replaceAll('(', ' ${tr('abre paréntesis')} ')
+      .replaceAll(')', ' ${tr('cierra paréntesis')} ')
+      .replaceAllMapped(RegExp(r'(\d)x(?!\p{L})', unicode: true), (n) => '${n[1]} x')
+      .replaceAll(RegExp('[«»“”]'), '')
+      .replaceAll(RegExp(' +'), ' ')
+      .trim();
+}

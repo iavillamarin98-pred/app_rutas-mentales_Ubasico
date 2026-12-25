@@ -56,6 +56,7 @@ class Mapa extends StatelessWidget {
                         'Las islas de tu grado abren muy pronto. Puedes cambiar de grado en Perfil.',
                       )
                     : tr('¿Qué misterio resolvemos hoy? Elige una isla.'),
+                ajustes: sesion.ajustes,
               ),
               const SizedBox(height: 16),
               _Ruta(avance),

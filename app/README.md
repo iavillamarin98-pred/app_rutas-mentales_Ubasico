@@ -49,6 +49,7 @@ app/
 │   │   ├── sesion.dart         Sabe quién entró y recuerda la sesión
 │   │   ├── ajustes.dart        Idioma, tema, letra y demás opciones de la persona
 │   │   ├── idioma.dart         tr(): traduce un texto fijo de la app
+│   │   ├── voz.dart            Leer en voz alta con la voz del celular
 │   │   ├── textos.dart         Los textos en inglés y portugués
 │   │   └── avance.dart         Las islas del grado, lo resuelto y las medallas
 │   ├── widgets/
@@ -58,6 +59,7 @@ app/
 │   │   ├── resolver_ejercicio.dart  Opciones, pistas y resultado de un ejercicio
 │   │   ├── escena_de_historia.dart  Paisaje y personajes de una escena
 │   │   ├── cantidades.dart     Cofres, balanza y escala de una escena
+│   │   ├── boton_de_voz.dart   El botón para escuchar un texto
 │   │   ├── operacion.dart      La operación de un ejercicio, dibujada: bolsas, recta o área
 │   │   ├── celebracion.dart    Papelitos al acertar y estrellas hacia la medalla
 │   │   ├── escribiendo.dart    La espera mientras la IA escribe la historia
@@ -97,6 +99,7 @@ app/
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
     ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
     ├── aventura_test.dart      Pruebas de las historias
+    ├── voz_test.dart           Pruebas de la lectura en voz alta
     ├── operacion_test.dart     Pruebas de los dibujos de las operaciones
     ├── ajustes_test.dart       Pruebas de la configuración y las traducciones
     ├── chat_test.dart          Pruebas del chat con Aristóteles

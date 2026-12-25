@@ -457,4 +457,19 @@ const textos = <String, (String, String)>{
     'Aristóteles não conseguiu escrever a história. Seu progresso está salvo.',
   ),
   'Intentar otra vez': ('Try once more', 'Tentar outra vez'),
+
+  // Voz
+  'es igual a': ('equals', 'é igual a'),
+  'por': ('times', 'vezes'),
+  'Escuchar': ('Listen', 'Ouvir'),
+  'Callar': ('Stop', 'Parar'),
+  'Opciones: {}.': ('Choices: {}.', 'Opções: {}.'),
+  'Tu celular no tiene voz para este idioma.': (
+    'Your phone has no voice for this language.',
+    'Seu celular não tem voz para este idioma.',
+  ),
+  'Escuchar los textos': ('Listen to the texts', 'Ouvir os textos'),
+  'Voz normal': ('Normal voice', 'Voz normal'),
+  'Voz lenta': ('Slow voice', 'Voz lenta'),
+  'Sin botones de voz': ('No voice buttons', 'Sem botões de voz'),
 };

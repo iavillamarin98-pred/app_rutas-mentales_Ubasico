@@ -77,6 +77,18 @@ final dibujos = <String, (Map<String, dynamic>, String)>{
     },
     'Un rectángulo con estas partes: 6x^2, 48x. Faltan los lados.',
   ),
+  'area_resuelta': (
+    {
+      'tipo': 'area',
+      'ancho': ['x', '5'],
+      'alto': ['x', '5'],
+      'celdas': [
+        ['x^2', '5x'],
+        ['5x', '25'],
+      ],
+    },
+    'Un rectángulo. Lados: x + 5 y x + 5.',
+  ),
 };
 
 /// El backend normal, pero con dibujo al pedir el ejercicio y al acertar.

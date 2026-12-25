@@ -8,6 +8,7 @@ import '../servicios/sesion.dart';
 import '../tema.dart';
 import 'aristoteles.dart';
 import 'articulos.dart';
+import 'boton_de_voz.dart';
 import 'celebracion.dart';
 import 'dibujo_companero.dart';
 import 'dracmas.dart';
@@ -140,12 +141,25 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      Semantics(
-        header: true,
-        child: TextoConX(
-          '${widget.ejercicio['enunciado']}',
-          estilo: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.35),
-        ),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: TextoConX(
+                '${widget.ejercicio['enunciado']}',
+                estilo: const TextStyle(fontSize: 26, fontWeight: FontWeight.w700, height: 1.35),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          BotonDeVoz(
+            '${widget.ejercicio['enunciado']} '
+            '${tr('Opciones: {}.', [(widget.ejercicio['opciones'] as List).join('; ')])}',
+            ajustes: widget.sesion.ajustes,
+          ),
+        ],
       ),
       const SizedBox(height: 20),
       if (widget.ejercicio['dibujo'] case final Map<String, dynamic> dibujo) ...[
@@ -154,7 +168,10 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
       ],
       for (final opcion in widget.ejercicio['opciones'] as List) _opcion('$opcion'),
       for (final pista in _pistas)
-        Padding(padding: const EdgeInsets.only(bottom: 16), child: AristotelesDice(pista)),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: AristotelesDice(pista, ajustes: widget.sesion.ajustes),
+        ),
       if (_resultado != null || _resuelto)
         Padding(
           key: _lugarDelResultado,

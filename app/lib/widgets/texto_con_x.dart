@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../servicios/idioma.dart';
+import '../servicios/voz.dart';
 import '../tema.dart';
 
 /// Texto que pinta la variable x siempre de azul, para reconocerla de un vistazo.
@@ -26,24 +26,6 @@ class TextoConX extends StatelessWidget {
   static String _paraVer(String formula) =>
       formula.replaceAllMapped(_exponente, (e) => _elevados[int.parse(e[1]!)]).replaceAll('-', '−');
 
-  /// Para el lector de pantalla: "x al cuadrado menos 9".
-  static String _paraOir(String formula) => formula
-      .replaceAllMapped(
-        _exponente,
-        (e) =>
-            ' ${switch (e[1]) {
-              '2' => tr('al cuadrado'),
-              '3' => tr('al cubo'),
-              final numero => tr('a la {}', [numero]),
-            }}',
-      )
-      .replaceAll('(', ' ${tr('abre paréntesis')} ')
-      .replaceAll(')', ' ${tr('cierra paréntesis')} ')
-      .replaceAll('+', ' ${tr('más')} ')
-      .replaceAll('-', ' ${tr('menos')} ')
-      .replaceAll(RegExp(' +'), ' ')
-      .trim();
-
   @override
   Widget build(BuildContext context) {
     final conFormulas = _formula.hasMatch(texto);
@@ -66,7 +48,9 @@ class TextoConX extends StatelessWidget {
       TextSpan(children: partes),
       style: estilo,
       textAlign: alineacion,
-      semanticsLabel: conFormulas ? texto.replaceAllMapped(_formula, (f) => _paraOir(f[1]!)) : null,
+      semanticsLabel: conFormulas
+          ? texto.replaceAllMapped(_formula, (f) => Voz.paraLeer(f[1]!))
+          : null,
     );
   }
 }

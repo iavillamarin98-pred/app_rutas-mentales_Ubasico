@@ -143,18 +143,21 @@ class Operacion extends StatelessWidget {
                 ),
             ],
           ),
-          const SizedBox(height: 10),
-          _Letra(
-            celdas == null
-                ? tr('Multiplica los lados para llenar cada parte.')
-                : tr('Busca los lados: ¿qué se repite en todas las partes?'),
-          ),
+          // Ya resuelto tiene los lados y las partes: no queda nada que buscar.
+          if (ancho == null || celdas == null) ...[
+            const SizedBox(height: 10),
+            _Letra(
+              celdas == null
+                  ? tr('Multiplica los lados para llenar cada parte.')
+                  : tr('Busca los lados: ¿qué se repite en todas las partes?'),
+            ),
+          ],
         ],
       ),
-      celdas == null
-          ? tr('Un rectángulo. Lados: {} y {}.', [ancho!.join(' + '), alto!.join(' + ')])
+      ancho != null && alto != null
+          ? tr('Un rectángulo. Lados: {} y {}.', [ancho.join(' + '), alto.join(' + ')])
           : tr('Un rectángulo con estas partes: {}. Faltan los lados.', [
-              [for (final fila in celdas) ...(fila as List)].join(', '),
+              [for (final fila in celdas!) ...(fila as List)].join(', '),
             ]),
     );
   }

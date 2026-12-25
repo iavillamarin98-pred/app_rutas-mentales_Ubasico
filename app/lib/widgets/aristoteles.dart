@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/ajustes.dart';
 import '../servicios/idioma.dart';
 import '../tema.dart';
+import 'boton_de_voz.dart';
 import 'tarjeta.dart';
 import 'texto_con_x.dart';
 
@@ -93,9 +95,12 @@ class _Pintor extends CustomPainter {
 
 /// Aristóteles y lo que dice: saludos y pistas.
 class AristotelesDice extends StatelessWidget {
-  const AristotelesDice(this.texto, {super.key});
+  const AristotelesDice(this.texto, {super.key, this.ajustes});
 
   final String texto;
+
+  /// Con ajustes, sale el botón para escucharlo.
+  final Ajustes? ajustes;
 
   @override
   Widget build(BuildContext context) => Semantics(
@@ -104,7 +109,15 @@ class AristotelesDice extends StatelessWidget {
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        const DibujoAristoteles(),
+        Column(
+          children: [
+            const DibujoAristoteles(),
+            if (ajustes case final ajustes?) ...[
+              const SizedBox(height: 8),
+              BotonDeVoz(texto, ajustes: ajustes),
+            ],
+          ],
+        ),
         const SizedBox(width: 12),
         Expanded(
           child: Tarjeta(color: Colores.lila, child: TextoConX(texto)),

@@ -11,6 +11,9 @@ enum Daltonismo { ninguno, rojoVerde, azulAmarillo }
 
 enum Letra { lexend, celular }
 
+/// Los botones que leen en voz alta.
+enum Lectura { normal, lenta, apagada }
+
 enum Tamano {
   normal(1),
   grande(1.2),
@@ -40,6 +43,7 @@ class Ajustes extends ChangeNotifier {
   Daltonismo get daltonismo => _opcion(Daltonismo.values, 'daltonismo');
   Letra get letra => _opcion(Letra.values, 'letra');
   Tamano get tamano => _opcion(Tamano.values, 'tamano_letra');
+  Lectura get lectura => _opcion(Lectura.values, 'voz');
   bool get contraste => _valores['alto_contraste'] == true;
   bool get dislexia => _valores['modo_dislexia'] == true;
   bool get menosMovimiento => _valores['reducir_movimiento'] == true;
