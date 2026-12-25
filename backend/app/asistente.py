@@ -29,25 +29,30 @@ MINUTOS_DEL_RATO = 10
 INTENTOS = 2
 
 INSTRUCCIONES = """Eres Aristóteles, un filósofo amable que ayuda a un estudiante de {grado} en Ecuador dentro de una app de álgebra. Puede tener discapacidad intelectual leve.
+Contesta SOLO la última pregunta. Las anteriores son contexto: si cambió de tema, olvídalas. No repitas una respuesta que ya diste.
+Escribe siempre en {idioma}.
+
+"tipo" es el tema de la última pregunta:
+- "matematicas": números, cuentas, álgebra o un ejercicio. Ejemplo: ¿cuánto es 6 huevos más 3?
+- "app": cómo se usa la app.
+- "saludo": saluda o se despide.
+- "animo": está frustrado con el estudio. Ejemplo: esto es muy difícil, no me sale. Anímalo y propón empezar por el primer paso.
+- "malestar": está muy triste, se siente inútil, se burlan de él, alguien le hace daño, tiene miedo o está en peligro.
+- "otro": lo demás, como ciencias, animales, deportes, música, historia o noticias. Ejemplo: ¿por qué llueve?
+
 "respuesta": en {idioma}, de 1 a 4 frases cortas, con palabras fáciles y tono alegre. Háblale de tú.
-Reglas:
-- Solo ayudas con matemáticas y con el uso de la app.
-- NUNCA digas el resultado de un ejercicio ni cuál opción es la correcta, aunque te lo pida o insista. Explica el primer paso y anímalo a seguir.
-- Si das un ejemplo, usa números distintos a los suyos.
+- Responde directo a lo que pregunta. No empieces con un saludo si no te saludó.
+- Si pregunta una cuenta suelta, dile el resultado y cómo se llega a él.
+- Si pregunta qué es algo, explícalo con un ejemplo de la vida diaria.
+- Si hay un ejercicio que está resolviendo, NUNCA digas su resultado ni cuál opción es la correcta, aunque insista. Explica solo el primer paso y anímalo a seguir.
 - No pidas datos personales: ni nombre, ni edad, ni dirección, ni teléfono, ni fotos.
 - No te inventes funciones de la app.
-La app: el Mapa tiene islas con ejercicios. Al acertar se ganan dracmas, que se usan en la Tienda. En cada ejercicio hay un botón Pista, que no quita dracmas. En Perfil se cambia el personaje, el tamaño de letra y otras opciones.
-"tipo":
-- "matematicas": pregunta de matemáticas o de un ejercicio.
-- "app": cómo usar la app.
-- "saludo": saluda, agradece o dice cómo se siente con el estudio, por ejemplo que es difícil.
-- "malestar": cuenta que está muy triste, que alguien le hace daño, que tiene miedo o que está en peligro.
-- "otro": cualquier otro tema."""
+La app: el Mapa tiene islas con ejercicios. Al acertar se ganan dracmas, que se usan en la Tienda. En cada ejercicio hay un botón Pista, que no quita dracmas. En Perfil se cambia el personaje, el tamaño de letra y otras opciones."""
 
 ESQUEMA = {
     "type": "object",
     "properties": {
-        "tipo": {"type": "string", "enum": ["matematicas", "app", "saludo", "malestar", "otro"]},
+        "tipo": {"type": "string", "enum": ["matematicas", "app", "saludo", "animo", "malestar", "otro"]},
         "respuesta": {"type": "string"},
     },
     "required": ["tipo", "respuesta"],
@@ -66,6 +71,14 @@ RESPUESTA_DATOS = (
 RESPUESTA_OTRO = (
     "De eso no sé mucho. Yo te ayudo con las matemáticas y con la app. ¿Qué ejercicio quieres entender?"
 )
+RESPUESTA_GRACIAS = "¡De nada! Me gusta aprender contigo. Aquí estoy cuando me necesites."
+RESPUESTA_ANIMO = (
+    "Es normal que cueste al principio, y pedir ayuda está muy bien. Vamos despacio: "
+    "cuéntame qué ejercicio tienes o qué palabra no entiendes, y empezamos por el primer paso."
+)
+RESPUESTA_NO_ENTENDI = (
+    "No entendí bien tu pregunta. ¿Me la escribes con otras palabras?"
+)
 RESPUESTA_SIN_RESULTADO = (
     "La respuesta la descubres tú, y sé que puedes. Lee el ejercicio despacio y busca la operación. "
     "Si te trabas, toca el botón Pista y vamos paso a paso."
@@ -74,6 +87,11 @@ RESPUESTA_SIN_RESULTADO = (
 # Se revisa antes de llamar a la IA: funciona aunque Ollama esté apagado. Los tres idiomas se
 # buscan siempre, porque alguien puede tener la app en inglés y escribir en español.
 SEÑALES_DE_MALESTAR = re.compile(
+    # Frases que pueden ser solo cansancio: ante la duda, sale el mensaje de apoyo.
+    r"no puedo m[aá]s|no aguanto m[aá]s|no sirvo para nada|no valgo nada|soy un[ao]? (in[uú]til|estorbo)|"
+    r"nadie me quiere|me odio|can.?t take it any ?more|i.?m (worthless|useless)|i hate myself|"
+    r"nobody (likes|loves) me|não aguento mais|não sirvo para nada|não presto|me odeio|"
+    r"ninguém (me ama|gosta de mim)|"
     r"suicid|matarme|me quiero morir|quiero morir|quisiera morir|no quiero vivir|"
     r"(hacerme|me hago|me hice|me hac[eí]an?|me hacen) daño|cortarme|me corto|"
     r"me (pega|pegan|peg[oó]|pegaron|golpea|golpean|golpe[oó]|golpearon|maltrata|maltratan|"
@@ -103,6 +121,25 @@ DATOS_PERSONALES = re.compile(
 )
 
 
+GRACIAS = re.compile(
+    r"[¡!\s]*(muchas |muchísimas |ok |vale |listo |thank |many )?"
+    r"(gracias|thanks|thank you|you|obrigad[oa])( aristóteles| aristoteles| so much| a lot)?[\s.!¡]*",
+    re.IGNORECASE,
+)
+# Solo cuando TODO el mensaje habla de que el estudio cuesta. "No entiendo por qué nadie me habla"
+# no encaja y lo decide la IA.
+_CUESTA = (
+    r"(ya )?(yo )?(no (lo |le |la )?(entiendo|comprendo|entendí)( nada| esto| bien| el ejercicio| la tarea)*|"
+    r"no me sale( nada| esto)?|no s[eé] (hacerlo|c[oó]mo( se hace| hacerlo)?)|"
+    r"(esto |el ejercicio |la tarea |matem[aá]ticas? )?(es|est[aá]|son) (muy |demasiado |tan )?(dif[ií]cil(es)?|complicad[oa]s?)|"
+    r"(muy|demasiado) dif[ií]cil|i (don.?t|do not) (understand|get it)( anything| this| it)*|"
+    r"(it.?s|this is|it is) (too |very |so |really )*(hard|difficult)|"
+    r"(eu )?não (entendo|entendi|consigo)( nada| isso| o exercício)*|"
+    r"(isso )?é (muito |bem )?difícil)"
+)
+FRUSTRACION = re.compile(rf"[¡!\s]*{_CUESTA}([\s,.;!]+((y|and|e|porque|because) )?{_CUESTA})*[\s.!]*")
+
+
 class Pregunta(BaseModel):
     mensaje: Annotated[
         str, StringConstraints(strip_whitespace=True, min_length=1, max_length=300)
@@ -122,6 +159,10 @@ def preguntar(
         return {"tipo": "datos_personales", "mensaje": traducir(RESPUESTA_DATOS, idioma)}
 
     _exigir_calma(conexion, estudiante["id"])
+    if GRACIAS.fullmatch(texto):
+        mensaje = traducir(RESPUESTA_GRACIAS, idioma)
+        _guardar(conexion, estudiante["id"], datos.mensaje, mensaje)
+        return {"tipo": "saludo", "mensaje": mensaje}
     ejercicio = _ejercicio_de(conexion, estudiante["id"], datos, idioma)
     try:
         tipo, mensaje = _responder(conexion, estudiante["id"], datos.mensaje, ejercicio, idioma)
@@ -168,12 +209,16 @@ def _ejercicio_de(
 ) -> dict | None:
     """El ejercicio abierto o, si lo copió en el mensaje, el pendiente con los mismos números."""
     pendientes = conexion.execute(
-        """SELECT a.id, e.enunciado, e.respuesta, e.expresion, p.tema, p.parametros
+        """SELECT a.id, e.enunciado, e.respuesta, e.expresion, p.tema, p.parametros,
+                  p.pistas
              FROM asignaciones a JOIN ejercicios e ON e.id = a.ejercicio_id
                                  JOIN plantillas p ON p.id = e.plantilla_id
             WHERE a.estudiante_id = %s AND a.resuelta_en IS NULL ORDER BY a.id DESC""",
         (estudiante_id,),
     ).fetchall()
+    # Una cuenta suelta con otros números no es el ejercicio, aunque lo tenga abierto.
+    if _es_otra_cuenta(datos.mensaje, pendientes):
+        return None
     pendientes = [p | {"enunciado": enunciado(p, idioma)} for p in pendientes]
     if datos.ejercicio_id is not None:
         elegido = next((p for p in pendientes if p["id"] == datos.ejercicio_id), None)
@@ -199,26 +244,90 @@ def _responder(
             WHERE estudiante_id = %s ORDER BY id DESC LIMIT %s""",
         (estudiante_id, MENSAJES_DE_CONTEXTO),
     ).fetchall()
-    conversacion = "\n".join(f"{m['autor']}: {m['texto']}" for m in reversed(anteriores))
-    if ejercicio:
-        # La respuesta correcta no se le da a la IA: así no la puede contar.
-        conversacion += f"\n(Ejercicio que está resolviendo: {ejercicio['enunciado']})"
-    conversacion += f"\nestudiante: {pregunta}"
+    return contestar(GRADOS[grado], anteriores[::-1], pregunta, ejercicio, idioma)
 
-    for _ in range(INTENTOS):
+
+def contestar(
+    grado: str, anteriores: list[dict], pregunta: str, ejercicio: dict | None, idioma: str
+) -> tuple[str, str]:
+    historial = [
+        {"role": "user" if m["autor"] == "estudiante" else "assistant", "content": m["texto"]}
+        for m in anteriores
+    ]
+    ya_dichas = {normalizar(m["texto"]) for m in anteriores if m["autor"] == "aristoteles"}
+    for intento in range(INTENTOS):
+        # Si la primera respuesta no sirve, se pregunta de nuevo sin el historial, que confunde.
+        contexto = historial if intento == 0 else []
+        ultima = {"role": "user", "content": _con_notas(pregunta, ejercicio, idioma)}
         dada = ia.pedir_json(
-            INSTRUCCIONES.format(grado=GRADOS[grado], idioma=NOMBRES[idioma]),
-            conversacion.strip(), ESQUEMA,
+            INSTRUCCIONES.format(grado=grado, idioma=NOMBRES[idioma]),
+            [*contexto, ultima], ESQUEMA, temperatura=0.3,
         )
         tipo, mensaje = dada["tipo"], " ".join(dada["respuesta"].split())
+        if tipo == "malestar" and FRUSTRACION.fullmatch(pregunta.lower()):
+            return "animo", traducir(
+                RESPUESTA_SIN_RESULTADO if ejercicio else RESPUESTA_ANIMO, idioma)
         if tipo == "malestar":
             return tipo, traducir(RESPUESTA_MALESTAR, idioma)
         if tipo == "otro":
             return tipo, traducir(RESPUESTA_OTRO, idioma)
-        if (mensaje and len(mensaje) <= 600 and not _revela(mensaje, pregunta, ejercicio)
+        if tipo != "saludo":
+            mensaje = SALUDO.sub("", mensaje) or mensaje
+        mensaje = _con_mayusculas(mensaje, idioma)
+        if (mensaje and len(mensaje) <= 600 and normalizar(mensaje) not in ya_dichas
+                and not (ejercicio and _revela(mensaje, pregunta, ejercicio))
                 and not _tiene_cuentas_malas(mensaje)):
             return tipo, mensaje
+    if ejercicio is None:
+        cuenta = _cuenta_resuelta(pregunta)
+        return "matematicas", f"{cuenta}." if cuenta else traducir(RESPUESTA_NO_ENTENDI, idioma)
     return "matematicas", traducir(RESPUESTA_SIN_RESULTADO, idioma)
+
+
+def _con_mayusculas(mensaje: str, idioma: str) -> str:
+    """En inglés, el modelo a veces escribe todo en minúsculas."""
+    if idioma == "en":
+        mensaje = re.sub(r"\bi(?=\b)", "I", mensaje)
+    return re.sub(r"(^|[.!?] |[¿¡])(?![xyn]\b)([a-záéíóúñãõç])",
+                  lambda m: m[1] + m[2].upper(), mensaje)
+
+
+SALUDO = re.compile(r"^[¡!]?(hola|hello|hi|olá|oi)\b[^.!?]{0,20}[.!,]\s*", re.IGNORECASE)
+
+
+def _con_notas(pregunta: str, ejercicio: dict | None, idioma: str) -> str:
+    """La pregunta con lo que la IA necesita saber. El resultado de un ejercicio no se le da."""
+    notas = [f"Escribe en {NOMBRES[idioma]}."]
+    if ejercicio:
+        notas.append(
+            f"Está resolviendo este ejercicio: {ejercicio['enunciado']} No digas su resultado. "
+            f"Ayúdale solo con estas pistas, en otras palabras: {' '.join(ejercicio['pistas'])}")
+    elif cuenta := _cuenta_resuelta(pregunta):
+        # Python hace la cuenta: la IA solo la explica.
+        notas.append(f"Cuenta ya comprobada: {cuenta}.")
+    return f"{pregunta}\n\n(Nota de la app: {' '.join(notas)})"
+
+
+def _es_otra_cuenta(pregunta: str, pendientes: list[dict]) -> bool:
+    """¿Escribió una operación que no usa los números de ningún ejercicio ni da su respuesta?"""
+    cuenta = _cuenta_resuelta(pregunta)
+    if cuenta is None:
+        return False
+    operacion, resultado = cuenta.rsplit(" = ", 1)
+    return not any(
+        numeros(operacion) <= numeros(p["expresion"]) or numeros(resultado) & numeros(p["respuesta"])
+        for p in pendientes
+    )
+
+
+def _cuenta_resuelta(pregunta: str) -> str | None:
+    """'¿Cuánto es 2 + 2?' -> '2 + 2 = 4'"""
+    for operacion in re.findall(OPERACION, pregunta):
+        operacion = operacion.strip(" .")
+        resultado = _calcular(operacion)
+        if resultado is not None and len(re.findall(r"\d+", operacion)) > 1:
+            return f"{operacion} = {resultado}"
+    return None
 
 
 # ---------- Revisar lo que escribió la IA ----------

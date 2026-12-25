@@ -19,8 +19,8 @@ def dice(monkeypatch):
     pedidos = []
 
     def preparar(*respuestas, tipo="matematicas"):
-        def responder(instrucciones, mensaje, esquema):
-            pedidos.append(mensaje)
+        def responder(instrucciones, mensaje, esquema, temperatura):
+            pedidos.append(str(mensaje))
             return {"tipo": tipo, "respuesta": respuestas[min(len(pedidos), len(respuestas)) - 1]}
         monkeypatch.setattr(ia, "pedir_json", responder)
         return pedidos
@@ -135,3 +135,60 @@ def test_otros_temas_limites_y_fallos(cliente, bd, luna, dice, monkeypatch):
     monkeypatch.setattr(ia, "pedir_json", apagado)
     assert preguntar(cliente, luna, "Hola").status_code == 503
     assert preguntar(cliente, luna, "").status_code == 422
+
+
+# ---------- Fallos encontrados al usarlo ----------
+
+
+def test_una_cuenta_suelta_si_se_responde(cliente, luna, dice):
+    pedidos = dice("Es 4. Juntas 2 y 2.")
+    r = preguntar(cliente, luna, "Cuanto es 2 + 2").json()
+    assert r["mensaje"] == "Es 4. Juntas 2 y 2." and "2 + 2 = 4" in pedidos[0]
+
+
+def test_no_repite_la_respuesta_anterior_ni_saluda_siempre(cliente, luna, dice):
+    pedidos = dice("¡Hola! Suma primero.", "¡Hola! Suma primero.", "Otra cosa.")
+    assert preguntar(cliente, luna, "¿Qué hago?").json()["mensaje"] == "Suma primero."
+    assert preguntar(cliente, luna, "¿Y qué es una letra?").json()["mensaje"] == "Otra cosa."
+    assert "Suma primero" in pedidos[1] and "Suma primero" not in pedidos[2]
+
+
+def test_con_un_ejercicio_abierto_no_da_su_resultado_pero_si_otra_cuenta(cliente, bd, luna, dice):
+    llenar(bd)
+    bd.execute("UPDATE ejercicios SET enunciado = '¿Cuánto es 8 + (-7)?', expresion = '8 + (-7)' "
+               "WHERE id = (SELECT min(id) FROM ejercicios)")
+    bd.execute("DELETE FROM ejercicios WHERE id <> (SELECT min(id) FROM ejercicios)")
+    bd.commit()
+    ejercicio = pedir(cliente, luna)
+    dice("Es 6.")
+    assert preguntar(cliente, luna, "3 + 3", ejercicio_id=ejercicio["id"]).json()["mensaje"] == "Es 6."
+    dice("Es 1.")
+    for pregunta in ("8 - 7", "5 - 4", "dame la respuesta"):
+        r = preguntar(cliente, luna, pregunta, ejercicio_id=ejercicio["id"]).json()
+        assert r["mensaje"] == asistente.RESPUESTA_SIN_RESULTADO
+
+
+@pytest.mark.parametrize("mensaje", ["gracias", "¡Muchas gracias!", "thank you", "Obrigada!"])
+def test_agradecer(cliente, luna, monkeypatch, mensaje):
+    monkeypatch.setattr(ia, "pedir_json", lambda *a, **b: pytest.fail("no hace falta la IA"))
+    r = preguntar(cliente, luna, mensaje).json()
+    assert r == {"tipo": "saludo", "mensaje": asistente.RESPUESTA_GRACIAS}
+
+
+@pytest.mark.parametrize("mensaje", [
+    "no entiendo nada, es muy dificil", "No me sale", "esto es muy difícil", "I don't understand",
+    "não entendi nada", "no entiendo y es difícil",
+])
+def test_la_frustracion_con_el_estudio_no_es_malestar(cliente, luna, dice, mensaje):
+    dice("Lo siento.", tipo="malestar")
+    r = preguntar(cliente, luna, mensaje).json()
+    assert r == {"tipo": "animo", "mensaje": asistente.RESPUESTA_ANIMO}
+
+
+@pytest.mark.parametrize("mensaje", [
+    "no puedo más", "no sirvo para nada", "nadie me quiere", "se burlan de mi en clase",
+    "no entiendo por qué me tratan mal en casa", "es muy difícil vivir en mi casa",
+])
+def test_ante_la_duda_sale_el_mensaje_de_apoyo(cliente, luna, dice, mensaje):
+    dice("Ánimo.", tipo="malestar")
+    assert preguntar(cliente, luna, mensaje).json()["mensaje"] == asistente.RESPUESTA_MALESTAR

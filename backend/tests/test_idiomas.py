@@ -42,7 +42,8 @@ def test_elegir_idioma():
 def test_todo_lo_visible_tiene_traduccion(cliente, bd):
     textos = set(QUE_VERA_EL_TUTOR + QUE_VERAN_LOS_DEMAS) | set(islas.GRADOS.values())
     textos |= {asistente.RESPUESTA_MALESTAR, asistente.RESPUESTA_DATOS, asistente.RESPUESTA_OTRO,
-               asistente.RESPUESTA_SIN_RESULTADO}
+               asistente.RESPUESTA_SIN_RESULTADO, asistente.RESPUESTA_NO_ENTENDI,
+               asistente.RESPUESTA_GRACIAS, asistente.RESPUESTA_ANIMO}
     for grupo in islas.ISLAS.values():
         textos |= {texto for isla in grupo for texto in isla[1:3]}
     for p in bd.execute("SELECT pistas, explicacion FROM plantillas WHERE historia_id IS NULL"):
@@ -144,7 +145,7 @@ def test_errores_correos_islas_y_tienda(cliente, bd, buzon):
     "eu me machuco", "tenho medo do meu tio", "ele bate em mim", "me pega mi papá",
 ])
 def test_malestar_en_los_tres_idiomas(cliente, monkeypatch, mensaje):
-    monkeypatch.setattr(ia, "pedir_json", lambda *a: pytest.fail("no debe llegar a la IA"))
+    monkeypatch.setattr(ia, "pedir_json", lambda *a, **b: pytest.fail("no debe llegar a la IA"))
     luna = con_token(crear_estudiante(cliente))
     for idioma, principio in (("en", "Thank you"), ("pt", "Obrigado"), ("es", "Gracias")):
         r = cliente.post("/asistente", json={"mensaje": mensaje}, headers=en(idioma, luna)).json()
@@ -166,8 +167,8 @@ def test_el_chat_pide_el_idioma_y_no_revela(cliente, bd, monkeypatch):
     ejercicio = cliente.post("/ejercicios/siguiente", json={"tema": "enteros"}, headers=luna).json()
     pedidos = []
 
-    def falsa(instrucciones, mensaje, esquema):
-        pedidos.append((instrucciones, mensaje))
+    def falsa(instrucciones, mensaje, esquema, temperatura):
+        pedidos.append((instrucciones, str(mensaje)))
         return {"tipo": "matematicas", "respuesta": "It is seventeen."}
     monkeypatch.setattr(ia, "pedir_json", falsa)
     r = cliente.post("/asistente", headers=luna,

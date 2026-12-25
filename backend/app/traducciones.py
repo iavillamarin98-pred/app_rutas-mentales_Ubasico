@@ -138,6 +138,15 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "De eso no sé mucho. Yo te ayudo con las matemáticas y con la app. ¿Qué ejercicio quieres entender?": (
         "I do not know much about that. I can help you with math and with the app. Which exercise do you want to understand?",
         "Disso eu não sei muito. Eu ajudo com a matemática e com o app. Qual exercício você quer entender?"),
+    "¡De nada! Me gusta aprender contigo. Aquí estoy cuando me necesites.": (
+        "You are welcome! I like learning with you. I am here when you need me.",
+        "De nada! Gosto de aprender com você. Estou aqui quando precisar."),
+    "Es normal que cueste al principio, y pedir ayuda está muy bien. Vamos despacio: cuéntame qué ejercicio tienes o qué palabra no entiendes, y empezamos por el primer paso.": (
+        "It is normal for this to be hard at first, and asking for help is great. Let us go slowly: tell me which exercise you have or which word you do not understand, and we will start with the first step.",
+        "É normal ser difícil no começo, e pedir ajuda é muito bom. Vamos devagar: diga qual exercício você tem ou que palavra não entende, e começamos pelo primeiro passo."),
+    "No entendí bien tu pregunta. ¿Me la escribes con otras palabras?": (
+        "I did not understand your question well. Can you write it in other words?",
+        "Não entendi bem sua pergunta. Pode escrever com outras palavras?"),
     "La respuesta la descubres tú, y sé que puedes. Lee el ejercicio despacio y busca la operación. Si te trabas, toca el botón Pista y vamos paso a paso.": (
         "You will find the answer yourself, and I know you can. Read the exercise slowly and look for the operation. If you get stuck, tap the Hint button and we will go step by step.",
         "Quem descobre a resposta é você, e eu sei que consegue. Leia o exercício devagar e procure a operação. Se travar, toque no botão Dica e vamos passo a passo."),
