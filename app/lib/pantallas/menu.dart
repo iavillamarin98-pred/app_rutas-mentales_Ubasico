@@ -3,8 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
+import '../widgets/aristoteles.dart';
 import '../widgets/carga.dart';
 import '../widgets/fichas.dart';
+import 'chat.dart';
 import 'ejercicio.dart';
 import 'mapa.dart';
 import 'perfil.dart';
@@ -56,7 +58,8 @@ class _PantallaDelMenuState extends State<PantallaDelMenu> {
         child: SingleChildScrollView(
           // Cada parte empieza arriba, no donde quedó la anterior.
           key: ValueKey(_abierta),
-          padding: const EdgeInsets.all(24),
+          // Abajo queda sitio para que el botón del chat no tape nada.
+          padding: const EdgeInsets.fromLTRB(24, 24, 24, 104),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -76,6 +79,19 @@ class _PantallaDelMenuState extends State<PantallaDelMenu> {
             ],
           ),
         ),
+      ),
+      floatingActionButton: FloatingActionButton.large(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(builder: (_) => PantallaDeChat(widget.sesion)),
+        ),
+        tooltip: 'Preguntar a Aristóteles',
+        backgroundColor: Colores.lila,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+          side: const BorderSide(color: Colores.marino, width: 2),
+        ),
+        child: const DibujoAristoteles(tamano: 64),
       ),
       bottomNavigationBar: DecoratedBox(
         position: DecorationPosition.foreground,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tema.dart';
 import 'tarjeta.dart';
+import 'texto_con_x.dart';
 
 /// Dibuja a Aristóteles de medio cuerpo en una hoja de 100 x 100.
 /// Está aparte para poder ponerlo también dentro de otras escenas.
@@ -105,7 +106,7 @@ class AristotelesDice extends StatelessWidget {
         const DibujoAristoteles(),
         const SizedBox(width: 12),
         Expanded(
-          child: Tarjeta(color: Colores.lila, child: Text(texto)),
+          child: Tarjeta(color: Colores.lila, child: TextoConX(texto)),
         ),
       ],
     ),

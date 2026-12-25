@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/avance.dart';
 import '../servicios/sesion.dart';
 import '../widgets/islas.dart';
+import 'aventura.dart';
 import 'cursos.dart';
 import 'menu.dart';
 
@@ -38,6 +39,13 @@ class Practica extends StatelessWidget {
           },
         ),
         const SizedBox(height: 16),
+        Text('Aventura', style: letras.titleLarge),
+        const SizedBox(height: 12),
+        OutlinedButton(
+          onPressed: () => alAbrir(PantallaDeAventuras(sesion)),
+          child: const Text('Vivir una historia'),
+        ),
+        const SizedBox(height: 28),
         Text('Con tu curso', style: letras.titleLarge),
         const SizedBox(height: 12),
         OutlinedButton(

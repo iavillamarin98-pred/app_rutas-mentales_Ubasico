@@ -208,6 +208,36 @@ void main() {
     expect(backend.enviados.last, {'tema': 'balanza', 'curso_id': 7});
   });
 
+  testWidgets('las fórmulas se ven con exponentes y se responden tal como llegaron', (
+    tester,
+  ) async {
+    String? enviada;
+    await abrir(tester, (pedido) {
+      if (pedido.url.path == '/ejercicios/siguiente') {
+        return responder(201, {
+          'id': 1,
+          'enunciado': r'¿Cómo se factoriza $x^2 - 9$?',
+          'opciones': [r'$(x - 3)(x + 3)$', r'$(x - 3)^2$', r'$x^3$'],
+          'pistas_usadas': 1,
+          'pistas_vistas': [r'Mira $x^2$.'],
+          'pistas_en_total': 3,
+          'sin_tiempo': false,
+        });
+      }
+      if (pedido.url.path.endsWith('/respuesta')) {
+        enviada = (jsonDecode(pedido.body) as Map)['respuesta'] as String;
+      }
+      return backend(pedido);
+    }, token: 'abc');
+    await tocar(tester, 'Enteros');
+    expect(find.text('¿Cómo se factoriza x² − 9?'), findsOneWidget);
+    expect(find.text('Mira x².'), findsOneWidget);
+    expect(find.bySemanticsLabel(RegExp('x al cuadrado menos 9')), findsOneWidget);
+    await tocar(tester, '(x − 3)(x + 3)');
+    await tocar(tester, 'Responder');
+    expect(enviada, r'$(x - 3)(x + 3)$');
+  });
+
   testWidgets('con letra muy grande el ejercicio cabe en la pantalla', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;

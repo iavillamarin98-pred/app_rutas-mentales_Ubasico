@@ -53,6 +53,8 @@ app/
 │   │   ├── codigo.dart         Casilla del código y botón para pedir otro
 │   │   ├── aristoteles.dart    Aristóteles y su globo de diálogo
 │   │   ├── resolver_ejercicio.dart  Opciones, pistas y resultado de un ejercicio
+│   │   ├── escena_de_historia.dart  Paisaje y personajes de una escena
+│   │   ├── cantidades.dart     Cofres, balanza y escala de una escena
 │   │   ├── trazos.dart         Trazos que comparten los dibujos
 │   │   ├── texto_con_x.dart    Pinta la x siempre de azul
 │   │   ├── carga.dart          Espera, error y volver a probar
@@ -65,6 +67,7 @@ app/
 │   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
 │   │   └── escena_barco.dart   Dibujo de la bienvenida
 │   └── pantallas/
+│       ├── aventura.dart       Elegir una historia y vivir sus cinco escenas
 │       ├── bienvenida.dart     Empezar o Ya tengo cuenta
 │       ├── registro.dart       Apodo, Gmail, contraseña y código del correo
 │       ├── grado.dart          Elegir el grado escolar, de 8.º a bachillerato
@@ -79,12 +82,15 @@ app/
 │       ├── perfil.dart         Compañero, logros y cerrar sesión
 │       ├── reto.dart           Reto de dracmas cada 5 ejercicios
 │       ├── ejercicio.dart      Practicar una isla, un ejercicio tras otro
+│       ├── chat.dart           Pregúntale a Aristóteles
 │       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
     ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
+    ├── aventura_test.dart      Pruebas de las historias
+    ├── chat_test.dart          Pruebas del chat con Aristóteles
     └── reto_test.dart          Pruebas del reto de dracmas y la tienda
 ```
 

@@ -107,6 +107,25 @@ class Api {
   Future<Map<String, dynamic>> pedirPista(int id) async =>
       await _pedir('POST', '/ejercicios/$id/pista');
 
+  /// La historia que dejó sin terminar en esa isla, o una nueva. 404 si no hay.
+  Future<Map<String, dynamic>> pedirHistoria(String tema) async =>
+      await _pedir('POST', '/historias/siguiente', {'tema': tema});
+
+  Future<Map<String, dynamic>> verHistoria(int id) async => await _pedir('GET', '/historias/$id');
+
+  /// La conversación guardada, de la más antigua a la más nueva.
+  Future<List<dynamic>> verChat() async => await _pedir('GET', '/asistente');
+
+  /// La IA puede tardar: se espera más que en los otros pedidos.
+  Future<Map<String, dynamic>> preguntar(String mensaje, {int? ejercicioId}) async => await _pedir(
+    'POST',
+    '/asistente',
+    {'mensaje': mensaje, 'ejercicio_id': ejercicioId},
+    const Duration(seconds: 90),
+  );
+
+  Future<void> borrarChat() => _pedir('DELETE', '/asistente');
+
   /// El reto de dracmas sin responder, o null.
   Future<Map<String, dynamic>?> retoPendiente() async =>
       (await _pedir('GET', '/retos/pendiente'))['reto'];

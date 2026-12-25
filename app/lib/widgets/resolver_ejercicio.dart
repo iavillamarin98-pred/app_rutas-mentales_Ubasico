@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../pantallas/chat.dart';
 import '../pantallas/reto.dart';
 import '../servicios/api.dart';
 import '../servicios/sesion.dart';
@@ -10,7 +11,7 @@ import 'formulario.dart';
 import 'tarjeta.dart';
 import 'texto_con_x.dart';
 
-/// Un ejercicio con sus opciones, pistas y resultado.
+/// Un ejercicio con sus opciones, pistas y resultado. Lo usan la práctica y las historias.
 ///
 /// La app nunca sabe cuál es la opción correcta: solo el backend lo decide.
 class ResolverEjercicio extends StatefulWidget {
@@ -214,6 +215,17 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
           child: Text(quedan == 1 ? 'Pista (queda 1)' : 'Pista (quedan $quedan)'),
         ),
       ],
+      const SizedBox(height: 12),
+      TextButton(
+        onPressed: () => Navigator.push(
+          context,
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                PantallaDeChat(widget.sesion, ejercicioId: widget.ejercicio['id'] as int),
+          ),
+        ),
+        child: const Text('Preguntar a Aristóteles'),
+      ),
     ];
   }
 }
