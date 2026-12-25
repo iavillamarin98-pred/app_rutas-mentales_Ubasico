@@ -50,9 +50,6 @@ def pedir_ejercicio(
     nivel = NIVELES[adaptaciones["dificultad"]]
 
     plantillas = _plantillas_para(conexion, pedido)
-    if idioma != "es":
-        # Las historias están solo en español: se evitan si hay otra cosa que dar.
-        plantillas = [p for p in plantillas if not solo_en_español(p["parametros"])] or plantillas
     if not plantillas:
         raise HTTPException(404, "Este curso todavía no tiene ese tema.")
 
@@ -76,6 +73,38 @@ def pedir_ejercicio(
     if pendiente:
         return para_la_app(pedido.tema, pendiente, adaptaciones, idioma)
 
+    ejercicio = _elegir_ejercicio(conexion, estudiante, pedido, plantillas, nivel, idioma)
+    if ejercicio is None and pedido.curso_id and _es_privado(conexion, pedido.curso_id):
+        # Lo que pidió el tutor todavía se está escribiendo o espera su aprobación. Mientras
+        # tanto, el estudiante practica con el banco general.
+        general = _plantillas_generales(conexion, pedido.tema)
+        if general != plantillas:
+            ejercicio = _elegir_ejercicio(conexion, estudiante, pedido, general, nivel, idioma)
+    if ejercicio is None:
+        raise HTTPException(
+            503,
+            "Aristóteles está preparando más ejercicios. Prueba en un momento.",
+            headers={"Retry-After": "10"},
+        )
+
+    asignacion = conexion.execute(
+        """INSERT INTO asignaciones (ejercicio_id, estudiante_id, curso_id)
+           VALUES (%s, %s, %s) RETURNING id""",
+        (ejercicio["id"], estudiante["id"], pedido.curso_id),
+    ).fetchone()
+    return para_la_app(
+        pedido.tema, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones, idioma
+    )
+
+
+def _elegir_ejercicio(
+    conexion: Conexion, estudiante: dict, pedido: PedidoDeEjercicio, plantillas: list[dict],
+    nivel: int | None, idioma: str,
+) -> dict | None:
+    """Uno que no haya visto, de esas plantillas. Si no quedan nuevos, pide más al generador."""
+    if idioma != "es":
+        # Los problemas están solo en español: se evitan si hay otra cosa que dar.
+        plantillas = [p for p in plantillas if not solo_en_español(p["parametros"])] or plantillas
     ejercicio = conexion.execute(
         """
         WITH companeros AS (  -- él mismo y quienes comparten un curso privado con él
@@ -115,21 +144,7 @@ def pedir_ejercicio(
 
     if ejercicio is None or ejercicio["usos"] > 0 or ejercicio["jugada"]:
         generador.pedir_mas([p["id"] for p in plantillas if not p["requiere_revision"]], nivel)
-    if ejercicio is None:
-        raise HTTPException(
-            503,
-            "Aristóteles está preparando más ejercicios. Prueba en un momento.",
-            headers={"Retry-After": "10"},
-        )
-
-    asignacion = conexion.execute(
-        """INSERT INTO asignaciones (ejercicio_id, estudiante_id, curso_id)
-           VALUES (%s, %s, %s) RETURNING id""",
-        (ejercicio["id"], estudiante["id"], pedido.curso_id),
-    ).fetchone()
-    return para_la_app(
-        pedido.tema, ejercicio | {"id": asignacion["id"], "pistas_usadas": 0}, adaptaciones, idioma
-    )
+    return ejercicio
 
 
 def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict, idioma: str) -> dict:
@@ -152,20 +167,32 @@ def para_la_app(tema: str, ejercicio: dict, adaptaciones: dict, idioma: str) -> 
     }
 
 
+CONSULTA_DE_PLANTILLAS = """SELECT id, requiere_revision, parametros FROM plantillas
+     WHERE estado = 'activa' AND historia_id IS NULL AND tema = %s
+       AND curso_id IS NOT DISTINCT FROM %s ORDER BY id"""
+
+
+def _es_privado(conexion: Conexion, curso_id: int) -> bool:
+    return conexion.execute(
+        "SELECT 1 FROM cursos WHERE id = %s AND tipo = 'privado'", (curso_id,)
+    ).fetchone() is not None
+
+
+def _plantillas_generales(conexion: Conexion, tema: str) -> list[dict]:
+    return conexion.execute(CONSULTA_DE_PLANTILLAS, (tema, None)).fetchall()
+
+
 def _plantillas_para(conexion: Conexion, pedido: PedidoDeEjercicio) -> list[dict]:
     """Las del curso, si tiene. Si no, la estructura base (banco general).
 
     SUPUESTO PROVISIONAL: quien estudia sin tutor usa el banco general.
     Para cambiar esa decisión, se cambia solo esta función.
     """
-    consulta = """SELECT id, requiere_revision, parametros FROM plantillas
-                   WHERE estado = 'activa' AND historia_id IS NULL AND tema = %s AND curso_id IS NOT DISTINCT FROM %s"""
     if pedido.curso_id is not None:
-        del_curso = conexion.execute(consulta, (pedido.tema, pedido.curso_id)).fetchall()
-        abierto = conexion.execute(
-            "SELECT 1 FROM cursos WHERE id = %s AND tipo = 'abierto'", (pedido.curso_id,)
-        ).fetchone()
+        del_curso = conexion.execute(
+            CONSULTA_DE_PLANTILLAS, (pedido.tema, pedido.curso_id)
+        ).fetchall()
         # Los abiertos van aparte del banco general: solo usan sus propias plantillas.
-        if del_curso or abierto:
+        if del_curso or not _es_privado(conexion, pedido.curso_id):
             return del_curso
-    return conexion.execute(consulta, (pedido.tema, None)).fetchall()
+    return _plantillas_generales(conexion, pedido.tema)

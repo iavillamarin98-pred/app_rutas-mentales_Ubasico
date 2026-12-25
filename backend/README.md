@@ -200,7 +200,8 @@ máximo; Python arma la plantilla y los ejemplos. Nada llega al curso hasta que 
 | `POST .../ejercicios/{ejercicio_id}/revision` | Aceptar o descartar una historia |
 
 Si un curso tiene plantillas propias en un tema, sus estudiantes solo reciben esas en ese tema.
-En los demás siguen con el banco general. Los tipos que se pueden pedir están en `CATALOGO`.
+En los demás siguen con el banco general, y también en ese tema mientras no
+haya ejercicios aprobados. Los tipos que se pueden pedir están en `CATALOGO`.
 
 ## Parte 9: límite de intentos
 
