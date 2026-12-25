@@ -40,6 +40,10 @@ void main() {
       r'$2x + 3 \ge 11$': '2 x más 3 mayor o igual que 11',
       '¿Cuánto valen x e y si x + y = 8, 2x - y = 7?':
           '¿Cuánto valen x e y si x más y es igual a 8, 2 x menos y es igual a 7?',
+      r'$2^{x + 1} = 16$': '2 elevado a x más 1 es igual a 16',
+      r'$2^x = 8$': '2 elevado a x es igual a 8',
+      r'¿Cuánto es $\log_2(8)$?': '¿Cuánto es logaritmo en base 2 de 8?',
+      r'$\begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix}$': 'matriz con filas: 1, menos 2; 3, 4',
       'La expresión es corta.': 'La expresión es corta.',
     };
     casos.forEach((texto, leido) => expect(Voz.paraLeer(texto), leido));

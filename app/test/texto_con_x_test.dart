@@ -39,4 +39,36 @@ void main() {
     await tester.pumpWidget(const MaterialApp(home: TextoConX(r'$2x + 3 \ge 11$')));
     expect(find.text('2x\u00A0+\u00A03\u00A0≥\u00A011'), findsOneWidget);
   });
+
+  testWidgets('dibuja exponentes con letras, logaritmos y matrices', (tester) async {
+    for (final veces in [1.0, 2.0]) {
+      await tester.pumpWidget(
+        MaterialApp(
+          home: MediaQuery(
+            data: MediaQueryData(textScaler: TextScaler.linear(veces)),
+            child: Scaffold(
+              body: ListView(
+                children: const [
+                  TextoConX(r'¿Qué valor de x cumple $2^{x + 1} = 16$?'),
+                  TextoConX(r'$\log_2(8) = 3$'),
+                  TextoConX(r'$\begin{pmatrix}1 & -2 \\ 3 & 4\end{pmatrix}$'),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
+      expect(tester.takeException(), isNull);
+      expect(find.text('log₂(8)\u00A0=\u00A03'), findsOneWidget);
+      // El exponente es más pequeño que su base y está más arriba.
+      final base = tester.getRect(find.byType(TextoConX).first);
+      final exponente = tester.getRect(find.text('x + 1'));
+      expect(exponente.height, lessThan(base.height));
+      // Cada número en su sitio de la matriz.
+      Offset numero(String n) => tester.getCenter(find.text(n));
+      expect(numero('−2').dx, greaterThan(numero('1').dx));
+      expect(numero('4').dy, greaterThan(numero('−2').dy));
+      expect(numero('3').dx, closeTo(numero('1').dx, 4));
+    }
+  });
 }

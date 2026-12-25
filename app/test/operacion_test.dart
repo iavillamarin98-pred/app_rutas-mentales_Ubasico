@@ -132,6 +132,16 @@ final dibujos = <String, (Map<String, dynamic>, String)>{
     'A la izquierda: 2 bolsas con x cada una más 3 manzanas. A la derecha: 11 manzanas. '
         'El lado izquierdo pesa más, o igual.',
   ),
+  'plano': (
+    {
+      'tipo': 'plano',
+      'puntos': [
+        [1, 3],
+        [4, 9],
+      ],
+    },
+    'Una recta pasa por (1, 3) y (4, 9). ¿Cuánto cambia la altura por cada paso a la derecha?',
+  ),
   'semirrecta': (
     {'tipo': 'semirrecta', 'desde': 4, 'incluido': true, 'hacia': 'derecha'},
     'Sirven el 4 y todos los números mayores.',

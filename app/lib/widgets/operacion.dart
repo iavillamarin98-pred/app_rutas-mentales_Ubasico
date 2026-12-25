@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/idioma.dart';
@@ -34,6 +36,9 @@ class Operacion extends StatelessWidget {
         incluido: datos['incluido'] == true,
         sube: datos['hacia'] == 'derecha',
       ),
+      'plano' => _plano([
+        for (final punto in datos['puntos'] as List) (punto[0] as int, punto[1] as int),
+      ]),
       // Un dibujo que esta versión de la app no conoce: el ejercicio funciona igual.
       _ => (null, ''),
     };
@@ -170,6 +175,25 @@ class Operacion extends StatelessWidget {
         ],
       ),
       '${tr('Empieza en {}', [_numero(inicio)])}. $paso',
+    );
+  }
+
+  /// Una recta en la cuadrícula. La pendiente se puede contar en los cuadros.
+  (Widget, String) _plano(List<(int, int)> puntos) {
+    final pregunta = tr('¿Cuánto cambia la altura por cada paso a la derecha?');
+    return (
+      Column(
+        children: [
+          SizedBox(
+            height: 260,
+            width: double.infinity,
+            child: CustomPaint(painter: _PintorDePlano(puntos)),
+          ),
+          const SizedBox(height: 10),
+          _Letra(pregunta),
+        ],
+      ),
+      '${tr('Una recta pasa por {} y {}.', [for (final (x, y) in puntos) '($x, $y)'])} $pregunta',
     );
   }
 
@@ -475,4 +499,57 @@ class _PintorDeSemirrecta extends CustomPainter {
   @override
   bool shouldRepaint(_PintorDeSemirrecta anterior) =>
       anterior.desde != desde || anterior.incluido != incluido || anterior.sube != sube;
+}
+
+/// Cuadrícula desde (0, 0) con la recta que pasa por dos puntos.
+class _PintorDePlano extends CustomPainter {
+  const _PintorDePlano(this.puntos);
+
+  final List<(int, int)> puntos;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final [(x1, y1), (x2, y2)] = puntos;
+    final ancho = max(6, max(x1, x2) + 1);
+    final alto = max(10, max(y1, y2) + 1);
+    final cuadros = Rect.fromLTRB(28, 6, size.width - 8, size.height - 26);
+    Offset en(num x, num y) => Offset(
+      cuadros.left + x * cuadros.width / ancho,
+      cuadros.bottom - y * cuadros.height / alto,
+    );
+
+    final fina = trazo(1)..color = Pinturas.marino.withValues(alpha: 0.25);
+    for (var x = 0; x <= ancho; x++) {
+      canvas.drawLine(en(x, 0), en(x, alto), x == 0 ? trazo(3) : fina);
+      pintarTexto(canvas, '$x', en(x, 0) + const Offset(0, 15), 14);
+    }
+    for (var y = 0; y <= alto; y++) {
+      canvas.drawLine(en(0, y), en(ancho, y), y == 0 ? trazo(3) : fina);
+      if (y > 0 && y.isEven) pintarTexto(canvas, '$y', en(0, y) - const Offset(14, 0), 14);
+    }
+
+    // Cuánto se avanza y cuánto se sube entre los dos puntos.
+    final esquina = en(x2, y1);
+    final escalon = trazo(4)..color = Pinturas.rosa;
+    canvas
+      ..drawLine(en(x1, y1), esquina, escalon)
+      ..drawLine(esquina, en(x2, y2), escalon);
+
+    final sentido = en(x2, y2) - en(x1, y1);
+    canvas
+      ..save()
+      ..clipRect(cuadros)
+      ..drawLine(
+        en(x1, y1) - sentido * 20,
+        en(x2, y2) + sentido * 20,
+        trazo(5)..color = Pinturas.azul,
+      )
+      ..restore();
+    for (final (x, y) in puntos) {
+      pintarFigura(canvas, ovalo(en(x, y).dx, en(x, y).dy, 15, 15), Pinturas.amarillo, 3);
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorDePlano anterior) => anterior.puntos != puntos;
 }

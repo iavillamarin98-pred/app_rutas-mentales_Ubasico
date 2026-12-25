@@ -54,11 +54,18 @@ abstract final class Voz {
     }
   }
 
-  static final _exponente = RegExp(r'\^(\d)');
+  static final _exponente = RegExp(r'\^(?:([\da-z])|\{([^}]*)\})');
+  static final _logaritmo = RegExp(r'\\log_\{?(\d+)\}?\(([^)]*)\)');
+  static final _matriz = RegExp(r'\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}', dotAll: true);
 
   /// Cambia los signos por palabras: "-3x + 5" -> "menos 3 x más 5".
   static String paraLeer(String texto) => texto
       .replaceAll(r'$', '')
+      .replaceAllMapped(
+        _matriz,
+        (m) => tr('matriz con filas: {}', [m[1]!.replaceAll(r'\\', ';').replaceAll('&', ',')]),
+      )
+      .replaceAllMapped(_logaritmo, (l) => tr('logaritmo en base {} de {}', [l[1], l[2]]))
       .replaceAll(RegExp(r'\\ge|>=|≥'), ' ${tr('mayor o igual que')} ')
       .replaceAll(RegExp(r'\\le|<=|≤'), ' ${tr('menor o igual que')} ')
       .replaceAll('>', ' ${tr('mayor que')} ')
@@ -70,10 +77,10 @@ abstract final class Voz {
       )
       .replaceAllMapped(
         _exponente,
-        (e) => switch (e[1]) {
+        (e) => switch (e[1] ?? e[2]) {
           '2' => ' ${tr('al cuadrado')}',
           '3' => ' ${tr('al cubo')}',
-          final numero => ' ${tr('a la {}', [numero])}',
+          final numero => ' ${tr('elevado a {}', [numero])}',
         },
       )
       // Un guion entre palabras no es un menos.
@@ -93,5 +100,6 @@ abstract final class Voz {
       .replaceAllMapped(RegExp(r'(\d)([xy])(?!\p{L})', unicode: true), (n) => '${n[1]} ${n[2]}')
       .replaceAll(RegExp('[«»“”]'), '')
       .replaceAll(RegExp(' +'), ' ')
+      .replaceAll(RegExp(r' (?=[,;])'), '')
       .trim();
 }

@@ -25,53 +25,178 @@ class TextoConX extends StatelessWidget {
     unicode: true,
   );
   static final _formula = RegExp(r'\$([^$]+)\$');
-  static final _exponente = RegExp(r'\^(\d)');
+
+  /// Los exponentes que son solo números: ^2 o ^{12}.
+  static final _exponente = RegExp(r'\^(?:(\d)|\{(\d+)\})');
+  static final _logaritmo = RegExp(r'\\log_\{?(\d+)\}?');
+
+  /// Lo que no se puede escribir con letras: un exponente como x + 1, o una matriz.
+  static final _dibujado = RegExp(
+    r'([\da-z]+|\([^()]*\))\^(?:\{([^}]*)\}|([a-z]))|\\begin\{pmatrix\}(.*?)\\end\{pmatrix\}',
+    dotAll: true,
+  );
+
+  /// Guarda en el texto el sitio de cada parte dibujada.
+  static const _hueco = '\uE000';
 
   /// Los espacios de una operación, como los de "8x = 96".
-  static final _signo = RegExp(r'(?<=[\dxy)²³]) ([-−+=×÷≥≤<>]) (?=[\dxyf(−-])');
+  static final _signo = RegExp(r'(?<=[\dxy)⁰-⁹²³¹\uE000]) ([-−+=×÷≥≤<>]) (?=[\dxyf(−\uE000-])');
 
   static const _elevados = '⁰¹²³⁴⁵⁶⁷⁸⁹';
+  static const _bajados = '₀₁₂₃₄₅₆₇₈₉';
+
+  static String _cifras(String numero, String forma) =>
+      [for (final cifra in numero.split('')) forma[int.parse(cifra)]].join();
 
   static String _paraVer(String formula) => formula
-      .replaceAllMapped(_exponente, (e) => _elevados[int.parse(e[1]!)])
+      .replaceAllMapped(_exponente, (e) => _cifras((e[1] ?? e[2])!, _elevados))
+      .replaceAllMapped(_logaritmo, (l) => 'log${_cifras(l[1]!, _bajados)}')
       .replaceAll(r'\ge', '≥')
       .replaceAll(r'\le', '≤')
       .replaceAll('-', '−');
 
   @override
   Widget build(BuildContext context) {
-    final conFormulas = _formula.hasMatch(texto);
+    final letra = DefaultTextStyle.of(context).style.merge(estilo);
+    final dibujos = <InlineSpan>[];
     final visible = texto
-        .replaceAllMapped(_formula, (f) => _paraVer(f[1]!))
+        .replaceAllMapped(
+          _formula,
+          (f) => _paraVer(f[1]!).replaceAllMapped(_dibujado, (parte) {
+            final matriz = parte[4];
+            dibujos.add(
+              matriz == null
+                  ? _potencia(parte[1]!, (parte[2] ?? parte[3])!, letra)
+                  : _matrizDibujada(matriz, letra),
+            );
+            return _hueco;
+          }),
+        )
         // Con espacios que no se cortan, la operación queda entera en una línea.
         .replaceAllMapped(_signo, (s) => '\u00A0${s[1]}\u00A0');
-    final partes = <TextSpan>[];
+    return Text.rich(
+      TextSpan(children: _pintar(visible, dibujos)),
+      style: estilo,
+      textAlign: alineacion,
+      semanticsLabel: _formula.hasMatch(texto)
+          ? texto.replaceAllMapped(_formula, (f) => Voz.paraLeer(f[1]!))
+          : null,
+    );
+  }
+
+  static final _partes = RegExp('${_variable.pattern}|$_hueco', unicode: true);
+
+  /// Las variables con su color y las partes dibujadas en su sitio.
+  List<InlineSpan> _pintar(String visible, [List<InlineSpan> dibujos = const []]) {
+    final partes = <InlineSpan>[];
     var desde = 0;
-    for (final letra in _variable.allMatches(visible)) {
-      final color = switch ((letra[0], enPapel)) {
+    var dibujo = 0;
+    for (final parte in _partes.allMatches(visible)) {
+      partes.add(TextSpan(text: visible.substring(desde, parte.start)));
+      desde = parte.end;
+      if (parte[0] == _hueco) {
+        partes.add(dibujos[dibujo++]);
+        continue;
+      }
+      final color = switch ((parte[0], enPapel)) {
         ('x', true) => Pinturas.azul,
         ('x', false) => Colores.azul,
         (_, true) => Pinturas.rosa,
         (_, false) => Colores.rosa,
       };
-      partes
-        ..add(TextSpan(text: visible.substring(desde, letra.start)))
-        ..add(
-          TextSpan(
-            text: letra[0],
-            style: TextStyle(color: color, fontWeight: FontWeight.w800),
-          ),
-        );
-      desde = letra.end;
+      partes.add(
+        TextSpan(
+          text: parte[0],
+          style: TextStyle(color: color, fontWeight: FontWeight.w800),
+        ),
+      );
     }
-    partes.add(TextSpan(text: visible.substring(desde)));
-    return Text.rich(
-      TextSpan(children: partes),
-      style: estilo,
-      textAlign: alineacion,
-      semanticsLabel: conFormulas
-          ? texto.replaceAllMapped(_formula, (f) => Voz.paraLeer(f[1]!))
-          : null,
+    return partes..add(TextSpan(text: visible.substring(desde)));
+  }
+
+  /// Un trozo de fórmula dentro del texto. El texto de fuera ya lo agranda: aquí no crece otra vez.
+  Widget _trozo(String formula, TextStyle letra, [List<InlineSpan> despues = const []]) =>
+      Text.rich(
+        TextSpan(children: [..._pintar(formula), ...despues]),
+        style: letra.copyWith(height: 1.1),
+        textScaler: TextScaler.noScaling,
+        softWrap: false,
+      );
+
+  /// La base y su exponente van en una sola pieza, para que no se separen en dos líneas.
+  InlineSpan _potencia(String base, String exponente, TextStyle letra) {
+    final tamano = letra.fontSize ?? 18;
+    final arriba = WidgetSpan(
+      alignment: PlaceholderAlignment.aboveBaseline,
+      baseline: TextBaseline.alphabetic,
+      child: Padding(
+        padding: EdgeInsets.only(left: 1, bottom: tamano * 0.38),
+        child: _trozo(exponente, letra.copyWith(fontSize: tamano * 0.72)),
+      ),
+    );
+    return WidgetSpan(
+      alignment: PlaceholderAlignment.baseline,
+      baseline: TextBaseline.alphabetic,
+      child: _trozo(base, letra, [arriba]),
     );
   }
+
+  /// Los datos vienen como en LaTeX: & separa columnas y \\ separa filas.
+  InlineSpan _matrizDibujada(String matriz, TextStyle letra) => WidgetSpan(
+    alignment: PlaceholderAlignment.middle,
+    child: CustomPaint(
+      painter: _PintorDeParentesis(letra.color ?? Colores.tinta),
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+        child: Table(
+          defaultColumnWidth: const IntrinsicColumnWidth(),
+          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+          children: [
+            for (final fila in matriz.split(r'\\'))
+              TableRow(
+                children: [
+                  for (final numero in fila.split('&'))
+                    Padding(
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                      child: Center(child: _trozo(numero.trim(), letra)),
+                    ),
+                ],
+              ),
+          ],
+        ),
+      ),
+    ),
+  );
+}
+
+/// Los dos paréntesis altos de una matriz.
+class _PintorDeParentesis extends CustomPainter {
+  const _PintorDeParentesis(this.color);
+
+  final Color color;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final linea = Paint()
+      ..color = color
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round;
+    for (final (borde, dentro) in [(2.0, 10.0), (size.width - 2, size.width - 10)]) {
+      canvas.drawPath(
+        Path()
+          ..moveTo(dentro, 2)
+          ..quadraticBezierTo(
+            borde - (dentro - borde) * 0.5,
+            size.height / 2,
+            dentro,
+            size.height - 2,
+          ),
+        linea,
+      );
+    }
+  }
+
+  @override
+  bool shouldRepaint(_PintorDeParentesis anterior) => anterior.color != color;
 }

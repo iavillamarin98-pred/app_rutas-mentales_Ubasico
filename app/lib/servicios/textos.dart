@@ -261,7 +261,9 @@ const textos = <String, (String, String)>{
   // Fórmulas, para el lector de pantalla
   'al cuadrado': ('squared', 'ao quadrado'),
   'al cubo': ('cubed', 'ao cubo'),
-  'a la {}': ('to the power of {}', 'elevado a {}'),
+  'elevado a {}': ('to the power of {}', 'elevado a {}'),
+  'logaritmo en base {} de {}': ('logarithm base {} of {}', 'logaritmo na base {} de {}'),
+  'matriz con filas: {}': ('matrix with rows: {}', 'matriz com linhas: {}'),
   'abre paréntesis': ('open parenthesis', 'abre parêntese'),
   'cierra paréntesis': ('close parenthesis', 'fecha parêntese'),
   'más': ('plus', 'mais'),
@@ -518,6 +520,11 @@ const textos = <String, (String, String)>{
     'Numbers smaller than {} work, but not {}.',
     'Servem os números menores que {}, mas não o {}.',
   ),
+  '¿Cuánto cambia la altura por cada paso a la derecha?': (
+    'How much does the height change for each step to the right?',
+    'Quanto muda a altura a cada passo para a direita?',
+  ),
+  'Una recta pasa por {} y {}.': ('A line goes through {} and {}.', 'Uma reta passa por {} e {}.'),
   'mayor que': ('greater than', 'maior que'),
   'menor que': ('less than', 'menor que'),
   'mayor o igual que': ('greater than or equal to', 'maior ou igual a'),
