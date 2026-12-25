@@ -87,7 +87,8 @@ app/
 │       ├── companero.dart      Elegir compañero
 │       ├── menu.dart           Menú de abajo: Mapa, Práctica, Tienda y Perfil
 │       ├── mapa.dart           Saludo, avance y mar con las islas
-│       ├── practica.dart       Isla recomendada y cursos
+│       ├── memoria.dart        Juego Memoria: unir cada operación con su resultado
+│       ├── practica.dart       Isla recomendada, juegos, historias y cursos
 │       ├── tienda.dart         Artículos: comprar, usar y dejar de usar
 │       ├── perfil.dart         Compañero, logros y cerrar sesión
 │       ├── reto.dart           Reto de dracmas cada 5 ejercicios
