@@ -97,6 +97,17 @@ class Api {
   Future<void> unirseACurso(String codigo) =>
       _pedir('POST', '/inscripciones', {'codigo': codigo, 'acepto_permiso': true});
 
+  /// {cursos: [{id, curso, inscrito}], que_veran_los_demas}.
+  Future<Map<String, dynamic>> cursosAbiertos() async => await _pedir('GET', '/cursos-abiertos');
+
+  /// Solo se llama después de que la persona acepta lo que verán los demás.
+  Future<void> entrarACursoAbierto(int id) =>
+      _pedir('POST', '/cursos-abiertos/$id/inscripcion', {'acepto_permiso': true});
+
+  /// {tabla: [{puesto, apodo, respondidos_bien, soy_yo}], yo}. yo es null sin aciertos.
+  Future<Map<String, dynamic>> posiciones(int id) async =>
+      await _pedir('GET', '/cursos-abiertos/$id/posiciones');
+
   Future<void> salirDeCurso(int id) => _pedir('DELETE', '/inscripciones/$id');
 
   /// Entrega el ejercicio pendiente o uno nuevo. Sin curso, sale del banco general.

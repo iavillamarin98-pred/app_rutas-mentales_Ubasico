@@ -646,4 +646,46 @@ const textos = <String, (String, String)>{
     'Por aí não dá para passar. Tente outro caminho.',
   ),
   'Cerrado': ('Closed', 'Fechado'),
+  'Ver cursos abiertos': ('See open classes', 'Ver turmas abertas'),
+  'Cursos abiertos': ('Open classes', 'Turmas abertas'),
+  'Son retos un poco más difíciles. Entras sin código.': (
+    'They are slightly harder challenges. You join without a code.',
+    'São desafios um pouco mais difíceis. Você entra sem código.',
+  ),
+  'Todavía no hay cursos abiertos.': (
+    'There are no open classes yet.',
+    'Ainda não há turmas abertas.',
+  ),
+  'Ya estás en este curso.': ('You are already in this class.', 'Você já está nesta turma.'),
+  'Si entras, los demás del curso podrán ver:': (
+    'If you join, others in the class will see:',
+    'Se você entrar, os outros da turma vão ver:',
+  ),
+  'No verán tu correo ni tus errores. Puedes salir del curso cuando quieras.': (
+    'They will not see your email or your mistakes. You can leave the class whenever you want.',
+    'Eles não verão seu e-mail nem seus erros. Você pode sair da turma quando quiser.',
+  ),
+  'Ver la tabla': ('See the table', 'Ver a tabela'),
+  'Tabla de posiciones': ('Leaderboard', 'Tabela de posições'),
+  'Cuentan los ejercicios que resuelves al primer intento.': (
+    'Exercises you solve on the first try count.',
+    'Contam os exercícios que você resolve na primeira tentativa.',
+  ),
+  'Todavía no hay nadie en la tabla. ¡Puedes ser el primer nombre!': (
+    'Nobody is on the table yet. Yours can be the first name!',
+    'Ainda não há ninguém na tabela. O seu pode ser o primeiro nome!',
+  ),
+  'Resuelve un ejercicio de este curso para aparecer aquí.': (
+    'Solve an exercise from this class to appear here.',
+    'Resolva um exercício desta turma para aparecer aqui.',
+  ),
+  'Tu puesto': ('Your place', 'Sua posição'),
+  'Puesto {}': ('Place {}', 'Posição {}'),
+  '{} (tú)': ('{} (you)', '{} (você)'),
+  '1 ejercicio bien resuelto': ('1 exercise solved well', '1 exercício bem resolvido'),
+  '{} ejercicios bien resueltos': ('{} exercises solved well', '{} exercícios bem resolvidos'),
+  'Este curso todavía no tiene ejercicios de tu grado.': (
+    'This class has no exercises for your grade yet.',
+    'Esta turma ainda não tem exercícios do seu ano.',
+  ),
 };

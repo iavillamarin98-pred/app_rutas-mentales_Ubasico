@@ -101,6 +101,7 @@ app/
 │       ├── configuracion.dart  Elegir idioma, tema, letra y accesibilidad
 │       ├── chat.dart           Pregúntale a Aristóteles
 │       └── cursos.dart         Código del curso y permiso para el tutor
+│       ├── cursos_abiertos.dart  Cursos sin código y su tabla de posiciones
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación

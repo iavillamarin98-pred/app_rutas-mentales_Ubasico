@@ -8,6 +8,7 @@ import '../widgets/carga.dart';
 import '../widgets/formulario.dart';
 import '../widgets/islas.dart';
 import '../widgets/tarjeta.dart';
+import 'cursos_abiertos.dart';
 import 'ejercicio.dart';
 
 /// Los cursos del estudiante y el botón para entrar a otro.
@@ -28,11 +29,9 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
     _cursos = widget.sesion.api.misCursos();
   });
 
-  Future<void> _escribirCodigo() async {
-    final seUnio = await Navigator.push<bool>(
-      context,
-      MaterialPageRoute(builder: (_) => PantallaDeCodigoDeCurso(widget.sesion)),
-    );
+  /// Abre una pantalla para entrar a un curso. Devuelve true si entró.
+  Future<void> _buscarOtro(Widget pantalla) async {
+    final seUnio = await Navigator.push<bool>(context, MaterialPageRoute(builder: (_) => pantalla));
     if (seUnio == true && mounted) _recargar();
   }
 
@@ -105,6 +104,21 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
                                 ),
                                 child: Text(tr('Practicar')),
                               ),
+                              if (curso['tipo'] == 'abierto') ...[
+                                const SizedBox(height: 12),
+                                OutlinedButton(
+                                  onPressed: () => Navigator.push(
+                                    context,
+                                    MaterialPageRoute<void>(
+                                      builder: (_) => PantallaDePosiciones(
+                                        widget.sesion,
+                                        curso as Map<String, dynamic>,
+                                      ),
+                                    ),
+                                  ),
+                                  child: Text(tr('Ver la tabla')),
+                                ),
+                              ],
                               TextButton(
                                 onPressed: () => _salir(curso as Map<String, dynamic>),
                                 child: Text(tr('Salir del curso')),
@@ -118,7 +132,15 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
               ),
               const SizedBox(height: 16),
               if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
-              FilledButton(onPressed: _escribirCodigo, child: Text(tr('Tengo un código'))),
+              FilledButton(
+                onPressed: () => _buscarOtro(PantallaDeCodigoDeCurso(widget.sesion)),
+                child: Text(tr('Tengo un código')),
+              ),
+              const SizedBox(height: 12),
+              OutlinedButton(
+                onPressed: () => _buscarOtro(PantallaDeCursosAbiertos(widget.sesion)),
+                child: Text(tr('Ver cursos abiertos')),
+              ),
             ],
           ),
         ),
@@ -140,6 +162,15 @@ class PantallaDeTemasDelCurso extends StatefulWidget {
 
 class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
   late Future<List<dynamic>> _avance = widget.sesion.api.miAvance();
+
+  /// Solo las islas que tiene el curso. Si el backend no dice cuáles, todas las abiertas.
+  List<Isla> _islas(List<dynamic> filas) {
+    final temas = widget.curso['temas'] as List?;
+    return [
+      for (final isla in Avance(filas).abiertas)
+        if (temas == null || temas.contains(isla.tema)) isla,
+    ];
+  }
 
   @override
   Widget build(BuildContext context) => Scaffold(
@@ -166,8 +197,11 @@ class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
                 _avance = widget.sesion.api.miAvance();
               }),
               mostrar: (filas) => Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  for (final isla in Avance(filas).abiertas)
+                  if (_islas(filas).isEmpty)
+                    Text(tr('Este curso todavía no tiene ejercicios de tu grado.')),
+                  for (final isla in _islas(filas))
                     TarjetaDeIsla(
                       isla,
                       alTocar: () => Navigator.push(
@@ -219,7 +253,15 @@ class _PantallaDeCodigoDeCursoState extends State<PantallaDeCodigoDeCurso> {
     if (!mounted) return;
     final seUnio = await Navigator.push<bool>(
       context,
-      MaterialPageRoute(builder: (_) => PantallaDePermiso(widget.sesion, codigo, invitacion)),
+      MaterialPageRoute(
+        builder: (_) => PantallaDePermiso(
+          curso: '${invitacion['curso']}',
+          instruccion: tr('Si entras, tu tutor ({}) podrá ver:', [invitacion['rol_del_tutor']]),
+          datos: invitacion['que_vera_el_tutor'] as List,
+          nota: tr('No verá tu correo ni tu contraseña. Puedes salir del curso cuando quieras.'),
+          alAceptar: () => widget.sesion.api.unirseACurso(codigo),
+        ),
+      ),
     );
     if (seUnio == true && mounted) Navigator.pop(context, true);
   }
@@ -243,21 +285,32 @@ class _PantallaDeCodigoDeCursoState extends State<PantallaDeCodigoDeCurso> {
   );
 }
 
-/// Paso 2: ver qué verá el tutor y decidir. Hasta aquí no se ha inscrito a nadie.
+/// Ver qué verán los demás y decidir. Hasta aquí no se ha inscrito a nadie.
 class PantallaDePermiso extends StatelessWidget {
-  const PantallaDePermiso(this.sesion, this.codigo, this.invitacion, {super.key});
+  const PantallaDePermiso({
+    super.key,
+    required this.curso,
+    required this.instruccion,
+    required this.datos,
+    required this.nota,
+    required this.alAceptar,
+  });
 
-  final Sesion sesion;
-  final String codigo;
-  final Map<String, dynamic> invitacion;
+  final String curso;
+  final String instruccion;
+
+  /// Lo que se podrá ver de su cuenta, según el backend.
+  final List<dynamic> datos;
+  final String nota;
+  final Future<void> Function() alAceptar;
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: '${invitacion['curso']}',
-    instruccion: tr('Si entras, tu tutor ({}) podrá ver:', [invitacion['rol_del_tutor']]),
+    titulo: curso,
+    instruccion: instruccion,
     boton: tr('Acepto y entro'),
     alEnviar: () async {
-      await sesion.api.unirseACurso(codigo);
+      await alAceptar();
       if (context.mounted) Navigator.pop(context, true);
     },
     extra: OutlinedButton(
@@ -268,7 +321,7 @@ class PantallaDePermiso extends StatelessWidget {
       Tarjeta(
         child: Column(
           children: [
-            for (final dato in invitacion['que_vera_el_tutor'] as List)
+            for (final dato in datos)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 6),
                 child: Row(
@@ -282,7 +335,7 @@ class PantallaDePermiso extends StatelessWidget {
           ],
         ),
       ),
-      Text(tr('No verá tu correo ni tu contraseña. Puedes salir del curso cuando quieras.')),
+      Text(nota),
     ],
   );
 }
