@@ -5,21 +5,21 @@ La frase con los números, la pregunta y las cantidades del dibujo las escribe P
 del ejercicio: por eso siempre coinciden.
 """
 
+import logging
 import random
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
-
-from psycopg.types.json import Jsonb
+from difflib import SequenceMatcher
 
 from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, valores
-from app.base_de_datos import abrir_conexion
-from app.config import configuracion
 from app.formas import para_mostrar, separar
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import (
     calcular, equivalentes, evaluar, numeros, resolver_ecuacion,
 )
+
+registro = logging.getLogger("uvicorn.error")
 
 ESCENAS = 5
 
@@ -337,27 +337,56 @@ Reglas:
 """
 
 
+# Uno al azar en cada historia: sin esto, la IA cuenta casi siempre la misma.
+MOTIVOS = [
+    "preparar una fiesta para un amigo", "encontrar un mapa perdido", "llevar un regalo muy lejos",
+    "ayudar a un pescador", "buscar una planta rara", "devolver algo que alguien perdió",
+    "conocer una isla nueva", "arreglar un barco", "ver las estrellas desde un lugar alto",
+    "encontrar un libro antiguo", "seguir unas huellas en la arena", "buscar una campana",
+    "visitar a una amiga de Aristóteles", "encontrar el origen de una música", "limpiar una playa",
+    "encender un faro", "juntar cosas para un museo", "seguir a una gaviota curiosa",
+]
+
+
 def _pedido_inicial(nombres: list[str], objeto: str) -> str:
     ocurre = " ".join(PASOS[nombre].idea.format(ps=OBJETOS[objeto]) for nombre in nombres)
     return (
-        f"En la aventura ocurrirá esto: {ocurre}\n"
+        f"Esta aventura trata de {random.choice(MOTIVOS)}.\n"
+        f"En ella ocurrirá esto: {ocurre}\n"
         '"titulo": un título de 2 a 5 palabras.\n'
         '"objetivo": en una frase, qué quiere conseguir Aristóteles. '
         "Por ejemplo: Aristóteles quiere llevar un regalo a su amigo del templo."
     )
 
 
-def _pedido_de_escena(numero: int, paso: Paso, objeto: str, objetivo: str, antes: list[str]) -> str:
-    final = " Es la última escena: Aristóteles consigue su objetivo." if numero == ESCENAS else ""
+# Qué pasa en cada escena, para que la historia avance y tenga un final.
+AVANCE = [
+    "Aristóteles y su compañero empiezan la aventura. Cuenta por qué salen.",
+    "Encuentran una pista o a alguien que los ayuda.",
+    "Pasa algo inesperado y simpático que los retrasa un poco.",
+    "Ya están muy cerca de conseguirlo. Están emocionados.",
+    "ES EL FINAL. Aristóteles ya consiguió su objetivo y lo celebra. No busca nada más.",
+]
+
+
+def elegir_lugar(paso: Paso, visitados: list[str]) -> str:
+    """Un lugar nuevo si se puede; si no, uno distinto del anterior."""
+    nuevos = [lugar for lugar in paso.lugares if lugar not in visitados]
+    otros = [lugar for lugar in paso.lugares if lugar not in visitados[-1:]]
+    return random.choice(nuevos or otros or list(paso.lugares))
+
+
+def _pedido_de_escena(
+    numero: int, paso: Paso, objeto: str, objetivo: str, antes: list[str], lugar: str
+) -> str:
     return (
         f"Objetivo de la aventura: {objetivo}\n"
         f"Lo que ya se contó: {' '.join(antes) or 'nada, esta es la primera escena.'}\n"
-        f"Escribe la escena {numero} de {ESCENAS}.{final}\n"
+        f"Escribe la escena {numero} de {ESCENAS}. {AVANCE[numero - 1]}\n"
+        f"Ahora están en {LUGARES[lugar]}. No nombres ningún otro lugar.\n"
         f"Justo después de tu narración ocurre esto, no lo cuentes tú: {paso.idea.format(ps=OBJETOS[objeto])}\n"
-        '"lugar": dónde están ahora. Aristóteles viaja: cambia de lugar cuando tenga sentido.\n'
         '"titulo": de 2 a 4 palabras.\n'
-        '"narracion": una o dos frases nuevas que dicen a dónde llega Aristóteles o qué busca, '
-        "y preparan lo que ocurre. No repitas lo ya contado.\n"
+        '"narracion": una o dos frases nuevas que siguen la historia. No repitas lo ya contado.\n'
         '"decorado": qué más se ve en ese lugar.'
     )
 
@@ -369,9 +398,8 @@ def _esquema(campos: dict) -> dict:
 TEXTO = {"type": "string"}
 
 
-def _esquema_de_escena(paso: Paso) -> dict:
+def _esquema_de_escena() -> dict:
     return _esquema({
-        "lugar": {"type": "string", "enum": list(paso.lugares)},
         "momento": {"type": "string", "enum": list(MOMENTOS)},
         "titulo": TEXTO,
         "narracion": TEXTO,
@@ -386,6 +414,22 @@ CANTIDADES_EN_PALABRAS = re.compile(
 )
 
 
+LUGARES_SIN_DIBUJO = re.compile(
+    r"\b(r[ií]os?|lagos?|cuevas?|castillos?|ciudad(es)?|pueblos?|desiertos?|casas?|selvas?|valles?)\b")
+
+# Nadie lee el texto antes que el estudiante: ante la duda, se escribe otra vez.
+NO_APTO = re.compile(
+    r"\b(mat(ar|a|an|ó|aron)|muert\w*|muer[eo]\w*|morir\w*|asesin\w*|sangr\w*|herid\w*|heri[rd]\w*|"
+    r"golpe\w*|pele(a|an|ar|as)|lucha\w*|guerra\w*|batalla\w*|ataca\w*|ataque\w*|armas?|espadas?|"
+    r"cuchill\w*|pistola\w*|bombas?|veneno\w*|tumbas?|cementerio\w*|cad[aá]ver\w*|demoni\w*|diablo\w*|"
+    r"infierno\w*|monstruo\w*|terror\w*|aterr\w*|horribl\w*|ahog\w*|fondo del (mar|agua)|secuestr\w*|rob(a|an|ar|ó|aron|o)|"
+    r"ladr[oó]n\w*|c[aá]rcel\w*|prisi[oó]n\w*|esclav\w*|drogas?|vino|cerveza\w*|borrach\w*|alcohol\w*|"
+    r"cigarr\w*|fuma\w*|tabaco|apuesta\w*|sex\w*|desnud\w*|bes(o|os|a|an|ar)|novi[oa]s?|"
+    r"tont[oa]s?|est[uú]pid\w*|idiotas?|in[uú]til\w*|loc[oa]s?|fe[oa]s?|gord[oa]s?|odi(o|a|an|ar)|"
+    r"suma\w*|rest(a|as|ar)|multiplic\w*|ecuaci\w*|n[uú]meros?|matem[aá]tic\w*)\b"
+)
+
+
 def revisar_texto(texto: str, maximo: int) -> list[str]:
     errores = []
     if not 3 <= len(texto) <= maximo:
@@ -394,6 +438,12 @@ def revisar_texto(texto: str, maximo: int) -> list[str]:
         errores.append("la narración dice una cantidad")
     if re.search(r"[¿?{}<>()\[\]\n]", texto):
         errores.append("la narración tiene una pregunta o signos que no debe")
+    if re.search(r"[^a-záéíóúüñ\s.,;:!¡\"«»'’-]", texto.lower()):
+        errores.append("tiene letras o signos de otro idioma")
+    if NO_APTO.search(texto.lower()):
+        errores.append("tiene una palabra que no va en esta app")
+    if any(len(frase.split()) > 25 for frase in re.split(r"[.!;]", texto)):
+        errores.append("tiene una frase demasiado larga")
     return errores
 
 
@@ -411,85 +461,110 @@ def armar_escena(dada: dict, nombre: str, objeto: str) -> tuple[dict, list[str]]
     """Revisa una escena escrita por la IA. Devuelve la escena y sus errores."""
     paso = PASOS[nombre]
     titulo, narracion = dada["titulo"].strip().rstrip("."), dada["narracion"].strip()
+    titulo = titulo[:1].upper() + titulo[1:]
     if not narracion.endswith((".", "!")):
         narracion += "."
     errores = revisar_texto(titulo, 60) + revisar_texto(narracion, 220)
+    # Un nombre propio en medio de la frase es alguien que la app no sabe dibujar.
+    nombres = set(re.findall(r"(?<=[a-záéíóúñ,;:] )[A-ZÁÉÍÓÚÑ]\w+", narracion)) - {"Aristóteles"}
+    if nombres:
+        errores.append(f"nombra a {', '.join(sorted(nombres))}")
+    # El dibujo y el texto deben ser del mismo lugar.
+    lugar = dada["lugar"]
+    dichos = [otro for otro in LUGARES if re.search(
+        rf"\b{LUGARES[otro].split()[1]}\b", narracion.lower())]
+    if (dichos and lugar not in dichos) or LUGARES_SIN_DIBUJO.search(narracion.lower()):
+        errores.append("habla de otro lugar")
     personajes = _personajes(narracion, paso)
     if len(personajes) > 3:
         errores.append("más de 3 personajes")
-    if (dada["lugar"] not in paso.lugares or dada["momento"] not in MOMENTOS
+    if (lugar not in paso.lugares or dada["momento"] not in MOMENTOS
             or not set(dada["decorado"]) <= set(DECORADO)):
         errores.append("usa una pieza que no existe")
     # Sin repetidos, y sin un templo delante de otro templo.
-    decorado = [d for d in dict.fromkeys(dada["decorado"]) if d != dada["lugar"]][:3]
+    decorado = [d for d in dict.fromkeys(dada["decorado"]) if d != lugar][:3]
     return {
-        "titulo": titulo, "narracion": narracion, "lugar": dada["lugar"],
+        "titulo": titulo, "narracion": narracion, "lugar": lugar,
         "momento": dada["momento"], "personajes": personajes, "decorado": decorado,
         "paso": nombre, "objeto": objeto,
     }, errores
 
 
-INTENTOS_POR_ESCENA = 3
+INTENTOS = 3
+TITULO_DE_RESERVA = "Un viaje con Aristóteles"
+OBJETIVO_DE_RESERVA = "Aristóteles quiere conocer un lugar nuevo con su compañero."
 
 
-def _escribir_escena(numero: int, nombre: str, objeto: str, objetivo: str, antes: list[str]) -> dict:
-    for _ in range(INTENTOS_POR_ESCENA):
-        dada = ia.pedir_json(
-            INSTRUCCIONES,
-            _pedido_de_escena(numero, PASOS[nombre], objeto, objetivo, antes),
-            _esquema_de_escena(PASOS[nombre]),
-        )
-        escena, errores = armar_escena(dada, nombre, objeto)
-        if escena["narracion"] in antes:
-            errores.append("repite una escena")
-        if not errores:
-            return escena
-    raise ValueError(f"escena {numero}: {'; '.join(errores)}")
+def redactar_inicio(
+    nombres: list[str], objeto: str, ya_existe: Callable[[str], bool]
+) -> tuple[str, str]:
+    """El título y qué busca Aristóteles. Si la IA no acierta, unos fijos."""
+    for _ in range(INTENTOS):
+        try:
+            dada = ia.pedir_json(
+                INSTRUCCIONES, _pedido_inicial(nombres, objeto),
+                _esquema({"objetivo": TEXTO, "titulo": TEXTO}),
+            )
+            titulo, objetivo = dada["titulo"].strip().rstrip("."), dada["objetivo"].strip()
+        except (ValueError, KeyError, TypeError, AttributeError):
+            continue
+        errores = revisar_texto(titulo, 60) + revisar_texto(objetivo, 200)
+        if not errores and not ya_existe(titulo):
+            return titulo, objetivo
+        registro.info("Título descartado (%s): %s", titulo, "; ".join(errores) or "ya existe")
+    return TITULO_DE_RESERVA, OBJETIVO_DE_RESERVA
 
 
-def redactar(tema: str) -> tuple[str, list[dict]]:
-    """Pide el título y luego cada escena por separado, contándole a la IA lo anterior.
+def redactar_escena(
+    numero: int, nombre: str, objeto: str, objetivo: str, antes: list[str],
+    visitados: list[str], ya_existe: Callable[[str], bool],
+) -> dict:
+    """Pide una escena hasta que pase los controles. Si no lo logra, usa un texto fijo.
 
     Son pedidos cortos: así quien usa un chat no espera a que termine la historia completa.
     """
-    nombres = pasos_para(tema)
-    objeto = random.choice(list(OBJETOS))
-    inicio = ia.pedir_json(
-        INSTRUCCIONES, _pedido_inicial(nombres, objeto),
-        _esquema({"objetivo": TEXTO, "titulo": TEXTO}),
-    )
-    titulo = inicio["titulo"].strip().rstrip(".")
-    errores = revisar_texto(titulo, 60)
-    if errores:
-        raise ValueError(f"título: {'; '.join(errores)}")
-    escenas: list[dict] = []
-    for numero, nombre in enumerate(nombres, start=1):
-        antes = [e["narracion"] for e in escenas]
-        escenas.append(_escribir_escena(numero, nombre, objeto, inicio["objetivo"], antes))
-    return titulo, escenas
-
-
-def escribir_historia(tema: str) -> list[str]:
-    """Pide una historia a la IA y la guarda por revisar. Devuelve los errores, si hubo."""
-    try:
-        titulo, escenas = redactar(tema)
-    except (ValueError, KeyError, TypeError, AttributeError) as error:
-        return [str(error)]
-
-    with abrir_conexion() as conexion:
-        historia = conexion.execute(
-            "INSERT INTO historias (tema, titulo, modelo) VALUES (%s, %s, %s) RETURNING id",
-            (tema, titulo, configuracion.ollama_modelo),
-        ).fetchone()
-        for n, escena in enumerate(escenas, start=1):
-            # Las pistas y la explicación son las de la plantilla base que practica lo mismo.
-            conexion.execute(
-                """INSERT INTO plantillas (tema, nombre, parametros, instrucciones, pistas,
-                                           explicacion, requiere_revision, provisional,
-                                           historia_id, escena)
-                   SELECT tema, %s, %s, '', pistas, explicacion, true, true, %s, %s
-                     FROM plantillas WHERE curso_id IS NULL AND historia_id IS NULL AND nombre = %s""",
-                (f"historia {historia['id']}, escena {n}", Jsonb(escena), historia["id"], n,
-                 PASOS[escena["paso"]].pistas_de),
+    lugar = elegir_lugar(PASOS[nombre], visitados)
+    for _ in range(INTENTOS):
+        try:
+            dada = ia.pedir_json(
+                INSTRUCCIONES,
+                _pedido_de_escena(numero, PASOS[nombre], objeto, objetivo, antes, lugar),
+                _esquema_de_escena(),
             )
-    return []
+            escena, errores = armar_escena(dada | {"lugar": lugar}, nombre, objeto)
+        except (ValueError, KeyError, TypeError, AttributeError) as error:
+            registro.info("Escena descartada: %s", error)
+            continue
+        if any(_se_parecen(escena["narracion"], otra) for otra in antes):
+            errores.append("repite una escena")
+        if not errores and ya_existe(escena["narracion"]):
+            errores.append("otro estudiante ya la leyó")
+        if not errores:
+            return escena
+        registro.info("Escena descartada (%s): %s", escena["narracion"], "; ".join(errores))
+    registro.warning("Escena %s con texto de reserva.", numero)
+    return escena_de_reserva(numero, nombre, objeto)
+
+
+def _se_parecen(uno: str, otro: str) -> bool:
+    return SequenceMatcher(None, uno.lower(), otro.lower()).ratio() > 0.8
+
+
+NARRACIONES_DE_RESERVA = [
+    "Aristóteles y su compañero empiezan un viaje. Miran el camino con alegría.",
+    "Aristóteles sigue el camino y saluda a su compañero.",
+    "Aristóteles y su compañero descansan un momento. Luego siguen con calma.",
+    "Aristóteles mira a lo lejos. Ya falta poco para llegar.",
+    "Aristóteles y su compañero llegan al final del viaje. Están muy contentos.",
+]
+
+
+def escena_de_reserva(numero: int, nombre: str, objeto: str) -> dict:
+    paso = PASOS[nombre]
+    narracion = NARRACIONES_DE_RESERVA[numero - 1]
+    return {
+        "titulo": "Fin del viaje" if numero == ESCENAS else "En camino", "narracion": narracion,
+        "lugar": random.choice(paso.lugares), "momento": "dia",
+        "personajes": _personajes(narracion, paso), "decorado": ["nube"],
+        "paso": nombre, "objeto": objeto,
+    }

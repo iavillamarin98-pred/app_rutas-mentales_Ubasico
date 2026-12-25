@@ -142,7 +142,6 @@ def test_no_repite_expresiones_y_avisa_al_agotarse(cliente, bd, ia_falsa):
 
 def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monkeypatch):
     monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
-    monkeypatch.setattr(banco, "HISTORIAS_POR_REVISAR", 0)
     hilo = banco.Generador()  # no se arranca: se avanza paso a paso
     for _ in range(52):
         assert hilo._un_paso() == 0
