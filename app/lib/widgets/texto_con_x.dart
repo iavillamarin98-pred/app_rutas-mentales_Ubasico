@@ -75,7 +75,7 @@ class TextoConX extends StatelessWidget {
         // Con espacios que no se cortan, la operación queda entera en una línea.
         .replaceAllMapped(_signo, (s) => '\u00A0${s[1]}\u00A0');
     return Text.rich(
-      TextSpan(children: _pintar(visible, dibujos)),
+      TextSpan(children: _pintar(visible, letra, dibujos)),
       style: estilo,
       textAlign: alineacion,
       semanticsLabel: _formula.hasMatch(texto)
@@ -84,18 +84,20 @@ class TextoConX extends StatelessWidget {
     );
   }
 
-  static final _partes = RegExp('${_variable.pattern}|$_hueco', unicode: true);
+  static final _partes = RegExp('${_variable.pattern}|$_hueco[?!.,;:)]*', unicode: true);
 
   /// Las variables con su color y las partes dibujadas en su sitio.
-  List<InlineSpan> _pintar(String visible, [List<InlineSpan> dibujos = const []]) {
+  List<InlineSpan> _pintar(String visible, TextStyle letra, [List<InlineSpan> dibujos = const []]) {
     final partes = <InlineSpan>[];
     var desde = 0;
     var dibujo = 0;
     for (final parte in _partes.allMatches(visible)) {
       partes.add(TextSpan(text: visible.substring(desde, parte.start)));
       desde = parte.end;
-      if (parte[0] == _hueco) {
-        partes.add(dibujos[dibujo++]);
+      if (parte[0]!.startsWith(_hueco)) {
+        final pieza = dibujos[dibujo++];
+        final cola = parte[0]!.substring(1);
+        partes.add(cola.isEmpty ? pieza : _conCola(pieza, cola, letra));
         continue;
       }
       final color = switch ((parte[0], enPapel)) {
@@ -117,11 +119,18 @@ class TextoConX extends StatelessWidget {
   /// Un trozo de fórmula dentro del texto. El texto de fuera ya lo agranda: aquí no crece otra vez.
   Widget _trozo(String formula, TextStyle letra, [List<InlineSpan> despues = const []]) =>
       Text.rich(
-        TextSpan(children: [..._pintar(formula), ...despues]),
+        TextSpan(children: [..._pintar(formula, letra), ...despues]),
         style: letra.copyWith(height: 1.1),
         textScaler: TextScaler.noScaling,
         softWrap: false,
       );
+
+  /// Pega a la parte dibujada el signo que la sigue, para que "?" no quede solo en otra línea.
+  InlineSpan _conCola(InlineSpan pieza, String cola, TextStyle letra) => WidgetSpan(
+    alignment: PlaceholderAlignment.baseline,
+    baseline: TextBaseline.alphabetic,
+    child: _trozo('', letra, [pieza, TextSpan(text: cola)]),
+  );
 
   /// La base y su exponente van en una sola pieza, para que no se separen en dos líneas.
   InlineSpan _potencia(String base, String exponente, TextStyle letra) {
@@ -144,25 +153,29 @@ class TextoConX extends StatelessWidget {
   /// Los datos vienen como en LaTeX: & separa columnas y \\ separa filas.
   InlineSpan _matrizDibujada(String matriz, TextStyle letra) => WidgetSpan(
     alignment: PlaceholderAlignment.middle,
-    child: CustomPaint(
-      painter: _PintorDeParentesis(letra.color ?? Colores.tinta),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-        child: Table(
-          defaultColumnWidth: const IntrinsicColumnWidth(),
-          defaultVerticalAlignment: TableCellVerticalAlignment.middle,
-          children: [
-            for (final fila in matriz.split(r'\\'))
-              TableRow(
-                children: [
-                  for (final numero in fila.split('&'))
-                    Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                      child: Center(child: _trozo(numero.trim(), letra)),
-                    ),
-                ],
-              ),
-          ],
+    // Con letra muy grande se encoge antes que salirse de la pantalla.
+    child: FittedBox(
+      fit: BoxFit.scaleDown,
+      child: CustomPaint(
+        painter: _PintorDeParentesis(letra.color ?? Colores.tinta),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          child: Table(
+            defaultColumnWidth: const IntrinsicColumnWidth(),
+            defaultVerticalAlignment: TableCellVerticalAlignment.middle,
+            children: [
+              for (final fila in matriz.split(r'\\'))
+                TableRow(
+                  children: [
+                    for (final numero in fila.split('&'))
+                      Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+                        child: Center(child: _trozo(numero.trim(), letra)),
+                      ),
+                  ],
+                ),
+            ],
+          ),
         ),
       ),
     ),

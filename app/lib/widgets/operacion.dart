@@ -39,6 +39,11 @@ class Operacion extends StatelessWidget {
       'plano' => _plano([
         for (final punto in datos['puntos'] as List) (punto[0] as int, punto[1] as int),
       ]),
+      'potencias' => _potencias(
+        datos['base'] as int,
+        (datos['pasos'] as List).cast(),
+        datos['meta'] as int,
+      ),
       // Un dibujo que esta versión de la app no conoce: el ejercicio funciona igual.
       _ => (null, ''),
     };
@@ -175,6 +180,47 @@ class Operacion extends StatelessWidget {
         ],
       ),
       '${tr('Empieza en {}', [_numero(inicio)])}. $paso',
+    );
+  }
+
+  /// 1, 2, 4, 8: el exponente cuenta cuántas veces se multiplica por la base.
+  /// Sin resolver solo se ven el principio y la meta.
+  (Widget, String) _potencias(int base, List<int> pasos, int meta) {
+    final resuelto = pasos.last == meta;
+    final veces = pasos.length - 1;
+    final texto = switch ((resuelto, veces)) {
+      (false, _) => tr('¿Cuántas veces multiplicas por {} para llegar a {}?', [base, meta]),
+      (true, 1) => tr('Multiplicaste 1 vez por {}.', [base]),
+      (true, _) => tr('Multiplicaste {} veces por {}.', [veces, base]),
+    };
+    final por = Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        _Letra('× $base'),
+        const Icon(Icons.arrow_right_alt, size: 24, color: Pinturas.marino),
+      ],
+    );
+    return (
+      Column(
+        children: [
+          Wrap(
+            alignment: WrapAlignment.center,
+            crossAxisAlignment: WrapCrossAlignment.center,
+            spacing: 8,
+            runSpacing: 10,
+            children: [
+              for (final (i, paso) in pasos.indexed) ...[
+                if (i > 0) por,
+                _Casilla(paso, Pinturas.amarillo),
+              ],
+              if (!resuelto) ...[por, const _Letra('…', tamano: 26), _Casilla(meta, Pinturas.lila)],
+            ],
+          ),
+          const SizedBox(height: 12),
+          _Letra(texto),
+        ],
+      ),
+      '${tr('Empieza en {} y llega a {}.', [pasos.first, meta])} $texto',
     );
   }
 
@@ -372,6 +418,26 @@ class _Leyenda extends StatelessWidget {
       ],
     );
   }
+}
+
+/// Un número de la fila de potencias.
+class _Casilla extends StatelessWidget {
+  const _Casilla(this.numero, this.color);
+
+  final int numero;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    constraints: const BoxConstraints(minWidth: 46),
+    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: Pinturas.marino, width: 2),
+    ),
+    child: _Letra('$numero', tamano: 20),
+  );
 }
 
 class _Signo extends StatelessWidget {

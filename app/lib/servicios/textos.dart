@@ -525,6 +525,16 @@ const textos = <String, (String, String)>{
     'Quanto muda a altura a cada passo para a direita?',
   ),
   'Una recta pasa por {} y {}.': ('A line goes through {} and {}.', 'Uma reta passa por {} e {}.'),
+  '¿Cuántas veces multiplicas por {} para llegar a {}?': (
+    'How many times do you multiply by {} to reach {}?',
+    'Quantas vezes você multiplica por {} para chegar a {}?',
+  ),
+  'Multiplicaste 1 vez por {}.': ('You multiplied once by {}.', 'Você multiplicou 1 vez por {}.'),
+  'Multiplicaste {} veces por {}.': (
+    'You multiplied {} times by {}.',
+    'Você multiplicou {} vezes por {}.',
+  ),
+  'Empieza en {} y llega a {}.': ('Start at {} and reach {}.', 'Comece em {} e chegue a {}.'),
   'mayor que': ('greater than', 'maior que'),
   'menor que': ('less than', 'menor que'),
   'mayor o igual que': ('greater than or equal to', 'maior ou igual a'),

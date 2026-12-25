@@ -142,6 +142,24 @@ final dibujos = <String, (Map<String, dynamic>, String)>{
     },
     'Una recta pasa por (1, 3) y (4, 9). ¿Cuánto cambia la altura por cada paso a la derecha?',
   ),
+  'potencias': (
+    {
+      'tipo': 'potencias',
+      'base': 2,
+      'pasos': [1],
+      'meta': 8,
+    },
+    'Empieza en 1 y llega a 8. ¿Cuántas veces multiplicas por 2 para llegar a 8?',
+  ),
+  'potencias_resueltas': (
+    {
+      'tipo': 'potencias',
+      'base': 2,
+      'pasos': [1, 2, 4, 8, 16, 32, 64, 128, 256, 512],
+      'meta': 512,
+    },
+    'Empieza en 1 y llega a 512. Multiplicaste 9 veces por 2.',
+  ),
   'semirrecta': (
     {'tipo': 'semirrecta', 'desde': 4, 'incluido': true, 'hacia': 'derecha'},
     'Sirven el 4 y todos los números mayores.',
@@ -184,6 +202,34 @@ void main() {
       expect(tester.takeException(), isNull);
     });
   }
+
+  testWidgets('las opciones con matrices caben y se pueden elegir', (tester) async {
+    tester.view.physicalSize = const Size(360, 900);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
+    addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+    final normal = BackendConEjercicio();
+    final opciones = [
+      for (final n in [10, 25, 30, 48]) '\$\\begin{pmatrix}$n & -12 \\\\ 100 & 7\\end{pmatrix}\$',
+    ];
+    tester.platformDispatcher.textScaleFactorTestValue = 2;
+    await abrir(
+      tester,
+      (pedido) => pedido.url.path == '/ejercicios/siguiente'
+          ? agregar(normal(pedido), {'opciones': opciones})
+          : normal(pedido),
+      token: 'abc',
+    );
+    await tocar(tester, 'Enteros');
+    expect(find.text('100'), findsNWidgets(4));
+    expect(tester.takeException(), isNull);
+    for (final n in ['10', '48']) {
+      await tocar(tester, n);
+    }
+    // El último número de la matriz queda dentro de la pantalla.
+    expect(tester.getRect(find.text('−12').last).right, lessThan(340));
+    expect(find.byIcon(Icons.check_circle), findsOneWidget);
+  });
 
   testWidgets('las cantidades grandes se escriben en vez de dibujarse una por una', (tester) async {
     final dibujo = {
