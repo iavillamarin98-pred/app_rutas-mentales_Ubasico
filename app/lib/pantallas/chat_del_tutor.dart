@@ -39,6 +39,9 @@ class _PantallaDelChatDelTutorState extends State<PantallaDelChatDelTutor> with 
   /// Las que esperan respuesta y las que acaba de aprobar.
   final List<Map<String, dynamic>> _propuestas = [];
   final _aprobadas = <int>{};
+
+  /// De las aprobadas, las que todavía no se ven porque su isla está cerrada.
+  final _conIslaCerrada = <int>{};
   final _texto = TextEditingController();
 
   /// El pedido que la IA está leyendo.
@@ -80,7 +83,8 @@ class _PantallaDelChatDelTutorState extends State<PantallaDelChatDelTutor> with 
   }
 
   Future<void> _aprobar(int id) => hacer(() async {
-    await _api.aprobarPlantilla(widget.cursoId, id);
+    final respuesta = await _api.aprobarPlantilla(widget.cursoId, id);
+    if (respuesta['isla_a_la_vista'] == false) _conIslaCerrada.add(id);
     _aprobadas.add(id);
   });
 
@@ -166,6 +170,12 @@ class _PantallaDelChatDelTutorState extends State<PantallaDelChatDelTutor> with 
                       )
                     : tr('Aprobado. Tus estudiantes los recibirán en este tema.'),
               ),
+              if (_conIslaCerrada.contains(id))
+                Text(
+                  tr('La isla {} está cerrada. Ábrela en «Islas del curso».', [
+                    propuesta['nombre_del_tema'],
+                  ]),
+                ),
             ]
           : [
               FilledButton(

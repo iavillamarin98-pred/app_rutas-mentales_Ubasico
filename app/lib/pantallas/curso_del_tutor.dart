@@ -13,6 +13,7 @@ import '../widgets/tarjeta.dart';
 import 'chat_del_tutor.dart';
 import 'ejercicios_del_curso.dart';
 import 'estudiante_del_tutor.dart';
+import 'islas_del_curso.dart';
 
 /// Un curso del tutor: el código para invitar, los ejercicios y sus estudiantes.
 class PantallaDelCurso extends StatefulWidget {
@@ -30,6 +31,7 @@ class PantallaDelCurso extends StatefulWidget {
 class _PantallaDelCursoState extends State<PantallaDelCurso> with ConAcciones {
   late String _codigo = widget.curso['codigo'] as String;
   late Future<List<dynamic>> _estudiantes = _pedirEstudiantes();
+  late Future<Map<String, dynamic>> _islas = widget.sesion.api.islasDelCurso(_id);
   bool _verQr = false;
 
   int get _id => widget.curso['id'] as int;
@@ -39,6 +41,7 @@ class _PantallaDelCursoState extends State<PantallaDelCurso> with ConAcciones {
 
   void _recargar() => setState(() {
     _estudiantes = _pedirEstudiantes();
+    _islas = widget.sesion.api.islasDelCurso(_id);
   });
 
   Future<void> _copiar() async {
@@ -78,6 +81,18 @@ class _PantallaDelCursoState extends State<PantallaDelCurso> with ConAcciones {
     hijos: [
       _invitacion(context),
       if (aviso != null) ...[const SizedBox(height: 16), Aviso(aviso!)],
+      Subtitulo(tr('Islas')),
+      Carga(
+        pedido: _islas,
+        reintentar: _recargar,
+        mostrar: (datos) => Text(_resumenDeIslas(IslasDelCurso(datos))),
+      ),
+      const SizedBox(height: 12),
+      OutlinedButton.icon(
+        onPressed: () => _abrir(PantallaDeIslasDelCurso(widget.sesion, _id, _nombre)),
+        icon: const Icon(Icons.terrain_outlined),
+        label: Text(tr('Elegir las islas')),
+      ),
       Subtitulo(tr('Ejercicios')),
       FilledButton.icon(
         onPressed: () => _abrir(PantallaDelChatDelTutor(widget.sesion, _id, _nombre)),
@@ -111,6 +126,15 @@ class _PantallaDelCursoState extends State<PantallaDelCurso> with ConAcciones {
       ),
     ],
   );
+
+  static String _resumenDeIslas(IslasDelCurso islas) {
+    if (!islas.elegidas) return tr('Cada estudiante ve las islas de su grado.');
+    if (islas.delCurso.isEmpty) {
+      return tr('Este curso no tiene islas. Agrega una para que tus estudiantes practiquen.');
+    }
+    final abiertas = islas.delCurso.where((isla) => isla.abierta).length;
+    return tr('En el curso: {} · Abiertas: {}', [islas.delCurso.length, abiertas]);
+  }
 
   Widget _invitacion(BuildContext context) {
     final letras = Theme.of(context).textTheme;

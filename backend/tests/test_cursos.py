@@ -3,10 +3,7 @@
 import pytest
 
 from app import cursos
-from app.islas import ISLAS
 from ayudas import con_token, crear_estudiante, crear_tutor
-
-TODOS_LOS_TEMAS = [isla[0] for islas in ISLAS.values() for isla in islas]
 
 
 @pytest.fixture
@@ -43,7 +40,7 @@ def test_recorrido_completo(cliente, tutor, estudiante):
 
     assert unirse(cliente, estudiante, curso["codigo"]).status_code == 201
     assert cliente.get("/inscripciones", headers=estudiante).json() == [
-        {"id": curso["id"], "curso": "8.º A", "tipo": "privado", "temas": TODOS_LOS_TEMAS}
+        {"id": curso["id"], "curso": "8.º A", "tipo": "privado", "temas": [], "islas": []}
     ]
     assert cliente.get("/cursos", headers=tutor).json() == [curso | {"estudiantes": 1}]
     lista = cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=tutor).json()

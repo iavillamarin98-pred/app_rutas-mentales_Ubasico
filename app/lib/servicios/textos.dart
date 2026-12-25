@@ -850,4 +850,57 @@ const textos = <String, (String, String)>{
   'Respuesta: {}': ('Answer: {}', 'Resposta: {}'),
   'Se entiende, usarla': ('It makes sense, use it', 'Dá para entender, usar'),
   'Descartar': ('Discard', 'Descartar'),
+  'Todavía no hay islas abiertas. Tu tutor las abrirá pronto.': (
+    'There are no open islands yet. Your tutor will open them soon.',
+    'Ainda não há ilhas abertas. Seu tutor vai abri-las em breve.',
+  ),
+  'La isla {} está cerrada. Ábrela en «Islas del curso».': (
+    'The island {} is closed. Open it in “Class islands”.',
+    'A ilha {} está fechada. Abra-a em “Ilhas da turma”.',
+  ),
+  'Islas': ('Islands', 'Ilhas'),
+  'Elegir las islas': ('Choose the islands', 'Escolher as ilhas'),
+  'Cada estudiante ve las islas de su grado.': (
+    'Each student sees the islands of their grade.',
+    'Cada estudante vê as ilhas do seu ano.',
+  ),
+  'Este curso no tiene islas. Agrega una para que tus estudiantes practiquen.': (
+    'This class has no islands. Add one so your students can practice.',
+    'Esta turma não tem ilhas. Adicione uma para seus estudantes praticarem.',
+  ),
+  'En el curso: {} · Abiertas: {}': ('In the class: {} · Open: {}', 'Na turma: {} · Abertas: {}'),
+  '¿Elegir tú las islas?': ('Choose the islands yourself?', 'Você quer escolher as ilhas?'),
+  'Tus estudiantes ya no verán las islas de su grado: solo las que abras aquí. No pierden su progreso.':
+      (
+        'Your students will no longer see the islands of their grade: only the ones you open here. They do not lose their progress.',
+        'Seus estudantes não vão mais ver as ilhas do ano deles: só as que você abrir aqui. Eles não perdem o progresso.',
+      ),
+  'Elegir': ('Choose', 'Escolher'),
+  '¿Quitar {}?': ('Remove {}?', 'Tirar {}?'),
+  'Tus estudiantes no pierden su progreso. Puedes agregarla otra vez.': (
+    'Your students do not lose their progress. You can add it again.',
+    'Seus estudantes não perdem o progresso. Você pode adicioná-la de novo.',
+  ),
+  'Quitar': ('Remove', 'Tirar'),
+  'Islas del curso': ('Class islands', 'Ilhas da turma'),
+  'Tus estudiantes solo ven las islas abiertas.': (
+    'Your students only see the open islands.',
+    'Seus estudantes só veem as ilhas abertas.',
+  ),
+  'Ahora cada estudiante ve las islas de su grado.': (
+    'Right now each student sees the islands of their grade.',
+    'Agora cada estudante vê as ilhas do seu ano.',
+  ),
+  'En el curso': ('In the class', 'Na turma'),
+  'Agregar islas': ('Add islands', 'Adicionar ilhas'),
+  'Se agregan cerradas. Ábrelas cuando quieras.': (
+    'They are added closed. Open them whenever you want.',
+    'Elas são adicionadas fechadas. Abra-as quando quiser.',
+  ),
+  'Abierta': ('Open', 'Aberta'),
+  'Cerrada': ('Closed', 'Fechada'),
+  'Ya pueden practicar.': ('They can practice now.', 'Já podem praticar.'),
+  'Todavía no la ven.': ('They do not see it yet.', 'Ainda não a veem.'),
+  'Agregar {}': ('Add {}', 'Adicionar {}'),
+  'Agregar todas': ('Add all', 'Adicionar todas'),
 };

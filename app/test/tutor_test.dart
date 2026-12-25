@@ -39,10 +39,46 @@ class Aula {
   Map<String, dynamic>? adaptaciones;
   Map<String, dynamic>? registro;
   bool iaApagada = false;
+  bool elegidas = true;
+
+  /// tema -> desbloqueada
+  final islas = <String, bool>{};
 
   http.Response call(http.Request pedido) {
     dynamic cuerpo() => jsonDecode(pedido.body);
     final vacio = http.Response('', 204);
+    final ruta = pedido.url.path;
+    if (RegExp(r'^/cursos/\d/islas$').hasMatch(ruta)) {
+      Map<String, Object?> fila(String tema, String nombre) => {
+        'tema': tema,
+        'nombre': nombre,
+        'simbolo': 'x',
+        'desbloqueada': islas[tema],
+      };
+      return responder(200, {
+        'elegidas': elegidas,
+        'grados': [
+          {
+            'nombre': '8.º EGB',
+            'islas': [fila('enteros', 'Enteros'), fila('balanza', 'Balanza')],
+          },
+          {
+            'nombre': '9.º EGB',
+            'islas': [fila('polinomios', 'Polinomios')],
+          },
+        ],
+      });
+    }
+    if (ruta.startsWith('/cursos/1/islas/')) {
+      final tema = pedido.url.pathSegments.last;
+      if (pedido.method == 'DELETE') {
+        islas.remove(tema);
+      } else {
+        islas[tema] = cuerpo()['desbloqueada'];
+        elegidas = true;
+      }
+      return vacio;
+    }
     switch ('${pedido.method} ${pedido.url.path}') {
       case 'POST /cuentas/tutores':
         registro = cuerpo();
@@ -101,7 +137,7 @@ class Aula {
         return responder(200, [if (estado != null) propuesta(estado!)]);
       case 'POST /cursos/1/plantillas/5/aprobacion':
         estado = 'activa';
-        return vacio;
+        return responder(200, {'isla_a_la_vista': islas['balanza'] ?? false});
       case 'DELETE /cursos/1/plantillas/5':
         estado = null;
         return vacio;
@@ -192,6 +228,76 @@ void main() {
     expect(find.text('Estudiantes'), findsOneWidget);
   });
 
+  testWidgets('prepara las islas, abre una y quita otra', (tester) async {
+    final aula = Aula();
+    await abrir(tester, aula.call, token: 'abc');
+    await tocar(tester, '8.º A');
+    expect(find.textContaining('Este curso no tiene islas.'), findsOneWidget);
+    await tocar(tester, 'Elegir las islas');
+    await tocar(tester, 'Agregar todas');
+    expect(aula.islas, {'enteros': false, 'balanza': false});
+
+    await tester.ensureVisible(find.byType(Switch).first);
+    await tester.tap(find.byType(Switch).first);
+    await tester.pumpAndSettle();
+    expect(aula.islas, {'enteros': true, 'balanza': false});
+
+    await tester.ensureVisible(find.text('Quitar').last);
+    await tester.tap(find.text('Quitar').last);
+    await tester.pumpAndSettle();
+    expect(find.text('¿Quitar Balanza?'), findsOneWidget);
+    await tester.tap(find.text('Quitar').last);
+    await tester.pumpAndSettle();
+    expect(aula.islas, {'enteros': true});
+
+    await volver(tester);
+    expect(find.text('En el curso: 1 · Abiertas: 1'), findsOneWidget);
+  });
+
+  testWidgets('en un curso antiguo avisa antes de cambiar lo que ven', (tester) async {
+    final aula = Aula()..elegidas = false;
+    await abrir(tester, aula.call, token: 'abc');
+    await tocar(tester, '8.º A');
+    expect(find.text('Cada estudiante ve las islas de su grado.'), findsOneWidget);
+    await tocar(tester, 'Elegir las islas');
+    await tester.ensureVisible(find.byTooltip('Agregar Polinomios'));
+    await tester.tap(find.byTooltip('Agregar Polinomios'));
+    await tester.pumpAndSettle();
+    await tocar(tester, 'No');
+    expect(aula.islas, isEmpty);
+    await tester.tap(find.byTooltip('Agregar Polinomios'));
+    await tester.pumpAndSettle();
+    await tocar(tester, 'Elegir');
+    expect(aula.islas, {'polinomios': false});
+  });
+
+  testWidgets('el estudiante ve las islas abiertas, aunque sean de otro grado', (tester) async {
+    var abiertas = [isla('polinomios')];
+    http.Response backend(http.Request pedido) => pedido.url.path == '/inscripciones'
+        ? responder(200, [
+            {
+              'id': 1,
+              'curso': '8.º A',
+              'tipo': 'privado',
+              'temas': [for (final i in abiertas) i['tema']],
+              'islas': abiertas,
+            },
+          ])
+        : backendNormal(pedido);
+    await abrir(tester, backend, token: 'abc');
+    await tocar(tester, 'Práctica');
+    await tocar(tester, 'Mis cursos');
+    await tocar(tester, 'Practicar');
+    expect(find.text('Polinomios'), findsOneWidget);
+    expect(find.text('Enteros'), findsNothing);
+
+    // El tutor la cierra: al entrar otra vez ya no está.
+    abiertas = [];
+    await volver(tester);
+    await tocar(tester, 'Practicar');
+    expect(find.textContaining('Todavía no hay islas abiertas.'), findsOneWidget);
+  });
+
   testWidgets('la propuesta de la IA solo se usa si el tutor la aprueba', (tester) async {
     await abrir(tester, Aula().call, token: 'abc');
     await tocar(tester, '8.º A');
@@ -202,6 +308,7 @@ void main() {
     expect(pedidos, isNot(contains('POST /cursos/1/plantillas/5/aprobacion')));
     await tocar(tester, 'Aprobar');
     expect(find.textContaining('Aprobado.'), findsOneWidget);
+    expect(find.textContaining('La isla Balanza está cerrada.'), findsOneWidget);
 
     await volver(tester);
     await tocar(tester, 'Ver los ejercicios del curso');
@@ -239,11 +346,20 @@ void main() {
     tester.platformDispatcher.textScaleFactorTestValue = 2;
     addTearDown(tester.view.reset);
     addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
-    await abrir(tester, (Aula()..estado = 'propuesta').call, token: 'abc');
+    await abrir(
+      tester,
+      (Aula()
+            ..estado = 'propuesta'
+            ..islas['enteros'] = true)
+          .call,
+      token: 'abc',
+    );
     await tocar(tester, '8.º A');
     await tocar(tester, 'Mostrar el QR');
     await tocar(tester, 'Luna');
     await tocar(tester, 'Enteros');
+    await volver(tester);
+    await tocar(tester, 'Elegir las islas');
     await volver(tester);
     await tocar(tester, 'Pedir ejercicios a la IA');
     await volver(tester);

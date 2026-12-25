@@ -2,6 +2,7 @@
 
 from typing import Annotated, Literal
 
+import psycopg
 from fastapi import APIRouter
 from psycopg.types.json import Jsonb
 from pydantic import BaseModel, Field
@@ -74,14 +75,8 @@ def cambiar_mi_perfil(
     ).fetchone()
 
 
-@rutas.get("/yo/avance")
-def ver_mi_avance(
-    estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
-) -> list[AvanceDeIsla]:
-    """El mapa: las islas de su grado, en orden, con lo que resolvió por su cuenta y en cursos."""
-    grado = conexion.execute(
-        "SELECT grado FROM estudiantes WHERE usuario_id = %s", (estudiante["id"],)
-    ).fetchone()["grado"]
+def con_avance(conexion: psycopg.Connection, estudiante_id: int, islas: list[dict]) -> list[dict]:
+    """Agrega a cada isla lo que resolvió en ella, por su cuenta y en cursos, y sus juegos."""
     filas = conexion.execute(
         """SELECT p.tema, count(*) AS resueltos,
                   count(*) FILTER (WHERE NOT EXISTS (
@@ -92,14 +87,25 @@ def ver_mi_avance(
              JOIN plantillas p ON p.id = e.plantilla_id
             WHERE a.estudiante_id = %s AND a.resuelta_en IS NOT NULL
             GROUP BY p.tema""",
-        (estudiante["id"],),
+        (estudiante_id,),
     ).fetchall()
     por_tema = {fila["tema"]: fila for fila in filas}
     vacia = {"resueltos": 0, "al_primer_intento": 0}
     return [
         vacia | por_tema.get(isla["tema"], {}) | isla | {"juegos": juegos_de(isla["tema"])}
-        for isla in islas_de(conexion, grado, idioma)
+        for isla in islas
     ]
+
+
+@rutas.get("/yo/avance")
+def ver_mi_avance(
+    estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> list[AvanceDeIsla]:
+    """El mapa: las islas de su grado, en orden, con lo que resolvió por su cuenta y en cursos."""
+    grado = conexion.execute(
+        "SELECT grado FROM estudiantes WHERE usuario_id = %s", (estudiante["id"],)
+    ).fetchone()["grado"]
+    return con_avance(conexion, estudiante["id"], islas_de(conexion, grado, idioma))
 
 
 @rutas.get("/grados")

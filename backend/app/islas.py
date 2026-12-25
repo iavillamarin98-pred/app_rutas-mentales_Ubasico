@@ -62,6 +62,20 @@ def nombre_del_tema(tema: str, idioma: str = "es") -> str:
     return traducir(next(i[1] for islas in ISLAS.values() for i in islas if i[0] == tema), idioma)
 
 
+def isla_a_la_vista(conexion: psycopg.Connection, curso_id: int, tema: str) -> bool:
+    """¿Los estudiantes del curso pueden practicar esa isla?
+
+    Los cursos abiertos y los antiguos no tienen islas elegidas: ahí no se bloquea nada.
+    """
+    return conexion.execute(
+        """SELECT NOT c.islas_elegidas OR EXISTS (
+                      SELECT 1 FROM islas_del_curso i
+                       WHERE i.curso_id = c.id AND i.tema = %s AND i.desbloqueada) AS si
+             FROM cursos c WHERE c.id = %s""",
+        (tema, curso_id),
+    ).fetchone()["si"]
+
+
 def islas_de(conexion: psycopg.Connection, grado: str, idioma: str = "es") -> list[dict]:
     """Las islas del grado. "abierta" es false mientras no haya ejercicios que entregar."""
     con_ejercicios = {

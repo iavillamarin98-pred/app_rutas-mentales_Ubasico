@@ -10,6 +10,7 @@ from app.base_de_datos import Conexion
 from app.contenido import enunciado, solo_en_español
 from app.dibujo import dibujar
 from app.idiomas import Idioma, traducir
+from app.islas import isla_a_la_vista
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["ejercicios"])
@@ -47,6 +48,8 @@ def pedir_ejercicio(
         ).fetchone()
         if adaptaciones is None:
             raise HTTPException(404, "No estás en ese curso.")
+        if not isla_a_la_vista(conexion, pedido.curso_id, pedido.tema):
+            raise HTTPException(403, "Tu tutor todavía no abre esta isla.")
     nivel = NIVELES[adaptaciones["dificultad"]]
 
     plantillas = _plantillas_para(conexion, pedido)

@@ -58,6 +58,10 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "No encontramos ese curso abierto.": (
         "We could not find that open course.", "Não encontramos esse curso aberto."),
     "No estás en ese curso.": ("You are not in that course.", "Você não está nesse curso."),
+    "Tu tutor todavía no abre esta isla.": (
+        "Your tutor has not opened this island yet.", "Seu tutor ainda não abriu esta ilha."),
+    "Esa isla no está en este curso.": (
+        "That island is not in this course.", "Essa ilha não está neste curso."),
     "Este curso todavía no tiene ese tema.": (
         "This course does not have that topic yet.", "Este curso ainda não tem esse tema."),
     "Entra al curso para ver su tabla.": (

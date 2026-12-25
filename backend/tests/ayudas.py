@@ -29,6 +29,12 @@ def crear_tutor(cliente, correo="tutora@gmail.com", rol="docente"):
     return cliente.post("/cuentas/tutores", json=datos)
 
 
+def abrir_islas(cliente, tutor, curso_id, *temas):
+    for tema in temas:
+        ruta = f"/cursos/{curso_id}/islas/{tema}"
+        assert cliente.put(ruta, json={"desbloqueada": True}, headers=tutor).status_code == 204
+
+
 def resolver(cliente, bd, alumno, ejercicio, bien=True):
     """Responde un ejercicio. La respuesta correcta se mira en la base de datos."""
     correcta = bd.execute(

@@ -196,6 +196,17 @@ class Api {
   Future<Map<String, dynamic>> cambiarCodigoDeCurso(int curso) async =>
       await _pedir('POST', '/cursos/$curso/codigo');
 
+  /// {elegidas, grados: [{nombre, islas: [{tema, nombre, simbolo, desbloqueada}]}]}.
+  /// desbloqueada = null si la isla no está en el curso.
+  Future<Map<String, dynamic>> islasDelCurso(int curso) async =>
+      await _pedir('GET', '/cursos/$curso/islas');
+
+  /// Agrega la isla, o la bloquea o desbloquea si ya estaba.
+  Future<void> ponerIsla(int curso, String tema, {required bool desbloqueada}) =>
+      _pedir('PUT', '/cursos/$curso/islas/$tema', {'desbloqueada': desbloqueada});
+
+  Future<void> quitarIsla(int curso, String tema) => _pedir('DELETE', '/cursos/$curso/islas/$tema');
+
   /// Los totales de cada estudiante, solo de lo que hizo en este curso.
   Future<List<dynamic>> reporteDelCurso(int curso) async =>
       await _pedir('GET', '/cursos/$curso/reporte');
@@ -230,8 +241,9 @@ class Api {
   Future<List<dynamic>> plantillasDelCurso(int curso) async =>
       await _pedir('GET', '/cursos/$curso/plantillas');
 
-  Future<void> aprobarPlantilla(int curso, int plantilla) =>
-      _pedir('POST', '/cursos/$curso/plantillas/$plantilla/aprobacion');
+  /// {isla_a_la_vista}: false si el tutor todavía no abrió la isla de ese tema.
+  Future<Map<String, dynamic>> aprobarPlantilla(int curso, int plantilla) async =>
+      await _pedir('POST', '/cursos/$curso/plantillas/$plantilla/aprobacion');
 
   Future<void> retirarPlantilla(int curso, int plantilla) =>
       _pedir('DELETE', '/cursos/$curso/plantillas/$plantilla');

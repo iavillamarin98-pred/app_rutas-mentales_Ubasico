@@ -4,7 +4,7 @@ import httpx
 import pytest
 
 from app import banco, chat, ia
-from ayudas import con_token, crear_estudiante, crear_tutor
+from ayudas import abrir_islas, con_token, crear_estudiante, crear_tutor
 from test_banco import ia_buena, llenar, pedir
 
 
@@ -39,6 +39,7 @@ def ia_falsa(monkeypatch):
 def aula(cliente):
     tutor = con_token(crear_tutor(cliente))
     curso = cliente.post("/cursos", json={"nombre": "8.º A"}, headers=tutor).json()
+    abrir_islas(cliente, tutor, curso["id"], "enteros")
     luna = con_token(crear_estudiante(cliente))
     datos = {"codigo": curso["codigo"], "acepto_permiso": True}
     cliente.post("/inscripciones", json=datos, headers=luna)
@@ -69,7 +70,8 @@ def test_del_pedido_al_estudiante(cliente, bd, aula, ia_falsa):
     bd.commit()
 
     ruta = f"{aula['ruta']}/plantillas/{propuesta['id']}"
-    assert cliente.post(f"{ruta}/aprobacion", headers=aula["tutor"]).status_code == 204
+    aprobada = cliente.post(f"{ruta}/aprobacion", headers=aula["tutor"])
+    assert aprobada.json() == {"isla_a_la_vista": True}
     assert cliente.post(f"{ruta}/aprobacion", headers=aula["tutor"]).status_code == 404
     assert banco.generar_uno(fila) == "guardado"
     assert " - " in pedir(cliente, aula["luna"], aula["curso"]).json()["enunciado"]

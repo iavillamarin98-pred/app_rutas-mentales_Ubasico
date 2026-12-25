@@ -161,13 +161,22 @@ class PantallaDeTemasDelCurso extends StatefulWidget {
 }
 
 class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
-  late Future<List<dynamic>> _avance = widget.sesion.api.miAvance();
+  late Future<List<Isla>> _islas = _leer();
 
-  /// Solo las islas que tiene el curso. Si el backend no dice cuáles, todas las abiertas.
-  List<Isla> _islas(List<dynamic> filas) {
-    final temas = widget.curso['temas'] as List?;
+  /// En un curso con islas elegidas por el tutor, las que abrió, aunque sean de otro grado.
+  /// En los demás, las del grado del estudiante que tiene el curso.
+  Future<List<Isla>> _leer() async {
+    final api = widget.sesion.api;
+    // Se vuelve a pedir: el tutor pudo abrir otra isla hace un momento.
+    final cursos = await api.misCursos();
+    final curso = cursos.firstWhere(
+      (curso) => curso['id'] == widget.curso['id'],
+      orElse: () => widget.curso,
+    );
+    if (curso['islas'] case final List<dynamic> elegidas) return Avance(elegidas).islas;
+    final temas = curso['temas'] as List?;
     return [
-      for (final isla in Avance(filas).abiertas)
+      for (final isla in Avance(await api.miAvance()).abiertas)
         if (temas == null || temas.contains(isla.tema)) isla,
     ];
   }
@@ -192,16 +201,20 @@ class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
             Text(tr('Elige una isla para practicar en este curso.')),
             const SizedBox(height: 16),
             Carga(
-              pedido: _avance,
+              pedido: _islas,
               reintentar: () => setState(() {
-                _avance = widget.sesion.api.miAvance();
+                _islas = _leer();
               }),
-              mostrar: (filas) => Column(
+              mostrar: (islas) => Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  if (_islas(filas).isEmpty)
-                    Text(tr('Este curso todavía no tiene ejercicios de tu grado.')),
-                  for (final isla in _islas(filas))
+                  if (islas.isEmpty)
+                    Text(
+                      widget.curso['tipo'] == 'abierto'
+                          ? tr('Este curso todavía no tiene ejercicios de tu grado.')
+                          : tr('Todavía no hay islas abiertas. Tu tutor las abrirá pronto.'),
+                    ),
+                  for (final isla in islas)
                     TarjetaDeIsla(
                       isla,
                       alTocar: () => Navigator.push(

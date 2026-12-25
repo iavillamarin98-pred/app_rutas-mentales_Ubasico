@@ -18,7 +18,7 @@ from app.banco import TEMAS, generador
 from app.base_de_datos import Conexion
 from app.cursos import exigir_curso_propio
 from app.idiomas import Idioma
-from app.islas import nombre_del_tema
+from app.islas import isla_a_la_vista, nombre_del_tema
 from app.seguridad import TutorActual
 from app.verificador import numeros
 
@@ -282,14 +282,21 @@ def ver_plantillas(
     return [_describir(fila, idioma) | {"estado": fila["estado"]} for fila in filas]
 
 
-@rutas.post("/cursos/{curso_id}/plantillas/{plantilla_id}/aprobacion", status_code=204)
+@rutas.post("/cursos/{curso_id}/plantillas/{plantilla_id}/aprobacion")
 def aprobar_plantilla(
     curso_id: int, plantilla_id: int, tutor: TutorActual, conexion: Conexion
-) -> None:
-    """Desde ahora, los estudiantes del curso reciben ejercicios de esta plantilla en su tema."""
+) -> dict:
+    """Desde ahora, los estudiantes del curso reciben ejercicios de esta plantilla en su tema.
+
+    Aprobar no abre islas: "isla_a_la_vista" dice si ya pueden practicar ese tema.
+    """
     _cambiar_estado(conexion, curso_id, plantilla_id, tutor, "propuesta", "activa")
     conexion.commit()  # para que el generador ya la encuentre activa
     generador.pedir_mas([plantilla_id])
+    tema = conexion.execute(
+        "SELECT tema FROM plantillas WHERE id = %s", (plantilla_id,)
+    ).fetchone()["tema"]
+    return {"isla_a_la_vista": isla_a_la_vista(conexion, curso_id, tema)}
 
 
 @rutas.delete("/cursos/{curso_id}/plantillas/{plantilla_id}", status_code=204)

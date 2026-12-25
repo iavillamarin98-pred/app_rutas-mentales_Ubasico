@@ -10,6 +10,7 @@ from pydantic import BaseModel, Field, StringConstraints
 from app.base_de_datos import Conexion
 from app.idiomas import Idioma, traducir
 from app.islas import ISLAS
+from app.perfil import con_avance
 from app.seguridad import EstudianteActual, TutorActual
 
 rutas = APIRouter(tags=["cursos"])
@@ -110,7 +111,8 @@ def crear_curso(datos: CursoNuevo, tutor: TutorActual, conexion: Conexion) -> di
     while curso is None:
         # Si el código ya existe, no se inserta nada y se prueba con otro.
         curso = conexion.execute(
-            """INSERT INTO cursos (tutor_id, nombre, codigo) VALUES (%s, %s, %s)
+            """INSERT INTO cursos (tutor_id, nombre, codigo, islas_elegidas)
+               VALUES (%s, %s, %s, true)
                ON CONFLICT (codigo) DO NOTHING
                RETURNING id, nombre, codigo""",
             (tutor["id"], datos.nombre, _codigo_al_azar()),
@@ -226,9 +228,15 @@ def entrar_a_curso_abierto(
 def ver_mis_inscripciones(
     estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
 ) -> list[dict]:
-    """Con los temas que se pueden practicar en cada curso, en el orden del mapa."""
+    """Con los temas que se pueden practicar en cada curso, en el orden del mapa.
+
+    "islas" trae las que el tutor eligió y desbloqueó, aunque sean de otro grado. Es null en
+    los cursos abiertos y en los antiguos: ahí la app muestra las del grado del estudiante.
+    """
     cursos = conexion.execute(
-        """SELECT c.id, c.nombre AS curso, c.tipo,
+        """SELECT c.id, c.nombre AS curso, c.tipo, c.islas_elegidas,
+                  ARRAY(SELECT i.tema FROM islas_del_curso i
+                         WHERE i.curso_id = c.id AND i.desbloqueada) AS a_la_vista,
                   -- Igual que al pedir un ejercicio: en un curso privado, lo que el tutor
                   -- no preparó sale del banco general. Los abiertos usan solo lo suyo.
                   ARRAY(SELECT DISTINCT p.tema FROM plantillas p
@@ -240,12 +248,28 @@ def ver_mis_inscripciones(
         (estudiante["id"],),
     ).fetchall()
     orden = [isla[0] for islas in ISLAS.values() for isla in islas]
+
+    def islas(curso: dict) -> list[dict] | None:
+        if not curso["islas_elegidas"]:
+            return None
+        return con_avance(conexion, estudiante["id"], [
+            {"tema": tema, "nombre": traducir(nombre, idioma), "lugar": traducir(lugar, idioma),
+             "simbolo": simbolo, "abierta": True}
+            for del_grado in ISLAS.values() for tema, nombre, lugar, simbolo in del_grado
+            if tema in curso["a_la_vista"]
+        ])
+
     return [
-        curso | {
+        {
+            "id": curso["id"],
+            "tipo": curso["tipo"],
             # El nombre de un curso privado lo escribió el tutor: no se traduce.
             "curso": traducir(curso["curso"], idioma) if curso["tipo"] == "abierto"
             else curso["curso"],
-            "temas": sorted(curso["temas"], key=orden.index),
+            "temas": sorted(
+                curso["a_la_vista"] if curso["islas_elegidas"] else curso["temas"], key=orden.index
+            ),
+            "islas": islas(curso),
         }
         for curso in cursos
     ]

@@ -7,7 +7,7 @@ import pytest
 
 from app import banco, enteros, ia, lenguaje_algebraico
 from app.verificador import calcular, evaluar, resolver_ecuacion
-from ayudas import con_token, crear_estudiante, crear_tutor, resolver
+from ayudas import abrir_islas, con_token, crear_estudiante, crear_tutor, resolver
 
 
 TRADUCCIONES = {
@@ -60,6 +60,7 @@ def llenar(bd, nombre="suma", cantidad=1):
 def crear_curso_con(cliente, *apodos):
     tutor = con_token(crear_tutor(cliente))
     curso = cliente.post("/cursos", json={"nombre": "8.º A"}, headers=tutor).json()
+    abrir_islas(cliente, tutor, curso["id"], "enteros")
     alumnos = []
     for apodo in apodos:
         alumno = con_token(crear_estudiante(cliente, apodo))
