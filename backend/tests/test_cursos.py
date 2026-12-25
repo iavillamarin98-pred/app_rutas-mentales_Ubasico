@@ -3,7 +3,10 @@
 import pytest
 
 from app import cursos
+from app.islas import ISLAS
 from ayudas import con_token, crear_estudiante, crear_tutor
+
+TODOS_LOS_TEMAS = [isla[0] for islas in ISLAS.values() for isla in islas]
 
 
 @pytest.fixture
@@ -40,7 +43,7 @@ def test_recorrido_completo(cliente, tutor, estudiante):
 
     assert unirse(cliente, estudiante, curso["codigo"]).status_code == 201
     assert cliente.get("/inscripciones", headers=estudiante).json() == [
-        {"id": curso["id"], "curso": "8.º A", "tipo": "privado"}
+        {"id": curso["id"], "curso": "8.º A", "tipo": "privado", "temas": TODOS_LOS_TEMAS}
     ]
     assert cliente.get("/cursos", headers=tutor).json() == [curso | {"estudiantes": 1}]
     lista = cliente.get(f"/cursos/{curso['id']}/estudiantes", headers=tutor).json()
@@ -173,3 +176,15 @@ def test_un_tutor_no_administra_un_curso_abierto(cliente, tutor, estudiante):
     assert cliente.get("/cursos", headers=tutor).json() == []
     assert cliente.get(f"/cursos/{abierto}/estudiantes", headers=tutor).status_code == 404
     assert cliente.post(f"/cursos/{abierto}/codigo", headers=tutor).status_code == 404
+
+
+def test_temas_y_nombre_de_un_curso_abierto(cliente, estudiante):
+    curso = cliente.get("/cursos-abiertos", headers=estudiante).json()["cursos"][0]
+    cliente.post(f"/cursos-abiertos/{curso['id']}/inscripcion",
+                 json={"acepto_permiso": True}, headers=estudiante)
+
+    def mio(idioma):
+        cabecera = estudiante | {"Accept-Language": idioma}
+        return cliente.get("/inscripciones", headers=cabecera).json()[0]
+    assert mio("es")["curso"] == "Reto de Enteros" and mio("es")["temas"] == ["enteros"]
+    assert mio("en")["curso"] not in ("Reto de Enteros", mio("pt")["curso"])

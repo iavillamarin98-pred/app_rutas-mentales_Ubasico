@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field, StringConstraints
 
 from app.base_de_datos import Conexion
 from app.idiomas import Idioma, traducir
+from app.islas import ISLAS
 from app.seguridad import EstudianteActual, TutorActual
 
 rutas = APIRouter(tags=["cursos"])
@@ -222,13 +223,32 @@ def entrar_a_curso_abierto(
 
 
 @rutas.get("/inscripciones")
-def ver_mis_inscripciones(estudiante: EstudianteActual, conexion: Conexion) -> list[dict]:
-    return conexion.execute(
-        """SELECT c.id, c.nombre AS curso, c.tipo
+def ver_mis_inscripciones(
+    estudiante: EstudianteActual, conexion: Conexion, idioma: Idioma
+) -> list[dict]:
+    """Con los temas que se pueden practicar en cada curso, en el orden del mapa."""
+    cursos = conexion.execute(
+        """SELECT c.id, c.nombre AS curso, c.tipo,
+                  -- Igual que al pedir un ejercicio: en un curso privado, lo que el tutor
+                  -- no preparó sale del banco general. Los abiertos usan solo lo suyo.
+                  ARRAY(SELECT DISTINCT p.tema FROM plantillas p
+                         WHERE p.estado = 'activa' AND p.historia_id IS NULL
+                           AND (p.curso_id = c.id
+                                OR (p.curso_id IS NULL AND c.tipo = 'privado'))) AS temas
              FROM inscripciones i JOIN cursos c ON c.id = i.curso_id
             WHERE i.estudiante_id = %s ORDER BY i.permiso_aceptado_en""",
         (estudiante["id"],),
     ).fetchall()
+    orden = [isla[0] for islas in ISLAS.values() for isla in islas]
+    return [
+        curso | {
+            # El nombre de un curso privado lo escribió el tutor: no se traduce.
+            "curso": traducir(curso["curso"], idioma) if curso["tipo"] == "abierto"
+            else curso["curso"],
+            "temas": sorted(curso["temas"], key=orden.index),
+        }
+        for curso in cursos
+    ]
 
 
 @rutas.delete("/inscripciones/{curso_id}", status_code=204)

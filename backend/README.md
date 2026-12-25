@@ -67,7 +67,7 @@ El backend lo aplica solo la próxima vez que arranca, sin borrar los datos.
 | `POST /cursos/{curso_id}/codigo` | Tutor | Cambiar un código que se filtró |
 | `GET /invitaciones/{codigo}` | Estudiante | Ver el curso y qué verá el tutor, antes de unirse |
 | `POST /inscripciones` | Estudiante | Unirse, aceptando el permiso |
-| `GET /inscripciones` | Estudiante | Ver los cursos en los que está |
+| `GET /inscripciones` | Estudiante | Ver los cursos en los que está y los temas de cada uno |
 | `DELETE /inscripciones/{curso_id}` | Estudiante | Salir del curso y retirar el permiso |
 
 El QR no necesita una ruta: la app lo dibujará a partir del código.
