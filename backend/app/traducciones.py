@@ -113,9 +113,9 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "Barco del sol": ("Sun boat", "Barco do sol"),
     "Barco de la luna": ("Moon boat", "Barco da lua"),
     "Barco de la estrella": ("Star boat", "Barco da estrela"),
-    "Todavía no hay una historia nueva en esta isla.": (
-        "There is no new story on this island yet.",
-        "Ainda não há uma história nova nesta ilha."),
+    "Todavía no hay historias en esta isla.": (
+        "There are no stories on this island yet.",
+        "Ainda não há histórias nesta ilha."),
     "No encontramos esa historia.": (
         "We could not find that story.", "Não encontramos essa história."),
 

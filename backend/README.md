@@ -81,7 +81,7 @@ comprueba. Solo se guarda lo que pasa la comprobación.
 | `app/verificador.py` | Comprueba cada ejercicio con SymPy |
 | `app/banco.py` | Hilo que mantiene el banco lleno, un pedido a la vez |
 | `app/ejercicios.py` | Entrega un ejercicio que nadie de su curso haya visto |
-| `app/revisar.py` | Para leer y aprobar las historias |
+| `app/revisar.py` | Para leer y aprobar los problemas con historia del banco |
 
 | Ruta (todas de estudiante) | Para qué |
 | --- | --- |
@@ -89,8 +89,8 @@ comprueba. Solo se guarda lo que pasa la comprobación.
 | `GET /cursos-abiertos` | Ver los cursos abiertos y qué verán los demás |
 | `POST /cursos-abiertos/{curso_id}/inscripcion` | Entrar, aceptando el permiso |
 
-SymPy comprueba el cálculo, pero no sabe si una historia tiene sentido. Por eso las historias
-no llegan a nadie hasta que una persona las aprueba:
+SymPy comprueba el cálculo, pero no sabe si una historia tiene sentido. Por eso los problemas
+con historia del banco no llegan a nadie hasta que una persona los aprueba:
 
 ```powershell
 docker compose exec backend python -m app.revisar
@@ -286,22 +286,24 @@ Para vender algo más, agrega una fila en `articulos` con una migración nueva.
 
 | Archivo | Qué hace |
 | --- | --- |
-| `app/migraciones/013_historias.sql` | Tablas `historias` y `aventuras`; cada escena es una plantilla |
-| `app/aventura.py` | Piezas que se dibujan, operaciones de cada escena y lo que se pide a la IA |
+| `app/migraciones/013_historias.sql`, `021_historias_al_momento.sql` | Tablas; cada escena es una plantilla |
+| `app/aventura.py` | Piezas que se dibujan, operaciones, lo que se pide a la IA y los controles del texto |
+| `app/escritor.py` | Escribe cada historia escena por escena y la guarda |
 | `app/historias.py` | Las rutas |
 
 | Ruta (de estudiante) | Para qué |
 | --- | --- |
 | `POST /historias/siguiente` | Empezar una historia de una isla, o seguir la que dejó a medias |
-| `GET /historias/{id}` | Volver a pedirla después de responder |
+| `GET /historias/{id}` | Ver si ya hay otra escena, o volver a pedirla después de responder |
 
-La IA escribe la narración. Python escribe la frase con los números y las cantidades del dibujo a
-partir del ejercicio, así que coinciden. Cada estudiante recibe otros números. Ninguna historia
-llega sin que la apruebes:
+La IA escribe cada historia en el momento, para un solo estudiante. `estado` puede ser
+`escribiendo`, `lista` o `fallida`. La primera escena se lee apenas está escrita (unos 10 segundos)
+y las demás se escriben mientras resuelve. Al llegar a la última, se empieza la siguiente historia.
 
-```powershell
-docker compose exec backend python -m app.revisar
-```
+Nadie lee el texto antes que el estudiante, así que lo revisa el código: sin violencia ni palabras
+fuera de lugar, sin cantidades, sin personajes o lugares que no se dibujan y sin repetir lo que ya
+leyó otro. Si no pasa, la IA lo escribe otra vez; al tercer fallo se usa un texto fijo. Python
+escribe la frase con los números y SymPy comprueba el ejercicio.
 
 ## Parte 15: grado escolar
 

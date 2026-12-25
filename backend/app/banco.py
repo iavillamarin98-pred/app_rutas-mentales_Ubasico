@@ -12,7 +12,7 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app import aventura, ia
+from app import aventura, escritor, ia
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
 from app.islas import nombre_del_grado
@@ -26,8 +26,7 @@ TEMAS = aventura.MODULOS
 SEGUNDOS_TRAS_UN_ERROR = 30
 SEGUNDOS_SI_SE_AGOTA = 3600
 SEGUNDOS_SIN_TRABAJO = 60
-# Cuántas historias de cada tema esperan revisión. Al revisar una, se escribe otra.
-HISTORIAS_POR_REVISAR = 2
+
 
 INSTRUCCIONES = """Eres Aristóteles, un profesor amable de matemáticas de {grado} en Ecuador.
 Redactas ejercicios para estudiantes con discapacidad intelectual leve.
@@ -113,18 +112,6 @@ def plantillas_con_reserva() -> list[dict]:
         ).fetchall()
 
 
-def temas_sin_historias() -> list[str]:
-    """Temas con pocas historias esperando revisión, primero el que menos tiene."""
-    with abrir_conexion() as conexion:
-        filas = conexion.execute(
-            """SELECT tema, count(*) AS n FROM historias
-                WHERE estado = 'por_revisar' GROUP BY tema"""
-        ).fetchall()
-    cuantas = {fila["tema"]: fila["n"] for fila in filas}
-    faltan = [tema for tema in aventura.TEMAS_CON_HISTORIA if cuantas.get(tema, 0) < HISTORIAS_POR_REVISAR]
-    return sorted(faltan, key=lambda tema: cuantas.get(tema, 0))
-
-
 class Generador(threading.Thread):
     """Hilo que mantiene el banco lleno mientras el backend está encendido."""
 
@@ -134,12 +121,15 @@ class Generador(threading.Thread):
         self._terminar = False
         # Parejas (plantilla, nivel). Nivel None = cualquiera.
         self._urgentes: set[tuple[int, int | None]] = set()
-        # Hasta cuándo descansa cada plantilla (por su id) o cada tema de historias.
-        self._en_pausa: dict[int | str, float] = {}
+        # Hasta cuándo descansa cada plantilla, por su id.
+        self._en_pausa: dict[int, float] = {}
 
     def pedir_mas(self, plantilla_ids: list[int], nivel: int | None = None) -> None:
         """Lo llama la ruta de ejercicios cuando a alguien no le queda ninguno."""
         self._urgentes.update((plantilla_id, nivel) for plantilla_id in plantilla_ids)
+        self._despertar.set()
+
+    def despertar(self) -> None:
         self._despertar.set()
 
     def detener(self) -> None:
@@ -154,11 +144,17 @@ class Generador(threading.Thread):
             except (httpx.HTTPError, psycopg.Error) as error:
                 registro.warning("El generador no pudo trabajar: %s", error)
                 espera = SEGUNDOS_TRAS_UN_ERROR
+            except Exception:  # un fallo nuestro no debe apagar el hilo para siempre
+                registro.exception("Error inesperado en el generador")
+                espera = SEGUNDOS_TRAS_UN_ERROR
             if espera:
                 self._despertar.wait(espera)
 
     def _un_paso(self) -> int:
-        """Genera como máximo un ejercicio. Devuelve cuántos segundos descansar."""
+        """Escribe una escena o un ejercicio. Devuelve cuántos segundos descansar."""
+        # Las historias van primero: hay un estudiante esperando.
+        if escritor.escribir_siguiente():
+            return 0
         ahora = time.monotonic()
         listas = [
             p for p in plantillas_con_reserva()
@@ -171,11 +167,6 @@ class Generador(threading.Thread):
             (p, None) for p in listas if p["reserva"] < configuracion.reserva_por_plantilla
         ]
         if not faltan:
-            # Los ejercicios van primero. Las historias, cuando no hay nada más que hacer.
-            for tema in temas_sin_historias():
-                if self._en_pausa.get(tema, 0) <= ahora:
-                    self._escribir_historia(tema)
-                    return 0
             return SEGUNDOS_TRAS_UN_ERROR if self._en_pausa else SEGUNDOS_SIN_TRABAJO
 
         plantilla, nivel = faltan[0]
@@ -189,14 +180,6 @@ class Generador(threading.Thread):
         else:
             self._en_pausa.pop(plantilla["id"], None)
         return 0
-
-    def _escribir_historia(self, tema: str) -> None:
-        errores = aventura.escribir_historia(tema)
-        if errores:
-            registro.info("Historia descartada (%s): %s", tema, "; ".join(errores))
-            self._en_pausa[tema] = time.monotonic() + SEGUNDOS_TRAS_UN_ERROR
-        else:
-            self._en_pausa.pop(tema, None)
 
 
 generador = Generador()
