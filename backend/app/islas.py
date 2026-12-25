@@ -58,6 +58,10 @@ def nombre_del_grado(tema: str) -> str:
     return next(GRADOS[g] for g, islas in ISLAS.items() if tema in [isla[0] for isla in islas])
 
 
+def nombre_del_tema(tema: str, idioma: str = "es") -> str:
+    return traducir(next(i[1] for islas in ISLAS.values() for i in islas if i[0] == tema), idioma)
+
+
 def islas_de(conexion: psycopg.Connection, grado: str, idioma: str = "es") -> list[dict]:
     """Las islas del grado. "abierta" es false mientras no haya ejercicios que entregar."""
     con_ejercicios = {

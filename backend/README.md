@@ -147,6 +147,7 @@ La tabla cuenta los ejercicios resueltos al primer intento. No muestra los error
 | `PUT /cursos/{curso_id}/estudiantes/{estudiante_id}/adaptaciones` | Dificultad, número de pistas y modo sin tiempo |
 
 El tutor solo ve lo que el estudiante hizo en ese curso, no lo que practica por su cuenta.
+Los reportes y las plantillas traen `nombre_del_tema` en el idioma de la app.
 
 `facil` da números en la mitad baja del rango de cada plantilla (hasta 5 si llega a 10),
 `dificil` da los demás y `normal` mezcla los dos. En modo sin tiempo no se guardan los segundos.

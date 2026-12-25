@@ -49,9 +49,13 @@ def test_reporte_del_curso(cliente, bd, aula):
     assert cliente.get(ruta, headers=aula["tutor"]).json() == {
         "apodo": "Luna",
         "adaptaciones": {"dificultad": "normal", "max_pistas": None, "sin_tiempo": False},
-        "por_tema": [{"tema": "enteros", **totales}],
-        "por_tipo": [{"tema": "enteros", "tipo": "suma", **totales}],
+        "por_tema": [{"tema": "enteros", "nombre_del_tema": "Enteros", **totales}],
+        "por_tipo": [
+            {"tema": "enteros", "nombre_del_tema": "Enteros", "tipo": "suma", **totales}
+        ],
     }
+    en_ingles = cliente.get(ruta, headers=aula["tutor"] | {"Accept-Language": "en"}).json()
+    assert en_ingles["por_tema"][0]["nombre_del_tema"] == "Integers"
 
 
 def test_solo_el_tutor_del_curso_ve_reportes_y_adapta(cliente, aula):

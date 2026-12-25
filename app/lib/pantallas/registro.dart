@@ -37,10 +37,14 @@ class _PantallaDeRegistroState extends State<PantallaDeRegistro> {
       MaterialPageRoute<void>(
         builder: (_) => PantallaParaConfirmarCorreo(
           widget.sesion,
-          apodo: _apodo.text.trim(),
           correo: correo,
-          contrasena: _contrasena.text,
-          grado: widget.grado,
+          alConfirmar: (codigo) => widget.sesion.registrar(
+            apodo: _apodo.text.trim(),
+            correo: correo,
+            contrasena: _contrasena.text,
+            grado: widget.grado,
+            codigo: codigo,
+          ),
         ),
       ),
     );
@@ -81,22 +85,20 @@ class _PantallaDeRegistroState extends State<PantallaDeRegistro> {
   );
 }
 
-/// Paso 2: escribir el código que llegó al correo.
+/// Paso 2: escribir el código que llegó al correo. También lo usa el registro del tutor.
 class PantallaParaConfirmarCorreo extends StatefulWidget {
   const PantallaParaConfirmarCorreo(
     this.sesion, {
     super.key,
-    required this.apodo,
     required this.correo,
-    required this.contrasena,
-    required this.grado,
+    required this.alConfirmar,
   });
 
   final Sesion sesion;
-  final String apodo;
   final String correo;
-  final String contrasena;
-  final String grado;
+
+  /// Crea la cuenta con el código escrito.
+  final Future<void> Function(String codigo) alConfirmar;
 
   @override
   State<PantallaParaConfirmarCorreo> createState() => _PantallaParaConfirmarCorreoState();
@@ -118,13 +120,7 @@ class _PantallaParaConfirmarCorreoState extends State<PantallaParaConfirmarCorre
       widget.correo,
     ]),
     boton: tr('Crear mi cuenta'),
-    alEnviar: () => widget.sesion.registrar(
-      apodo: widget.apodo,
-      correo: widget.correo,
-      contrasena: widget.contrasena,
-      grado: widget.grado,
-      codigo: _codigo.text.trim(),
-    ),
+    alEnviar: () => widget.alConfirmar(_codigo.text.trim()),
     extra: BotonDeReenvio(() => widget.sesion.api.pedirCodigoDeRegistro(widget.correo)),
     campos: [CampoDeCodigo(_codigo)],
   );

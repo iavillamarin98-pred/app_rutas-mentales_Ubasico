@@ -6,6 +6,7 @@ import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
 import '../widgets/carga.dart';
+import '../widgets/casilla_de_mensaje.dart';
 import '../widgets/formulario.dart';
 import '../widgets/tarjeta.dart';
 
@@ -142,7 +143,12 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
               ),
             ),
           ),
-          _casilla(),
+          CasillaDeMensaje(
+            control: _texto,
+            nombre: tr('Tu pregunta'),
+            largo: 300,
+            alEnviar: _enviada == null ? _preguntar : null,
+          ),
         ],
       ),
     ),
@@ -162,12 +168,12 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
         ],
       for (final mensaje in _mensajes) ...[
         mensaje.mio
-            ? _Mio(mensaje.texto)
+            ? MensajeMio(mensaje.texto)
             : AristotelesDice(mensaje.texto, ajustes: widget.sesion.ajustes),
         const SizedBox(height: 16),
       ],
       if (_enviada != null) ...[
-        _Mio(_enviada!),
+        MensajeMio(_enviada!),
         const SizedBox(height: 16),
         AristotelesDice(tr('Estoy pensando…')),
         const SizedBox(height: 16),
@@ -175,58 +181,6 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
       if (_apoyo != null) ...[_Apoyo(_apoyo!), const SizedBox(height: 16)],
       if (_aviso != null) Aviso(_aviso!),
     ],
-  );
-
-  Widget _casilla() => Container(
-    padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-    decoration: BoxDecoration(
-      color: Colores.tarjeta,
-      border: Border(top: BorderSide(color: Colores.tinta, width: 2)),
-    ),
-    child: Row(
-      crossAxisAlignment: CrossAxisAlignment.end,
-      children: [
-        Expanded(
-          child: Semantics(
-            label: tr('Tu pregunta'),
-            child: TextField(
-              controller: _texto,
-              minLines: 1,
-              maxLines: 3,
-              maxLength: 300,
-              textCapitalization: TextCapitalization.sentences,
-              style: TextStyle(fontSize: 18, color: Colores.tinta),
-              decoration: InputDecoration(hintText: tr('Tu pregunta'), counterText: ''),
-            ),
-          ),
-        ),
-        const SizedBox(width: 10),
-        IconButton.filled(
-          onPressed: _enviada == null ? () => _preguntar(_texto.text) : null,
-          tooltip: tr('Enviar'),
-          iconSize: 28,
-          color: Colores.sobreAzul,
-          constraints: const BoxConstraints(minWidth: 58, minHeight: 58),
-          icon: const Icon(Icons.send),
-        ),
-      ],
-    ),
-  );
-}
-
-/// Lo que escribió el estudiante, a la derecha.
-class _Mio extends StatelessWidget {
-  const _Mio(this.texto);
-
-  final String texto;
-
-  @override
-  Widget build(BuildContext context) => Semantics(
-    label: tr('Tú:'),
-    child: Padding(
-      padding: const EdgeInsets.only(left: 48),
-      child: Tarjeta(child: Text(texto)),
-    ),
   );
 }
 

@@ -58,6 +58,7 @@ def test_del_pedido_al_estudiante(cliente, bd, aula, ia_falsa):
     ia_falsa.elegir("resta", maximo=20)
     (propuesta,) = escribir(cliente, aula, "restas hasta 20")["propuestas"]
     assert (propuesta["tema"], propuesta["tipo"], propuesta["maximo"]) == ("enteros", "resta", 20)
+    assert propuesta["nombre_del_tema"] == "Enteros"
     assert len(propuesta["ejemplos"]) == 3 and propuesta["ejercicios_posibles"] > 1000
 
     # Sin aprobar no cambia nada: el curso sigue con el banco general.

@@ -117,6 +117,15 @@ class Sesion extends ChangeNotifier {
     ),
   );
 
+  Future<void> registrarTutor({
+    required String rol,
+    required String correo,
+    required String contrasena,
+    required String codigo,
+  }) async => _entrar(
+    await api.registrarTutor(rol: rol, correo: correo, contrasena: contrasena, codigo: codigo),
+  );
+
   Future<void> iniciar(String usuario, String contrasena) async =>
       _entrar(await api.iniciarSesion(usuario, contrasena));
 

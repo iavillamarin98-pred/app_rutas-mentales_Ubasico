@@ -3,7 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../servicios/ajustes.dart';
 import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
-import '../tema.dart';
+import '../widgets/opciones.dart';
 import '../widgets/tarjeta.dart';
 
 void abrirConfiguracion(BuildContext context, Sesion sesion) => Navigator.push(
@@ -47,7 +47,7 @@ class PantallaDeConfiguracion extends StatelessWidget {
       Text(tr('Elige cómo quieres ver y usar la app.')),
       const SizedBox(height: 20),
       _Seccion(Icons.translate, tr('Idioma'), [
-        _Lista(
+        Lista(
           nombre: tr('Idioma de la app'),
           valor: ajustes.idioma,
           opciones: {for (final idioma in Idioma.values) idioma: idioma.nombre},
@@ -55,7 +55,7 @@ class PantallaDeConfiguracion extends StatelessWidget {
         ),
       ]),
       _Seccion(Icons.palette_outlined, tr('Apariencia'), [
-        _Lista(
+        Lista(
           nombre: tr('Tema'),
           valor: ajustes.tema,
           opciones: {
@@ -65,7 +65,7 @@ class PantallaDeConfiguracion extends StatelessWidget {
           },
           alCambiar: (valor) => _cambiar('tema', valor),
         ),
-        _Lista(
+        Lista(
           nombre: tr('Modo daltónico'),
           valor: ajustes.daltonismo,
           opciones: {
@@ -75,19 +75,19 @@ class PantallaDeConfiguracion extends StatelessWidget {
           },
           alCambiar: (valor) => _cambiar('daltonismo', valor),
         ),
-        _Interruptor(
+        Interruptor(
           nombre: tr('Alto contraste'),
           valor: ajustes.contraste,
           alCambiar: (valor) => _cambiar('alto_contraste', valor),
         ),
-        _Interruptor(
+        Interruptor(
           nombre: tr('Reducir movimiento'),
           valor: ajustes.menosMovimiento,
           alCambiar: (valor) => _cambiar('reducir_movimiento', valor),
         ),
       ]),
       _Seccion(Icons.text_fields, tr('Lectura'), [
-        _Lista(
+        Lista(
           nombre: tr('Tamaño de letra'),
           valor: ajustes.tamano,
           opciones: {
@@ -99,7 +99,7 @@ class PantallaDeConfiguracion extends StatelessWidget {
         ),
         // El modo dislexia siempre usa Lexend.
         if (!ajustes.dislexia)
-          _Lista(
+          Lista(
             nombre: tr('Estilo de letra'),
             valor: ajustes.letra,
             opciones: {
@@ -108,13 +108,13 @@ class PantallaDeConfiguracion extends StatelessWidget {
             },
             alCambiar: (valor) => _cambiar('letra', valor),
           ),
-        _Interruptor(
+        Interruptor(
           nombre: tr('Modo dislexia'),
           detalle: tr('Más espacio entre letras y líneas.'),
           valor: ajustes.dislexia,
           alCambiar: (valor) => _cambiar('modo_dislexia', valor),
         ),
-        _Lista(
+        Lista(
           nombre: tr('Escuchar los textos'),
           valor: ajustes.lectura,
           opciones: {
@@ -126,7 +126,7 @@ class PantallaDeConfiguracion extends StatelessWidget {
         ),
       ]),
       _Seccion(Icons.timer_off_outlined, tr('Ejercicios'), [
-        _Interruptor(
+        Interruptor(
           nombre: tr('Modo sin tiempo'),
           detalle: tr('La app no mide cuánto tardas.'),
           valor: ajustes.sinTiempo,
@@ -171,96 +171,6 @@ class _Seccion extends StatelessWidget {
             ],
           ),
           for (final opcion in opciones) ...[const SizedBox(height: 16), opcion],
-        ],
-      ),
-    ),
-  );
-}
-
-/// Una lista desplegable con su nombre siempre visible encima.
-class _Lista<T extends Object> extends StatelessWidget {
-  const _Lista({
-    required this.nombre,
-    required this.valor,
-    required this.opciones,
-    required this.alCambiar,
-  });
-
-  final String nombre;
-  final T valor;
-  final Map<T, String> opciones;
-  final void Function(T valor) alCambiar;
-
-  @override
-  Widget build(BuildContext context) => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      ExcludeSemantics(child: Text(nombre, style: Theme.of(context).textTheme.labelLarge)),
-      const SizedBox(height: 8),
-      Semantics(
-        label: nombre,
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: Colores.fondo,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colores.tinta, width: 2),
-          ),
-          child: DropdownButtonHideUnderline(
-            child: DropdownButton<T>(
-              value: valor,
-              isExpanded: true,
-              // Sin altura fija: así cabe la letra muy grande.
-              itemHeight: null,
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-              borderRadius: BorderRadius.circular(14),
-              dropdownColor: Colores.tarjeta,
-              iconEnabledColor: Colores.tinta,
-              style: Theme.of(context).textTheme.bodyLarge,
-              items: [
-                for (final MapEntry(:key, :value) in opciones.entries)
-                  DropdownMenuItem(value: key, child: Text(value)),
-              ],
-              onChanged: (nuevo) {
-                if (nuevo != null) alCambiar(nuevo);
-              },
-            ),
-          ),
-        ),
-      ),
-    ],
-  );
-}
-
-class _Interruptor extends StatelessWidget {
-  const _Interruptor({
-    required this.nombre,
-    required this.valor,
-    required this.alCambiar,
-    this.detalle,
-  });
-
-  final String nombre;
-  final String? detalle;
-  final bool valor;
-  final void Function(bool valor) alCambiar;
-
-  @override
-  Widget build(BuildContext context) => MergeSemantics(
-    child: InkWell(
-      onTap: () => alCambiar(!valor),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(nombre, style: Theme.of(context).textTheme.labelLarge),
-                if (detalle != null) Text(detalle!),
-              ],
-            ),
-          ),
-          const SizedBox(width: 12),
-          Switch(value: valor, onChanged: alCambiar),
         ],
       ),
     ),

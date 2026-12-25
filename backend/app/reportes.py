@@ -8,6 +8,8 @@ from pydantic import BaseModel, Field
 
 from app.base_de_datos import Conexion
 from app.cursos import exigir_curso_propio
+from app.idiomas import Idioma
+from app.islas import nombre_del_tema
 from app.seguridad import TutorActual
 
 rutas = APIRouter(tags=["reportes"])
@@ -81,7 +83,7 @@ def reporte_del_curso(curso_id: int, tutor: TutorActual, conexion: Conexion) -> 
 
 @rutas.get("/cursos/{curso_id}/estudiantes/{estudiante_id}/reporte")
 def reporte_del_estudiante(
-    curso_id: int, estudiante_id: int, tutor: TutorActual, conexion: Conexion
+    curso_id: int, estudiante_id: int, tutor: TutorActual, conexion: Conexion, idioma: Idioma
 ) -> dict:
     """Avance por tema y por tipo de ejercicio, y sus adaptaciones."""
     exigir_curso_propio(conexion, curso_id, tutor)
@@ -90,13 +92,14 @@ def reporte_del_estudiante(
 
     def agrupar(columnas: str) -> list[dict]:
         # "columnas" siempre es un texto fijo de este archivo, nunca algo del usuario.
-        return conexion.execute(
+        filas = conexion.execute(
             POR_EJERCICIO
             + f"""SELECT {columnas}, {TOTALES} FROM por_ejercicio x
                    WHERE x.estudiante_id = %(estudiante)s
                    GROUP BY {columnas} ORDER BY {columnas}""",
             valores,
         ).fetchall()
+        return [f | {"nombre_del_tema": nombre_del_tema(f["tema"], idioma)} for f in filas]
 
     return {
         "apodo": datos.pop("apodo"),

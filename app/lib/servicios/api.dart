@@ -51,6 +51,19 @@ class Api {
     'grado': grado,
   });
 
+  /// rol: docente, familiar o especialista.
+  Future<Map<String, dynamic>> registrarTutor({
+    required String rol,
+    required String correo,
+    required String contrasena,
+    required String codigo,
+  }) async => await _pedir('POST', '/cuentas/tutores', {
+    'rol': rol,
+    'correo': correo,
+    'contrasena': contrasena,
+    'codigo': codigo,
+  });
+
   Future<Map<String, dynamic>> iniciarSesion(String usuario, String contrasena) async =>
       await _pedir('POST', '/sesiones', {'usuario': usuario, 'contrasena': contrasena});
 
@@ -170,6 +183,65 @@ class Api {
   /// Reemplaza la configuración completa.
   Future<Map<String, dynamic>> cambiarConfiguracion(Map<String, Object?> valores) async =>
       await _pedir('PATCH', '/yo/perfil', {'configuracion': valores});
+
+  // ---------- Solo para el tutor. El backend revisa que el curso sea suyo. ----------
+
+  /// [{id, nombre, codigo, estudiantes}]
+  Future<List<dynamic>> cursosDelTutor() async => await _pedir('GET', '/cursos');
+
+  Future<Map<String, dynamic>> crearCurso(String nombre) async =>
+      await _pedir('POST', '/cursos', {'nombre': nombre});
+
+  /// El código viejo deja de servir. Quienes ya entraron siguen en el curso.
+  Future<Map<String, dynamic>> cambiarCodigoDeCurso(int curso) async =>
+      await _pedir('POST', '/cursos/$curso/codigo');
+
+  /// Los totales de cada estudiante, solo de lo que hizo en este curso.
+  Future<List<dynamic>> reporteDelCurso(int curso) async =>
+      await _pedir('GET', '/cursos/$curso/reporte');
+
+  /// {apodo, adaptaciones, por_tema, por_tipo}
+  Future<Map<String, dynamic>> reporteDelEstudiante(int curso, int estudiante) async =>
+      await _pedir('GET', '/cursos/$curso/estudiantes/$estudiante/reporte');
+
+  /// maxPistas = null deja todas las pistas.
+  Future<void> cambiarAdaptaciones(
+    int curso,
+    int estudiante, {
+    required String dificultad,
+    required int? maxPistas,
+    required bool sinTiempo,
+  }) => _pedir('PUT', '/cursos/$curso/estudiantes/$estudiante/adaptaciones', {
+    'dificultad': dificultad,
+    'max_pistas': maxPistas,
+    'sin_tiempo': sinTiempo,
+  });
+
+  Future<void> sacarEstudiante(int curso, int estudiante) =>
+      _pedir('DELETE', '/cursos/$curso/estudiantes/$estudiante');
+
+  Future<List<dynamic>> chatDelCurso(int curso) async => await _pedir('GET', '/cursos/$curso/chat');
+
+  /// {mensaje, propuestas}. La primera respuesta tarda más, porque la IA se está cargando.
+  Future<Map<String, dynamic>> escribirEnElCurso(int curso, String mensaje) async =>
+      await _pedir('POST', '/cursos/$curso/chat', {'mensaje': mensaje}, const Duration(minutes: 3));
+
+  /// Los ejercicios que pidió para el curso: en uso ("activa") o sin aprobar ("propuesta").
+  Future<List<dynamic>> plantillasDelCurso(int curso) async =>
+      await _pedir('GET', '/cursos/$curso/plantillas');
+
+  Future<void> aprobarPlantilla(int curso, int plantilla) =>
+      _pedir('POST', '/cursos/$curso/plantillas/$plantilla/aprobacion');
+
+  Future<void> retirarPlantilla(int curso, int plantilla) =>
+      _pedir('DELETE', '/cursos/$curso/plantillas/$plantilla');
+
+  /// Historias con la cuenta ya comprobada. Falta que el tutor las lea.
+  Future<List<dynamic>> historiasPorRevisar(int curso) async =>
+      await _pedir('GET', '/cursos/$curso/por-revisar');
+
+  Future<void> revisarHistoria(int curso, int ejercicio, {required bool aprobada}) =>
+      _pedir('POST', '/cursos/$curso/ejercicios/$ejercicio/revision', {'aprobado': aprobada});
 
   Future<dynamic> _pedir(
     String metodo,

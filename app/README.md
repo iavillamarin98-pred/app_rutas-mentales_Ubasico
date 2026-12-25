@@ -22,6 +22,16 @@ App en Flutter. Solo habla con el backend, nunca directo con Ollama.
 
 Mientras la app está abierta, `r` aplica los cambios del código, `R` la reinicia y `q` la cierra.
 
+## Probar el panel del tutor
+
+1. En la bienvenida, toca **Soy docente o familiar**. Necesitas un Gmail distinto al de tu cuenta de estudiante.
+2. Toca **Crear un curso**. Aparece el código de 6 letras y números, y también su QR.
+3. Entra con una cuenta de estudiante, ve a Práctica → Mis cursos → **Tengo un código** y escríbelo. Resuelve algunos ejercicios desde ese curso.
+4. Vuelve a entrar con la cuenta del tutor: en el curso, toca al estudiante para ver su progreso y cambiar sus adaptaciones.
+5. En **Pedir ejercicios a la IA**, escribe por ejemplo "ecuaciones de un paso con números hasta el 20". Nada llega a los estudiantes hasta que tocas **Aprobar**.
+
+El aviso "Puede necesitar apoyo" sale con 5 respuestas o más si falló más de la mitad. Es una regla provisional: está en `necesitaApoyo`, en `lib/servicios/reporte.dart`.
+
 ## Cambiar la dirección del backend
 
 Sin indicar nada, la app usa `http://10.0.2.2:8000`: dentro del emulador, esa dirección es tu laptop. Para un celular real o el miniservidor, la dirección se da al ejecutar o compilar, sin tocar el código:
@@ -53,6 +63,7 @@ app/
 │   │   ├── idioma.dart         tr(): traduce un texto fijo de la app
 │   │   ├── voz.dart            Leer en voz alta con la voz del celular
 │   │   ├── textos.dart         Los textos en inglés y portugués
+│   │   ├── reporte.dart        Los números de un estudiante que ve su tutor
 │   │   └── avance.dart         Las islas del grado, lo resuelto y las medallas
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
@@ -67,6 +78,11 @@ app/
 │   │   ├── escribiendo.dart    La espera mientras la IA escribe la historia
 │   │   ├── trazos.dart         Trazos que comparten los dibujos
 │   │   ├── texto_con_x.dart    Pinta la x de azul y la y de rosa
+│   │   ├── opciones.dart       Lista desplegable e interruptor
+│   │   ├── pagina.dart         Pantalla, avisos y confirmaciones del panel del tutor
+│   │   ├── codigo_qr.dart      Dibuja el código del curso como QR
+│   │   ├── propuesta.dart      Un grupo de ejercicios de la IA, con ejemplos
+│   │   ├── casilla_de_mensaje.dart  Donde se escribe en los dos chats
 │   │   ├── carga.dart          Espera, error y volver a probar
 │   │   ├── fichas.dart         Racha y dracmas
 │   │   ├── articulos.dart      Dibujos de la tienda: accesorios, fondos y barcos
@@ -81,6 +97,7 @@ app/
 │       ├── aventura.dart       Elegir una historia y vivir sus cinco escenas
 │       ├── bienvenida.dart     Empezar o Ya tengo cuenta
 │       ├── registro.dart       Apodo, Gmail, contraseña y código del correo
+│       ├── registro_de_tutor.dart  Rol, Gmail y contraseña del tutor
 │       ├── grado.dart          Elegir el grado escolar, de 8.º a bachillerato
 │       ├── ingreso.dart        Entrar con apodo o correo
 │       ├── recuperacion.dart   Código por correo y contraseña nueva
@@ -100,8 +117,13 @@ app/
 │       ├── ejercicio.dart      Practicar una isla, un ejercicio tras otro
 │       ├── configuracion.dart  Elegir idioma, tema, letra y accesibilidad
 │       ├── chat.dart           Pregúntale a Aristóteles
-│       └── cursos.dart         Código del curso y permiso para el tutor
+│       ├── cursos.dart         Código del curso y permiso para el tutor
 │       ├── cursos_abiertos.dart  Cursos sin código y su tabla de posiciones
+│       ├── panel_del_tutor.dart  Los cursos del tutor y crear uno nuevo
+│       ├── curso_del_tutor.dart  Código, QR y estudiantes de un curso
+│       ├── estudiante_del_tutor.dart  Progreso y adaptaciones de un estudiante
+│       ├── chat_del_tutor.dart  Pedir ejercicios a la IA y aprobarlos
+│       └── ejercicios_del_curso.dart  Lo que está en uso y lo que falta revisar
 └── test/
     ├── ayudas.dart             Backend de mentira para las pruebas
     ├── cuentas_test.dart       Pruebas de registro, ingreso y recuperación
@@ -112,6 +134,7 @@ app/
     ├── texto_con_x_test.dart   Pruebas de las variables pintadas
     ├── operacion_test.dart     Pruebas de los dibujos de las operaciones
     ├── ajustes_test.dart       Pruebas de la configuración y las traducciones
+    ├── tutor_test.dart         Pruebas del panel del tutor
     ├── chat_test.dart          Pruebas del chat con Aristóteles
     └── reto_test.dart          Pruebas del reto de dracmas y la tienda
 ```

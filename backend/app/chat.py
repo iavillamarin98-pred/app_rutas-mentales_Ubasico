@@ -17,6 +17,8 @@ from app import ia
 from app.banco import TEMAS, generador
 from app.base_de_datos import Conexion
 from app.cursos import exigir_curso_propio
+from app.idiomas import Idioma
+from app.islas import nombre_del_tema
 from app.seguridad import TutorActual
 from app.verificador import numeros
 
@@ -151,7 +153,7 @@ class Revision(BaseModel):
 
 @rutas.post("/cursos/{curso_id}/chat", status_code=201)
 def escribir_en_el_chat(
-    curso_id: int, datos: MensajeNuevo, tutor: TutorActual, conexion: Conexion
+    curso_id: int, datos: MensajeNuevo, tutor: TutorActual, conexion: Conexion, idioma: Idioma
 ) -> dict:
     exigir_curso_propio(conexion, curso_id, tutor)
     # Los últimos mensajes de ESTE curso, para entender "ahora más fáciles".
@@ -170,7 +172,7 @@ def escribir_en_el_chat(
     except (httpx.HTTPError, ValueError, KeyError, TypeError, AttributeError):
         raise HTTPException(503, "La IA no pudo responder. Prueba otra vez en un momento.")
 
-    propuestas = [_crear_propuesta(conexion, curso_id, *elegido) for elegido in elegidos]
+    propuestas = [_crear_propuesta(conexion, curso_id, *elegido, idioma) for elegido in elegidos]
     texto = _redactar(propuestas, no_disponible)
     # Los dos mensajes se guardan juntos: si la IA falla, no queda ninguno a medias.
     for autor, mensaje in (("tutor", datos.mensaje), ("aristoteles", texto)):
@@ -209,7 +211,8 @@ def _limpiar_pedido(
 
 
 def _crear_propuesta(
-    conexion: psycopg.Connection, curso_id: int, tipo: str, maximo: int | None, contexto: str
+    conexion: psycopg.Connection, curso_id: int, tipo: str, maximo: int | None, contexto: str,
+    idioma: str,
 ) -> dict:
     """Copia la plantilla base de ese tipo para el curso, con los cambios del tutor."""
     cambios = {"maximo": maximo} if maximo else {}
@@ -227,15 +230,16 @@ def _crear_propuesta(
             tipo,
         ),
     ).fetchone()
-    return _describir(plantilla)
+    return _describir(plantilla, idioma)
 
 
-def _describir(plantilla: dict) -> dict:
+def _describir(plantilla: dict, idioma: str) -> dict:
     tema, parametros = TEMAS[plantilla["tema"]], plantilla["parametros"]
     posibles = tema.expresiones_posibles(parametros)
     return {
         "id": plantilla["id"],
         "tema": plantilla["tema"],
+        "nombre_del_tema": nombre_del_tema(plantilla["tema"], idioma),
         "tipo": plantilla["nombre"],
         "maximo": parametros["maximo"],
         # Como nadie del curso repite, esto dice para cuánto alcanza.
@@ -265,7 +269,9 @@ def _redactar(propuestas: list[dict], no_disponible: str) -> str:
 
 
 @rutas.get("/cursos/{curso_id}/plantillas")
-def ver_plantillas(curso_id: int, tutor: TutorActual, conexion: Conexion) -> list[dict]:
+def ver_plantillas(
+    curso_id: int, tutor: TutorActual, conexion: Conexion, idioma: Idioma
+) -> list[dict]:
     """Las activas y las que esperan aprobación."""
     exigir_curso_propio(conexion, curso_id, tutor)
     filas = conexion.execute(
@@ -273,7 +279,7 @@ def ver_plantillas(curso_id: int, tutor: TutorActual, conexion: Conexion) -> lis
             WHERE curso_id = %s AND estado <> 'retirada' ORDER BY id""",
         (curso_id,),
     ).fetchall()
-    return [_describir(fila) | {"estado": fila["estado"]} for fila in filas]
+    return [_describir(fila, idioma) | {"estado": fila["estado"]} for fila in filas]
 
 
 @rutas.post("/cursos/{curso_id}/plantillas/{plantilla_id}/aprobacion", status_code=204)
