@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../tema.dart';
 import 'tarjeta.dart';
 import 'texto_con_x.dart';
@@ -10,7 +11,7 @@ void pintarAristoteles(Canvas canvas) {
   const piel = Color(0xFFE0A878);
   const cabello = Color(0xFFFFF8E8);
   final linea = Paint()
-    ..color = Colores.marino
+    ..color = Pinturas.marino
     ..style = PaintingStyle.stroke
     ..strokeWidth = 3
     ..strokeCap = StrokeCap.round
@@ -32,7 +33,7 @@ void pintarAristoteles(Canvas canvas) {
       ..lineTo(62, 66)
       ..quadraticBezierTo(84, 70, 86, 98)
       ..close(),
-    Colores.tarjeta,
+    Pinturas.blanco,
   );
   figura(
     Path()
@@ -62,7 +63,7 @@ void pintarAristoteles(Canvas canvas) {
   canvas.drawArc(const Rect.fromLTWH(43, 56, 14, 9), 0.2, 2.7, false, linea);
   // Ojos, cejas y nariz.
   for (final x in [41.0, 59.0]) {
-    canvas.drawCircle(Offset(x, 38), 2.8, Paint()..color = Colores.marino);
+    canvas.drawCircle(Offset(x, 38), 2.8, Paint()..color = Pinturas.marino);
     canvas.drawLine(Offset(x - 5, 31), Offset(x + 5, 31), linea);
   }
   canvas.drawLine(const Offset(50, 40), const Offset(48, 47), linea);
@@ -99,7 +100,7 @@ class AristotelesDice extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     liveRegion: true,
-    label: 'Aristóteles dice:',
+    label: tr('Aristóteles dice:'),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [

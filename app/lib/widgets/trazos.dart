@@ -7,7 +7,7 @@ import '../tema.dart';
 // Trazos que comparten los dibujos de la app: borde marino y relleno plano.
 
 Paint trazo([double ancho = 3]) => Paint()
-  ..color = Colores.marino
+  ..color = Pinturas.marino
   ..style = PaintingStyle.stroke
   ..strokeWidth = ancho
   ..strokeCap = StrokeCap.round
@@ -39,7 +39,7 @@ void pintarTexto(
   String texto,
   Offset centro,
   double tamano, {
-  Color color = Colores.marino,
+  Color color = Pinturas.marino,
 }) {
   final pintor = TextPainter(
     text: TextSpan(

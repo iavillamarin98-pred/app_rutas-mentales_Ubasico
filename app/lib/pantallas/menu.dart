@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -80,47 +81,50 @@ class _PantallaDelMenuState extends State<PantallaDelMenu> {
           ),
         ),
       ),
-      floatingActionButton: FloatingActionButton.large(
-        onPressed: () => Navigator.push(
-          context,
-          MaterialPageRoute<void>(builder: (_) => PantallaDeChat(widget.sesion)),
+      floatingActionButton: SizedBox.square(
+        dimension: 72,
+        child: FloatingActionButton(
+          onPressed: () => Navigator.push(
+            context,
+            MaterialPageRoute<void>(builder: (_) => PantallaDeChat(widget.sesion)),
+          ),
+          tooltip: tr('Preguntar a Aristóteles'),
+          backgroundColor: Colores.lila,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(20),
+            side: BorderSide(color: Colores.tinta, width: 2),
+          ),
+          child: const DibujoAristoteles(tamano: 56),
         ),
-        tooltip: 'Preguntar a Aristóteles',
-        backgroundColor: Colores.lila,
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: Colores.marino, width: 2),
-        ),
-        child: const DibujoAristoteles(tamano: 64),
       ),
       bottomNavigationBar: DecoratedBox(
         position: DecorationPosition.foreground,
-        decoration: const BoxDecoration(
-          border: Border(top: BorderSide(color: Colores.marino, width: 2)),
+        decoration: BoxDecoration(
+          border: Border(top: BorderSide(color: Colores.tinta, width: 2)),
         ),
         child: NavigationBar(
           selectedIndex: _abierta,
           onDestinationSelected: (parte) => setState(() => _abierta = parte),
-          destinations: const [
+          destinations: [
             NavigationDestination(
               icon: Icon(Icons.map_outlined),
               selectedIcon: Icon(Icons.map),
-              label: 'Mapa',
+              label: tr('Mapa'),
             ),
             NavigationDestination(
               icon: Icon(Icons.edit_outlined),
               selectedIcon: Icon(Icons.edit),
-              label: 'Práctica',
+              label: tr('Práctica'),
             ),
             NavigationDestination(
               icon: Icon(Icons.shopping_bag_outlined),
               selectedIcon: Icon(Icons.shopping_bag),
-              label: 'Tienda',
+              label: tr('Tienda'),
             ),
             NavigationDestination(
               icon: Icon(Icons.person_outline),
               selectedIcon: Icon(Icons.person),
-              label: 'Perfil',
+              label: tr('Perfil'),
             ),
           ],
         ),

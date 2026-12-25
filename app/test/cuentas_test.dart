@@ -82,8 +82,7 @@ void main() {
     await tocar(tester, 'Crear mi cuenta');
     expect(find.textContaining('ya está registrado'), findsOneWidget);
 
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await volver(tester);
     await escribir(tester, ['ana2']);
     await tocar(tester, 'Continuar');
     await escribir(tester, ['123456']);

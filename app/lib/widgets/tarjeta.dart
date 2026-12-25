@@ -4,16 +4,12 @@ import '../tema.dart';
 
 /// Tarjeta del diseño: borde marino grueso y sombra plana. Si tiene alTocar, es un botón.
 class Tarjeta extends StatelessWidget {
-  const Tarjeta({
-    super.key,
-    required this.child,
-    this.color = Colores.tarjeta,
-    this.alTocar,
-    this.elegida,
-  });
+  const Tarjeta({super.key, required this.child, this.color, this.alTocar, this.elegida});
 
   final Widget child;
-  final Color color;
+
+  /// null = el color normal de las tarjetas.
+  final Color? color;
   final VoidCallback? alTocar;
 
   /// Solo para tarjetas que se eligen: true si es la elegida.
@@ -28,14 +24,14 @@ class Tarjeta extends StatelessWidget {
       child: DecoratedBox(
         decoration: BoxDecoration(
           borderRadius: borde,
-          boxShadow: const [BoxShadow(color: Colores.marino, offset: Offset(0, 4))],
+          boxShadow: [BoxShadow(color: Colores.tinta, offset: Offset(0, 4))],
         ),
         child: Material(
-          color: color,
+          color: color ?? Colores.tarjeta,
           shape: RoundedRectangleBorder(
             borderRadius: borde,
             side: BorderSide(
-              color: elegida == true ? Colores.azul : Colores.marino,
+              color: elegida == true ? Colores.azul : Colores.tinta,
               width: elegida == true ? 4 : 2,
             ),
           ),

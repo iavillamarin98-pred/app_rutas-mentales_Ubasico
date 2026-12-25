@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
 import '../widgets/fichas.dart';
@@ -48,7 +49,7 @@ class _PantallaDeEjercicioState extends State<PantallaDeEjercicio> {
             const SizedBox(height: 20),
             Carga(
               pedido: _ejercicio,
-              espera: 'Aristóteles busca un ejercicio para ti…',
+              espera: tr('Aristóteles busca un ejercicio para ti…'),
               reintentar: () => setState(() {
                 _ejercicio = _pedir();
               }),
@@ -57,7 +58,7 @@ class _PantallaDeEjercicioState extends State<PantallaDeEjercicio> {
                 ejercicio,
                 // Con otro ejercicio se empieza de cero: sin opciones probadas ni pistas.
                 key: ValueKey(ejercicio['id']),
-                seguir: 'Otro ejercicio',
+                seguir: tr('Otro ejercicio'),
                 alSeguir: _siguiente,
               ),
             ),

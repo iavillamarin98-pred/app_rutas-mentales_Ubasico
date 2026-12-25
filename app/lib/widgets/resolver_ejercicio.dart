@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../pantallas/chat.dart';
 import '../pantallas/reto.dart';
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import 'aristoteles.dart';
@@ -87,7 +88,7 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
 
   Future<void> _responder() => _hacer(() async {
     final respuesta = _elegida!;
-    final sinTiempo = widget.ejercicio['sin_tiempo'] == true;
+    final sinTiempo = widget.ejercicio['sin_tiempo'] == true || widget.sesion.ajustes.sinTiempo;
     try {
       final resultado = await widget.sesion.responder(
         widget.ejercicio['id'] as int,
@@ -158,9 +159,9 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
       padding: const EdgeInsets.only(bottom: 16),
       child: Tarjeta(
         color: acertada
-            ? Colores.verde
+            ? Colores.acierto
             : probada
-            ? Colores.coral
+            ? Colores.aviso
             : Colores.tarjeta,
         elegida: elegida,
         alTocar: probada || _resuelto || _ocupada ? null : () => setState(() => _elegida = opcion),
@@ -174,7 +175,7 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
             ),
             // Un ícono acompaña siempre al color, para quien no lo distingue.
             if (probada)
-              const Icon(Icons.replay, semanticLabel: 'Ya la probaste')
+              Icon(Icons.replay, semanticLabel: tr('Ya la probaste'))
             else if (elegida)
               const Icon(Icons.check_circle, size: 28),
           ],
@@ -195,24 +196,24 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
                 )
               : FilledButton(
                   onPressed: () => abrirReto(context, widget.sesion),
-                  child: const Text('Ir al reto'),
+                  child: Text(tr('Ir al reto')),
                 ),
         ),
         const SizedBox(height: 12),
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+        OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Volver'))),
       ];
     }
     final quedan = (widget.ejercicio['pistas_en_total'] as int) - _pistasUsadas;
     return [
       FilledButton(
         onPressed: _elegida == null || _ocupada ? null : _responder,
-        child: const Text('Responder'),
+        child: Text(tr('Responder')),
       ),
       if (quedan > 0) ...[
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: _ocupada ? null : _pedirPista,
-          child: Text(quedan == 1 ? 'Pista (queda 1)' : 'Pista (quedan $quedan)'),
+          child: Text(quedan == 1 ? tr('Pista (queda 1)') : tr('Pista (quedan {})', [quedan])),
         ),
       ],
       const SizedBox(height: 12),
@@ -224,7 +225,7 @@ class _ResolverEjercicioState extends State<ResolverEjercicio> {
                 PantallaDeChat(widget.sesion, ejercicioId: widget.ejercicio['id'] as int),
           ),
         ),
-        child: const Text('Preguntar a Aristóteles'),
+        child: Text(tr('Preguntar a Aristóteles')),
       ),
     ];
   }
@@ -241,7 +242,7 @@ class _Resultado extends StatelessWidget {
   Widget build(BuildContext context) {
     final datos = resultado;
     if (datos == null) {
-      return const Tarjeta(color: Colores.verde, child: Text('Ya resolviste este ejercicio.'));
+      return Tarjeta(color: Colores.acierto, child: Text(tr('Ya resolviste este ejercicio.')));
     }
     final correcto = datos['correcto'] == true;
     final cambio = datos['cambio_de_dracmas'] as int;
@@ -249,7 +250,7 @@ class _Resultado extends StatelessWidget {
     return Semantics(
       liveRegion: true,
       child: Tarjeta(
-        color: correcto ? Colores.verde : Colores.coral,
+        color: correcto ? Colores.acierto : Colores.aviso,
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -259,10 +260,10 @@ class _Resultado extends StatelessWidget {
               TextoConX('${datos['explicacion']}', estilo: Theme.of(context).textTheme.bodyLarge!),
             ],
             if (cambio != 0) ...[const SizedBox(height: 8), CambioDeDracmas(cambio)],
-            if (!correcto && cambio < 0) const Text('Si lo corriges, los recuperas.'),
+            if (!correcto && cambio < 0) Text(tr('Si lo corriges, los recuperas.')),
             if (correcto && racha >= 3) ...[
               const SizedBox(height: 8),
-              Text('¡Llevas $racha aciertos seguidos!'),
+              Text(tr('¡Llevas {} aciertos seguidos!', [racha])),
             ],
           ],
         ),

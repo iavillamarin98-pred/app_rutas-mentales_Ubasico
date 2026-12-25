@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../tema.dart';
 import 'tarjeta.dart';
 import 'trazos.dart';
@@ -16,6 +17,8 @@ class Cantidades extends StatelessWidget {
   @override
   Widget build(BuildContext context) => ExcludeSemantics(
     child: Tarjeta(
+      // Papel claro en todos los temas: los dibujos tienen borde oscuro.
+      color: Pinturas.blanco,
       child: switch (datos['tipo']) {
         'objetos' => _Grupos(datos['grupos'] as List),
         'balanza' => _Balanza(datos['izquierda'] as List, datos['derecha'] as List),
@@ -49,7 +52,10 @@ class _Grupos extends StatelessWidget {
       for (final (i, grupo) in grupos.indexed) ...[
         if (i > 0) const SizedBox(height: 14),
         if (grupo['quitar'] == true)
-          Text('Se quitan', style: Theme.of(context).textTheme.labelLarge),
+          Text(
+            tr('Se quitan'),
+            style: Theme.of(context).textTheme.labelLarge?.copyWith(color: Pinturas.marino),
+          ),
         Wrap(
           alignment: WrapAlignment.center,
           spacing: 6,
@@ -104,13 +110,13 @@ class _PintorDeBalanza extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final ancho = size.width;
     final plato = (ancho - 24) / 2;
-    pintarFigura(canvas, caja(ancho / 2 - 4, 16, 8, 38), Colores.lila, 2.5);
-    pintarFigura(canvas, caja(ancho / 2 - 32, 52, 64, 9, 4), Colores.lila, 2.5);
+    pintarFigura(canvas, caja(ancho / 2 - 4, 16, 8, 38), Pinturas.lila, 2.5);
+    pintarFigura(canvas, caja(ancho / 2 - 32, 52, 64, 9, 4), Pinturas.lila, 2.5);
     // Está en equilibrio: los dos platos van a la misma altura.
     canvas.drawLine(Offset(plato / 2, 18), Offset(ancho - plato / 2, 18), trazo(5));
     for (final x in [0.0, ancho - plato]) {
       canvas.drawLine(Offset(x + plato / 2, 8), Offset(x + plato / 2, 18), trazo(4));
-      pintarFigura(canvas, caja(x + 1, 1, plato - 2, 8, 4), Colores.amarillo, 2.5);
+      pintarFigura(canvas, caja(x + 1, 1, plato - 2, 8, 4), Pinturas.amarillo, 2.5);
     }
   }
 
@@ -133,16 +139,16 @@ class _PintorDePieza extends CustomPainter {
     const grueso = 5.0;
     switch (pieza) {
       case 'moneda':
-        pintarFigura(canvas, ovalo(50, 50, 84, 84), Colores.amarillo, grueso);
+        pintarFigura(canvas, ovalo(50, 50, 84, 84), Pinturas.amarillo, grueso);
         canvas.drawPath(ovalo(50, 50, 56, 56), trazo(3));
-        pintarFigura(canvas, estrella(const Offset(50, 51), 18), Colores.tarjeta, 3);
+        pintarFigura(canvas, estrella(const Offset(50, 51), 18), Pinturas.blanco, 3);
       case 'llave':
         const dorado = Color(0xFFF0C04F);
         pintarFigura(canvas, caja(44, 44, 12, 48, 3), dorado, grueso);
         pintarFigura(canvas, caja(54, 72, 20, 9, 2), dorado, grueso);
         pintarFigura(canvas, caja(54, 56, 14, 9, 2), dorado, grueso);
         pintarFigura(canvas, ovalo(50, 28, 44, 44), dorado, grueso);
-        pintarFigura(canvas, ovalo(50, 28, 16, 16), Colores.tarjeta, grueso);
+        pintarFigura(canvas, ovalo(50, 28, 16, 16), Pinturas.blanco, grueso);
       case 'concha':
         pintarFigura(
           canvas,
@@ -153,7 +159,7 @@ class _PintorDePieza extends CustomPainter {
             ..cubicTo(110, 52, 92, 10, 50, 12)
             ..cubicTo(8, 10, -10, 52, 34, 76)
             ..close(),
-          Colores.coral,
+          Pinturas.coral,
           grueso,
         );
         for (final x in [24.0, 50.0, 76.0]) {
@@ -179,7 +185,7 @@ class _PintorDePieza extends CustomPainter {
     }
     if (tachada) {
       canvas
-        ..drawLine(const Offset(8, 92), const Offset(92, 8), trazo(16)..color = Colores.tarjeta)
+        ..drawLine(const Offset(8, 92), const Offset(92, 8), trazo(16)..color = Pinturas.blanco)
         ..drawLine(const Offset(8, 92), const Offset(92, 8), trazo(8));
     }
   }
@@ -200,16 +206,16 @@ class _PintorDePieza extends CustomPainter {
     } else {
       // Tapa levantada y el interior a la vista.
       pintarFigura(canvas, poligono([(10, 42), (18, 6), (82, 6), (90, 42)]), madera, 4);
-      pintarFigura(canvas, ovalo(50, 42, 80, 16), Colores.amarillo, 4);
+      pintarFigura(canvas, ovalo(50, 42, 80, 16), Pinturas.amarillo, 4);
     }
     pintarFigura(canvas, caja(6, 42, 88, 48, 6), madera, 4);
-    pintarFigura(canvas, caja(26, 48, 48, 36, 8), Colores.tarjeta, 3);
+    pintarFigura(canvas, caja(26, 48, 48, 36, 8), Pinturas.blanco, 3);
     pintarTexto(
       canvas,
       contenido == null ? 'x' : '$contenido',
       Offset(50, contenido == null ? 63 : 66),
       30,
-      color: contenido == null ? Colores.azul : Colores.marino,
+      color: contenido == null ? Pinturas.azul : Pinturas.marino,
     );
   }
 
@@ -249,7 +255,7 @@ class _PintorDeEscala extends CustomPainter {
     }
 
     final y = altura(inicio);
-    pintarFigura(canvas, ovalo(x, y, 18, 18), Colores.amarillo, 3);
+    pintarFigura(canvas, ovalo(x, y, 18, 18), Pinturas.amarillo, 3);
     pintarTexto(canvas, '$inicio', Offset(x + 34, y), 22);
 
     // La flecha solo dice el sentido: siempre mide lo mismo.
@@ -258,14 +264,14 @@ class _PintorDeEscala extends CustomPainter {
     final centro = y.clamp(70.0, size.height - 70.0);
     final punta = centro + (sube ? -34 : 34);
     final cola = centro + (sube ? 34 : -34);
-    final azul = trazo(6)..color = Colores.azul;
+    final azul = trazo(6)..color = Pinturas.azul;
     canvas
       ..drawLine(Offset(flecha, cola), Offset(flecha, punta), azul)
       ..drawLine(Offset(flecha, punta), Offset(flecha - 12, punta + (sube ? 14 : -14)), azul)
       ..drawLine(Offset(flecha, punta), Offset(flecha + 12, punta + (sube ? 14 : -14)), azul);
     pintarTexto(
       canvas,
-      '${sube ? 'Sube' : 'Baja'} ${cambio.abs()} $medida',
+      tr(sube ? 'Sube {} {}' : 'Baja {} {}', [cambio.abs(), tr(medida)]),
       Offset(flecha, cola + (sube ? 18 : -18)),
       17,
     );

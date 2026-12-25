@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -56,10 +57,10 @@ class _PantallaDelRetoState extends State<PantallaDelReto> {
     if (resultado != null) return _pantallaDelResultado(resultado);
     // Aquí no va la ficha de dracmas: mostraría la respuesta.
     return PantallaDeFormulario(
-      titulo: 'Reto de dracmas',
-      instruccion: 'Si aciertas, ganas ${dracmas(premio)}. Si no, pierdes $premio.',
+      titulo: tr('Reto de dracmas'),
+      instruccion: tr('Si aciertas, ganas {}. Si no, pierdes {}.', [dracmas(premio), premio]),
       campos: [
-        const AristotelesDice('¿Cuántos dracmas son?'),
+        AristotelesDice(tr('¿Cuántos dracmas son?')),
         Tarjeta(
           color: Colores.amarillo,
           child: Text(
@@ -69,15 +70,15 @@ class _PantallaDelRetoState extends State<PantallaDelReto> {
           ),
         ),
         Campo(
-          nombre: 'Tu respuesta',
+          nombre: tr('Tu respuesta'),
           control: _numero,
           teclado: TextInputType.number,
           revisar: (texto) => RegExp(r'^\d{1,6}$').hasMatch(texto.trim())
               ? null
-              : 'Escribe solo el número. Ejemplo: 20',
+              : tr('Escribe solo el número. Ejemplo: 20'),
         ),
       ],
-      boton: 'Responder',
+      boton: tr('Responder'),
       alEnviar: _responder,
     );
   }
@@ -93,7 +94,7 @@ class _PantallaDelRetoState extends State<PantallaDelReto> {
             Semantics(
               liveRegion: true,
               child: Tarjeta(
-                color: resultado['correcto'] == true ? Colores.verde : Colores.coral,
+                color: resultado['correcto'] == true ? Colores.acierto : Colores.aviso,
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -107,7 +108,7 @@ class _PantallaDelRetoState extends State<PantallaDelReto> {
               ),
             ),
             const SizedBox(height: 24),
-            FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Seguir')),
+            FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Seguir'))),
           ],
         ),
       ),

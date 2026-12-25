@@ -54,7 +54,7 @@ class _Contenido extends StatelessWidget {
             decoration: BoxDecoration(
               color: color,
               borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: Colores.marino, width: 2),
+              border: Border.all(color: Colores.tinta, width: 2),
             ),
             // El símbolo es un dibujo: no crece con la letra del celular.
             child: Padding(
@@ -64,7 +64,11 @@ class _Contenido extends StatelessWidget {
                 child: Text(
                   simbolo,
                   textScaler: TextScaler.noScaling,
-                  style: const TextStyle(fontSize: 26, fontWeight: FontWeight.w800),
+                  style: const TextStyle(
+                    fontSize: 26,
+                    fontWeight: FontWeight.w800,
+                    color: Pinturas.marino,
+                  ),
                 ),
               ),
             ),

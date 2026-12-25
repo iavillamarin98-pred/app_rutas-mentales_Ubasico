@@ -1,12 +1,14 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/articulos.dart';
 import '../widgets/dibujo_companero.dart';
 import '../widgets/tarjeta.dart';
 import 'companero.dart';
+import 'configuracion.dart';
 import 'grado.dart';
 import 'menu.dart';
 
@@ -47,14 +49,14 @@ class Perfil extends StatelessWidget {
                 ),
               ),
               if (companero != null)
-                Text('Viajas con ${companero.nombre}', textAlign: TextAlign.center),
+                Text(tr('Viajas con {}', [companero.nombre]), textAlign: TextAlign.center),
             ],
           ),
         ),
         const SizedBox(height: 16),
         OutlinedButton(
           onPressed: () => alAbrir(PantallaDeCompanero(sesion)),
-          child: const Text('Cambiar compañero'),
+          child: Text(tr('Cambiar compañero')),
         ),
         const SizedBox(height: 12),
         OutlinedButton(
@@ -70,12 +72,18 @@ class Perfil extends StatelessWidget {
               ),
             ),
           ),
-          child: const Text('Cambiar mi grado'),
+          child: Text(tr('Cambiar mi grado')),
+        ),
+        const SizedBox(height: 12),
+        OutlinedButton.icon(
+          onPressed: () => alAbrir(PantallaDeConfiguracion(sesion)),
+          icon: const Icon(Icons.settings_outlined),
+          label: Text(tr('Configuración')),
         ),
         const SizedBox(height: 28),
-        Semantics(header: true, child: Text('Tus logros', style: letras.headlineMedium)),
+        Semantics(header: true, child: Text(tr('Tus logros'), style: letras.headlineMedium)),
         const SizedBox(height: 8),
-        const Text('Gana una medalla en cada isla. Resuelve ${Isla.paraMedalla} ejercicios.'),
+        Text(tr('Gana una medalla en cada isla. Resuelve {} ejercicios.', [Isla.paraMedalla])),
         const SizedBox(height: 16),
         conAvance(
           (avance) => Column(
@@ -86,7 +94,7 @@ class Perfil extends StatelessWidget {
           ),
         ),
         const SizedBox(height: 12),
-        TextButton(onPressed: sesion.salir, child: const Text('Cerrar sesión')),
+        TextButton(onPressed: sesion.salir, child: Text(tr('Cerrar sesión'))),
       ],
     );
   }
@@ -104,7 +112,7 @@ class _Logro extends StatelessWidget {
     final alPrimero = isla.alPrimerIntento;
     return MergeSemantics(
       child: Tarjeta(
-        color: ganada ? isla.color : Colores.tarjeta,
+        color: ganada ? Colores.deIsla(isla.color) : Colores.tarjeta,
         child: Row(
           children: [
             Icon(ganada ? Icons.emoji_events : Icons.emoji_events_outlined, size: 40),
@@ -116,10 +124,10 @@ class _Logro extends StatelessWidget {
                   Text(isla.nombre, style: Theme.of(context).textTheme.titleLarge),
                   Text(
                     ganada
-                        ? '¡Medalla ganada! $resueltos resueltos'
-                        : '$resueltos de ${Isla.paraMedalla} resueltos',
+                        ? tr('¡Medalla ganada! {} resueltos', [resueltos])
+                        : tr('{} de {} resueltos', [resueltos, Isla.paraMedalla]),
                   ),
-                  if (alPrimero > 0) Text('Al primer intento: $alPrimero'),
+                  if (alPrimero > 0) Text(tr('Al primer intento: {}', [alPrimero])),
                 ],
               ),
             ),

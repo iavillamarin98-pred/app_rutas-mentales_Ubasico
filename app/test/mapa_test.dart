@@ -216,8 +216,7 @@ void main() {
     await tocar(tester, 'Tienda');
     await tocar(tester, 'Perfil');
     await tocar(tester, 'Cambiar compañero');
-    await tester.pageBack();
-    await tester.pumpAndSettle();
+    await volver(tester);
     await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');
     await tocar(tester, 'Tengo un código');

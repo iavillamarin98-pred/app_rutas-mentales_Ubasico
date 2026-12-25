@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -37,7 +38,7 @@ class Mapa extends StatelessWidget {
               child: Semantics(
                 header: true,
                 child: Text(
-                  '¡Hola, ${sesion.cuenta['usuario']}!',
+                  tr('¡Hola, {}!', [sesion.cuenta['usuario']]),
                   style: Theme.of(context).textTheme.headlineMedium,
                 ),
               ),
@@ -51,8 +52,10 @@ class Mapa extends StatelessWidget {
             children: [
               AristotelesDice(
                 avance.siguiente == null
-                    ? 'Las islas de tu grado abren muy pronto. Puedes cambiar de grado en Perfil.'
-                    : '¿Qué misterio resolvemos hoy? Elige una isla.',
+                    ? tr(
+                        'Las islas de tu grado abren muy pronto. Puedes cambiar de grado en Perfil.',
+                      )
+                    : tr('¿Qué misterio resolvemos hoy? Elige una isla.'),
               ),
               const SizedBox(height: 16),
               _Ruta(avance),
@@ -83,8 +86,9 @@ class _Ruta extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Text(
-          'Tu ruta: ${avance.visitadas} de ${avance.islas.length} '
-          '${avance.islas.length == 1 ? 'isla visitada' : 'islas visitadas'}',
+          avance.islas.length == 1
+              ? tr('Tu ruta: {} de 1 isla visitada', [avance.visitadas])
+              : tr('Tu ruta: {} de {} islas visitadas', [avance.visitadas, avance.islas.length]),
           style: Theme.of(context).textTheme.labelLarge,
         ),
         const SizedBox(height: 10),
@@ -94,13 +98,13 @@ class _Ruta extends StatelessWidget {
             decoration: BoxDecoration(
               color: Colores.tarjeta,
               borderRadius: BorderRadius.circular(8),
-              border: Border.all(color: Colores.marino, width: 2),
+              border: Border.all(color: Colores.tinta, width: 2),
             ),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.centerLeft,
             child: FractionallySizedBox(
               widthFactor: avance.visitadas / avance.islas.length,
-              child: const ColoredBox(color: Colores.azul, child: SizedBox.expand()),
+              child: ColoredBox(color: Colores.azul, child: SizedBox.expand()),
             ),
           ),
         ),

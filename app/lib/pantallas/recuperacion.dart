@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/codigo.dart';
 import '../widgets/formulario.dart';
@@ -35,13 +36,13 @@ class _PantallaParaPedirCodigoState extends State<PantallaParaPedirCodigo> {
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: 'Recupera tu cuenta',
-    instruccion: 'Te enviaremos un código a tu correo.',
-    boton: 'Enviar código',
+    titulo: tr('Recupera tu cuenta'),
+    instruccion: tr('Te enviaremos un código a tu correo.'),
+    boton: tr('Enviar código'),
     alEnviar: _pedir,
     campos: [
       Campo(
-        nombre: 'Correo de tu cuenta',
+        nombre: tr('Correo de tu cuenta'),
         control: _correo,
         teclado: TextInputType.emailAddress,
         sugerencias: const [AutofillHints.email],
@@ -75,18 +76,19 @@ class _PantallaDeContrasenaNuevaState extends State<PantallaDeContrasenaNueva> {
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: 'Escribe el código',
+    titulo: tr('Escribe el código'),
     // No dice si el correo tiene cuenta: eso es privado.
-    instruccion:
-        'Si ${widget.correo} tiene una cuenta, recibirá un código de 6 números. '
-        'Si no lo ves, busca en Spam.',
-    boton: 'Guardar y entrar',
+    instruccion: tr(
+      'Si {} tiene una cuenta, recibirá un código de 6 números. Si no lo ves, busca en Spam.',
+      [widget.correo],
+    ),
+    boton: tr('Guardar y entrar'),
     alEnviar: () =>
         widget.sesion.cambiarContrasena(widget.correo, _codigo.text.trim(), _contrasena.text),
     extra: BotonDeReenvio(() => widget.sesion.api.pedirCodigo(widget.correo)),
     campos: [
       CampoDeCodigo(_codigo),
-      CampoDeContrasena(control: _contrasena, nombre: 'Contraseña nueva', nueva: true),
+      CampoDeContrasena(control: _contrasena, nombre: tr('Contraseña nueva'), nueva: true),
     ],
   );
 }

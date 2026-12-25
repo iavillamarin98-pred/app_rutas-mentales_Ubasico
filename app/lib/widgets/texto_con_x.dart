@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../tema.dart';
 
 /// Texto que pinta la variable x siempre de azul, para reconocerla de un vistazo.
@@ -17,18 +18,25 @@ class TextoConX extends StatelessWidget {
   static final _exponente = RegExp(r'\^(\d)');
 
   static const _elevados = '⁰¹²³⁴⁵⁶⁷⁸⁹';
-  static const _enPalabras = {'2': 'al cuadrado', '3': 'al cubo'};
 
   static String _paraVer(String formula) =>
       formula.replaceAllMapped(_exponente, (e) => _elevados[int.parse(e[1]!)]).replaceAll('-', '−');
 
   /// Para el lector de pantalla: "x al cuadrado menos 9".
   static String _paraOir(String formula) => formula
-      .replaceAllMapped(_exponente, (e) => ' ${_enPalabras[e[1]] ?? 'a la ${e[1]}'}')
-      .replaceAll('(', ' abre paréntesis ')
-      .replaceAll(')', ' cierra paréntesis ')
-      .replaceAll('+', ' más ')
-      .replaceAll('-', ' menos ')
+      .replaceAllMapped(
+        _exponente,
+        (e) =>
+            ' ${switch (e[1]) {
+              '2' => tr('al cuadrado'),
+              '3' => tr('al cubo'),
+              final numero => tr('a la {}', [numero]),
+            }}',
+      )
+      .replaceAll('(', ' ${tr('abre paréntesis')} ')
+      .replaceAll(')', ' ${tr('cierra paréntesis')} ')
+      .replaceAll('+', ' ${tr('más')} ')
+      .replaceAll('-', ' ${tr('menos')} ')
       .replaceAll(RegExp(' +'), ' ')
       .trim();
 
@@ -42,7 +50,7 @@ class TextoConX extends StatelessWidget {
       partes
         ..add(TextSpan(text: visible.substring(desde, x.start)))
         ..add(
-          const TextSpan(
+          TextSpan(
             text: 'x',
             style: TextStyle(color: Colores.azul, fontWeight: FontWeight.w800),
           ),

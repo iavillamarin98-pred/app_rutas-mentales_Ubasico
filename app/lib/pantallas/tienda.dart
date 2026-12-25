@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -55,11 +56,11 @@ class _TiendaState extends State<Tienda> {
     final acepta = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('¿Comprar ${articulo['nombre']}?'),
-        content: Text('Cuesta ${dracmas(articulo['precio'] as int)}.'),
+        title: Text(tr('¿Comprar {}?', [articulo['nombre']])),
+        content: Text(tr('Cuesta {}.', [dracmas(articulo['precio'] as int)])),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Sí')),
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('No')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Sí'))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('No'))),
         ],
       ),
     );
@@ -76,7 +77,7 @@ class _TiendaState extends State<Tienda> {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text('Tienda', style: letras.headlineMedium)),
+        Semantics(header: true, child: Text(tr('Tienda'), style: letras.headlineMedium)),
         const SizedBox(height: 20),
         Carga(
           pedido: _articulos,
@@ -88,8 +89,8 @@ class _TiendaState extends State<Tienda> {
               children: [
                 AristotelesDice(
                   widget.sesion.reto == null
-                      ? 'Usa tus dracmas para equipar tu viaje.'
-                      : 'Primero resuelve tu reto de dracmas. Después podrás comprar.',
+                      ? tr('Usa tus dracmas para equipar tu viaje.')
+                      : tr('Primero resuelve tu reto de dracmas. Después podrás comprar.'),
                 ),
                 for (final tipo in TipoDeArticulo.values) ..._seccion(tipo, articulos),
               ],
@@ -111,7 +112,7 @@ class _TiendaState extends State<Tienda> {
       const SizedBox(height: 24),
       Semantics(
         header: true,
-        child: Text(tipo.nombre, style: Theme.of(context).textTheme.titleLarge),
+        child: Text(tr(tipo.nombre), style: Theme.of(context).textTheme.titleLarge),
       ),
       const SizedBox(height: 12),
       for (final fila in deEsteTipo) ...[_tarjeta(fila), const SizedBox(height: 16)],
@@ -148,9 +149,9 @@ class _TiendaState extends State<Tienda> {
                     Text('${fila['nombre']}', style: letras.titleLarge),
                     Text(
                       puesto
-                          ? 'Lo estás usando'
+                          ? tr('Lo estás usando')
                           : esMio
-                          ? 'Ya es tuyo'
+                          ? tr('Ya es tuyo')
                           : dracmas(precio),
                     ),
                   ],
@@ -165,14 +166,14 @@ class _TiendaState extends State<Tienda> {
               onPressed: _ocupada
                   ? null
                   : () => _hacer(id, () => sesion.usar(articulo.tipo.name, puesto ? null : id)),
-              child: Text(puesto ? 'Dejar de usar' : 'Usar'),
+              child: Text(puesto ? tr('Dejar de usar') : tr('Usar')),
             )
           else if (!hayReto && faltan > 0)
-            Text('Te faltan ${dracmas(faltan)}.', style: letras.labelLarge)
+            Text(tr('Te faltan {}.', [dracmas(faltan)]), style: letras.labelLarge)
           else
             FilledButton(
               onPressed: _ocupada || hayReto ? null : () => _comprar(fila),
-              child: const Text('Comprar'),
+              child: Text(tr('Comprar')),
             ),
         ],
       ),

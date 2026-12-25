@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -35,10 +36,10 @@ class _PantallaDeAventurasState extends State<PantallaDeAventuras> {
           children: [
             Semantics(
               header: true,
-              child: Text('Aventura', style: Theme.of(context).textTheme.headlineMedium),
+              child: Text(tr('Aventura'), style: Theme.of(context).textTheme.headlineMedium),
             ),
             const SizedBox(height: 16),
-            const AristotelesDice('Elige una isla y vive una historia.'),
+            AristotelesDice(tr('Elige una isla y vive una historia.')),
             const SizedBox(height: 20),
             Carga(
               pedido: _avance,
@@ -112,7 +113,7 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
             const SizedBox(height: 20),
             Carga(
               pedido: _historia,
-              espera: 'Aristóteles prepara la historia…',
+              espera: tr('Aristóteles prepara la historia…'),
               reintentar: () => setState(() {
                 _historia = widget.sesion.api.pedirHistoria(widget.isla.tema);
               }),
@@ -146,9 +147,9 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
         EscenaDeHistoria(dibujo, cuenta: widget.sesion.cuenta),
         const SizedBox(height: 16),
         if (actual == null) ...[
-          const AristotelesDice('¡Terminaste la historia! Gracias por ayudarme.'),
+          AristotelesDice(tr('¡Terminaste la historia! Gracias por ayudarme.')),
           const SizedBox(height: 20),
-          FilledButton(onPressed: () => Navigator.pop(context), child: const Text('Volver')),
+          FilledButton(onPressed: () => Navigator.pop(context), child: Text(tr('Volver'))),
         ] else ...[
           Text('${escena['titulo']}', style: letras.titleLarge),
           const SizedBox(height: 8),
@@ -160,7 +161,7 @@ class _PantallaDeHistoriaState extends State<PantallaDeHistoria> {
             widget.sesion,
             escena['ejercicio'] as Map<String, dynamic>,
             key: ValueKey(escena['ejercicio']['id']),
-            seguir: actual == escenas.length ? 'Ver el final' : 'Seguir la historia',
+            seguir: actual == escenas.length ? tr('Ver el final') : tr('Seguir la historia'),
             alSeguir: () => _seguir(historia['id'] as int),
           ),
         ],
@@ -184,7 +185,7 @@ class _Progreso extends StatelessWidget {
     crossAxisAlignment: WrapCrossAlignment.center,
     children: [
       Text(
-        actual == null ? 'Fin de la historia' : 'Escena $actual de $total',
+        actual == null ? tr('Fin de la historia') : tr('Escena {} de {}', [actual, total]),
         style: Theme.of(context).textTheme.labelLarge,
       ),
       ExcludeSemantics(
@@ -197,9 +198,9 @@ class _Progreso extends StatelessWidget {
                 height: 18,
                 margin: const EdgeInsets.only(right: 6),
                 decoration: BoxDecoration(
-                  color: i < resueltas ? Colores.verde : Colores.tarjeta,
+                  color: i < resueltas ? Colores.acierto : Colores.tarjeta,
                   shape: BoxShape.circle,
-                  border: Border.all(color: Colores.marino, width: 2),
+                  border: Border.all(color: Colores.tinta, width: 2),
                 ),
               ),
           ],

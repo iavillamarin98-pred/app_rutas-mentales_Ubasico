@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/codigo.dart';
 import '../widgets/formulario.dart';
@@ -55,22 +56,22 @@ class _PantallaDeRegistroState extends State<PantallaDeRegistro> {
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: 'Crea tu cuenta',
-    instruccion: 'Llena estos tres datos.',
-    boton: 'Continuar',
+    titulo: tr('Crea tu cuenta'),
+    instruccion: tr('Llena estos tres datos.'),
+    boton: tr('Continuar'),
     alEnviar: _continuar,
     campos: [
       Campo(
-        nombre: 'Apodo',
+        nombre: tr('Apodo'),
         control: _apodo,
-        ayuda: 'Los demás verán este nombre. No uses tu nombre completo.',
+        ayuda: tr('Los demás verán este nombre. No uses tu nombre completo.'),
         sugerencias: const [AutofillHints.newUsername],
         revisar: revisarApodo,
       ),
       Campo(
-        nombre: 'Correo de Gmail',
+        nombre: tr('Correo de Gmail'),
         control: _correo,
-        ayuda: 'Es privado. Te enviaremos un código.',
+        ayuda: tr('Es privado. Te enviaremos un código.'),
         teclado: TextInputType.emailAddress,
         sugerencias: const [AutofillHints.email],
         revisar: revisarCorreo,
@@ -112,11 +113,11 @@ class _PantallaParaConfirmarCorreoState extends State<PantallaParaConfirmarCorre
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: 'Revisa tu correo',
-    instruccion:
-        'Enviamos un código de 6 números a ${widget.correo}. '
-        'Si no lo ves, busca en Spam.',
-    boton: 'Crear mi cuenta',
+    titulo: tr('Revisa tu correo'),
+    instruccion: tr('Enviamos un código de 6 números a {}. Si no lo ves, busca en Spam.', [
+      widget.correo,
+    ]),
+    boton: tr('Crear mi cuenta'),
     alEnviar: () => widget.sesion.registrar(
       apodo: widget.apodo,
       correo: widget.correo,

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
 import '../widgets/formulario.dart';
@@ -39,11 +40,11 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
     final confirma = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: Text('¿Salir de ${curso['curso']}?'),
-        content: const Text('No pierdes tu progreso. En ese curso ya no te verán.'),
+        title: Text(tr('¿Salir de {}?', [curso['curso']])),
+        content: Text(tr('No pierdes tu progreso. En ese curso ya no te verán.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Salir')),
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('Quedarme')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Salir'))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('Quedarme'))),
         ],
       ),
     );
@@ -68,7 +69,7 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Semantics(header: true, child: Text('Mis cursos', style: letras.headlineMedium)),
+              Semantics(header: true, child: Text(tr('Mis cursos'), style: letras.headlineMedium)),
               const SizedBox(height: 16),
               Carga(
                 pedido: _cursos,
@@ -77,7 +78,7 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
                     if (cursos.isEmpty)
-                      const Text('No estás en un curso. Puedes practicar por tu cuenta.'),
+                      Text(tr('No estás en un curso. Puedes practicar por tu cuenta.')),
                     for (final curso in cursos)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
@@ -86,7 +87,11 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
                               Text('${curso['curso']}', style: letras.titleLarge),
-                              Text(curso['tipo'] == 'abierto' ? 'Curso abierto' : 'Con tu tutor'),
+                              Text(
+                                curso['tipo'] == 'abierto'
+                                    ? tr('Curso abierto')
+                                    : tr('Con tu tutor'),
+                              ),
                               const SizedBox(height: 12),
                               FilledButton(
                                 onPressed: () => Navigator.push(
@@ -98,11 +103,11 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
                                     ),
                                   ),
                                 ),
-                                child: const Text('Practicar'),
+                                child: Text(tr('Practicar')),
                               ),
                               TextButton(
                                 onPressed: () => _salir(curso as Map<String, dynamic>),
-                                child: const Text('Salir del curso'),
+                                child: Text(tr('Salir del curso')),
                               ),
                             ],
                           ),
@@ -113,7 +118,7 @@ class _PantallaDeCursosState extends State<PantallaDeCursos> {
               ),
               const SizedBox(height: 16),
               if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
-              FilledButton(onPressed: _escribirCodigo, child: const Text('Tengo un código')),
+              FilledButton(onPressed: _escribirCodigo, child: Text(tr('Tengo un código'))),
             ],
           ),
         ),
@@ -153,7 +158,7 @@ class _PantallaDeTemasDelCursoState extends State<PantallaDeTemasDelCurso> {
               ),
             ),
             const SizedBox(height: 8),
-            const Text('Elige una isla para practicar en este curso.'),
+            Text(tr('Elige una isla para practicar en este curso.')),
             const SizedBox(height: 16),
             Carga(
               pedido: _avance,
@@ -221,18 +226,18 @@ class _PantallaDeCodigoDeCursoState extends State<PantallaDeCodigoDeCurso> {
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: 'Entra a un curso',
-    instruccion: 'Escribe el código que te dio tu tutor.',
-    boton: 'Buscar curso',
+    titulo: tr('Entra a un curso'),
+    instruccion: tr('Escribe el código que te dio tu tutor.'),
+    boton: tr('Buscar curso'),
     alEnviar: _buscar,
     campos: [
       Campo(
-        nombre: 'Código del curso',
+        nombre: tr('Código del curso'),
         control: _codigo,
-        ayuda: 'Tiene 6 letras y números.',
+        ayuda: tr('Tiene 6 letras y números.'),
         revisar: (texto) => RegExp(r'^[A-Z0-9]{6}$').hasMatch(_limpiar(texto))
             ? null
-            : 'El código tiene 6 letras y números.',
+            : tr('El código tiene 6 letras y números.'),
       ),
     ],
   );
@@ -249,15 +254,15 @@ class PantallaDePermiso extends StatelessWidget {
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
     titulo: '${invitacion['curso']}',
-    instruccion: 'Si entras, tu tutor (${invitacion['rol_del_tutor']}) podrá ver:',
-    boton: 'Acepto y entro',
+    instruccion: tr('Si entras, tu tutor ({}) podrá ver:', [invitacion['rol_del_tutor']]),
+    boton: tr('Acepto y entro'),
     alEnviar: () async {
       await sesion.api.unirseACurso(codigo);
       if (context.mounted) Navigator.pop(context, true);
     },
     extra: OutlinedButton(
       onPressed: () => Navigator.pop(context, false),
-      child: const Text('No, gracias'),
+      child: Text(tr('No, gracias')),
     ),
     campos: [
       Tarjeta(
@@ -277,7 +282,7 @@ class PantallaDePermiso extends StatelessWidget {
           ],
         ),
       ),
-      const Text('No verá tu correo ni tu contraseña. Puedes salir del curso cuando quieras.'),
+      Text(tr('No verá tu correo ni tu contraseña. Puedes salir del curso cuando quieras.')),
     ],
   );
 }

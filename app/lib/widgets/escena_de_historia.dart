@@ -24,7 +24,7 @@ class EscenaDeHistoria extends StatelessWidget {
       position: DecorationPosition.foreground,
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Colores.marino, width: 2),
+        border: Border.all(color: Colores.tinta, width: 2),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(18),
@@ -85,7 +85,7 @@ class _PintorDeEscena extends CustomPainter {
     if (noche) {
       canvas.drawRect(
         const Rect.fromLTWH(0, 0, 150, 100),
-        Paint()..color = Colores.marino.withValues(alpha: 0.22),
+        Paint()..color = Pinturas.marino.withValues(alpha: 0.22),
       );
     }
 
@@ -121,12 +121,12 @@ class _PintorDeEscena extends CustomPainter {
     final (cielo, astro) = switch (dibujo['momento']) {
       'noche' => (const Color(0xFF7F86C4), const Color(0xFFFFF6D6)),
       'atardecer' => (const Color(0xFFF8D3B0), const Color(0xFFF2A65A)),
-      _ => (const Color(0xFFCDE8F7), Colores.amarillo),
+      _ => (const Color(0xFFCDE8F7), Pinturas.amarillo),
     };
     canvas.drawRect(const Rect.fromLTWH(0, 0, 150, 100), Paint()..color = cielo);
     if (dibujo['momento'] == 'noche') {
       for (final (x, y) in [(12.0, 12.0), (52.0, 8.0), (96.0, 20.0), (142.0, 34.0)]) {
-        canvas.drawPath(estrella(Offset(x, y), 3), Paint()..color = Colores.amarillo);
+        canvas.drawPath(estrella(Offset(x, y), 3), Paint()..color = Pinturas.amarillo);
       }
     }
     // Al atardecer, el sol está más bajo.
@@ -144,7 +144,7 @@ class _PintorDeEscena extends CustomPainter {
       ..drawLine(Offset(0, desde), Offset(150, desde), trazo(1.2));
 
     void olas(List<(double, double)> lugares) {
-      final espuma = trazo(1.6)..color = Colores.tarjeta;
+      final espuma = trazo(1.6)..color = Pinturas.blanco;
       for (final (x, y) in lugares) {
         canvas.drawLine(Offset(x, y), Offset(x + 10, y), espuma);
       }
@@ -174,11 +174,11 @@ class _PintorDeEscena extends CustomPainter {
         }
         franja(62, _pasto);
       case 'montana':
-        pintarFigura(canvas, poligono([(-10, 66), (38, 12), (86, 66)]), Colores.lila, 1.2);
+        pintarFigura(canvas, poligono([(-10, 66), (38, 12), (86, 66)]), Pinturas.lila, 1.2);
         pintarFigura(
           canvas,
           poligono([(28, 23), (38, 12), (48, 23), (42, 27), (37, 23), (32, 27)]),
-          Colores.tarjeta,
+          Pinturas.blanco,
           1.2,
         );
         pintarFigura(
@@ -224,23 +224,23 @@ class _PintorDeEscena extends CustomPainter {
           );
         }
       case 'faro':
-        pintarFigura(canvas, poligono([(34, 100), (40, 34), (60, 34), (66, 100)]), Colores.tarjeta);
+        pintarFigura(canvas, poligono([(34, 100), (40, 34), (60, 34), (66, 100)]), Pinturas.blanco);
         pintarFigura(
           canvas,
           poligono([(37, 72), (39, 52), (61, 52), (63, 72)]),
           const Color(0xFFE0664F),
         );
-        pintarFigura(canvas, caja(38, 18, 24, 16), Colores.amarillo);
+        pintarFigura(canvas, caja(38, 18, 24, 16), Pinturas.amarillo);
         pintarFigura(canvas, poligono([(34, 18), (50, 4), (66, 18)]), const Color(0xFFE0664F));
     }
   }
 
   void _templo(Canvas canvas) {
     for (var x = 16.0; x <= 76; x += 20) {
-      pintarFigura(canvas, caja(x, 40, 9, 44), Colores.tarjeta, 2);
+      pintarFigura(canvas, caja(x, 40, 9, 44), Pinturas.blanco, 2);
     }
-    pintarFigura(canvas, poligono([(6, 40), (50, 14), (94, 40)]), Colores.coral, 2);
-    pintarFigura(canvas, caja(8, 84, 84, 8), Colores.tarjeta, 2);
+    pintarFigura(canvas, poligono([(6, 40), (50, 14), (94, 40)]), Pinturas.coral, 2);
+    pintarFigura(canvas, caja(8, 84, 84, 8), Pinturas.blanco, 2);
   }
 
   void _arbol(Canvas canvas, Color copa) {
@@ -256,7 +256,7 @@ class _PintorDeEscena extends CustomPainter {
       ..cubicTo(30, 16, 70, 16, 72, 42)
       ..cubicTo(102, 36, 104, 70, 80, 70)
       ..close(),
-    Colores.tarjeta,
+    Pinturas.blanco,
   );
 
   void _gaviota(Canvas canvas) => canvas.drawPath(
@@ -320,7 +320,7 @@ class _PintorDeEscena extends CustomPainter {
 
   void _ojos(Canvas canvas) {
     for (final x in [41.0, 59.0]) {
-      canvas.drawCircle(Offset(x, 38), 3, Paint()..color = Colores.marino);
+      canvas.drawCircle(Offset(x, 38), 3, Paint()..color = Pinturas.marino);
     }
   }
 

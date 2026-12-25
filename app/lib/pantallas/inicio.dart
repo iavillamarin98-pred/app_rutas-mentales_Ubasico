@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import 'companero.dart';
+import 'configuracion.dart';
 import 'menu.dart';
 
 /// Decide qué ve cada persona al entrar.
@@ -32,11 +34,16 @@ class _InicioDelTutor extends StatelessWidget {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Text('¡Hola!', style: Theme.of(context).textTheme.headlineMedium),
+            Text(tr('¡Hola!'), style: Theme.of(context).textTheme.headlineMedium),
             const SizedBox(height: 12),
-            const Text('Muy pronto verás aquí el panel del tutor.'),
+            Text(tr('Muy pronto verás aquí el panel del tutor.')),
             const SizedBox(height: 24),
-            OutlinedButton(onPressed: sesion.salir, child: const Text('Cerrar sesión')),
+            OutlinedButton(
+              onPressed: () => abrirConfiguracion(context, sesion),
+              child: Text(tr('Configuración')),
+            ),
+            const SizedBox(height: 12),
+            OutlinedButton(onPressed: sesion.salir, child: Text(tr('Cerrar sesión'))),
           ],
         ),
       ),

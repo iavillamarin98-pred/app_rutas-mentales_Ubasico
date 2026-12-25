@@ -19,6 +19,12 @@ class AlmacenDeMentira implements Almacen {
   Future<void> guardar(String nuevo) async => token = nuevo;
   @override
   Future<void> borrar() async => token = null;
+
+  String? ajustes;
+  @override
+  Future<String?> leerAjustes() async => ajustes;
+  @override
+  Future<void> guardarAjustes(String texto) async => ajustes = texto;
 }
 
 http.Response responder(int codigo, Object cuerpo) =>
@@ -79,6 +85,12 @@ Future<void> abrir(
 Future<void> tocar(WidgetTester tester, String texto) async {
   await tester.ensureVisible(find.text(texto));
   await tester.tap(find.text(texto));
+  await tester.pumpAndSettle();
+}
+
+/// La flecha de arriba. Su nombre cambia con el idioma, así que se busca por tipo.
+Future<void> volver(WidgetTester tester) async {
+  await tester.tap(find.byType(BackButton));
   await tester.pumpAndSettle();
 }
 

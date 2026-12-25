@@ -3,6 +3,7 @@ import 'dart:math';
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../tema.dart';
 import 'articulos.dart';
 import 'tarjeta.dart';
@@ -23,9 +24,9 @@ class RutaDeIslas extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: const Color(0xFFA9D3EE),
+        color: Colores.mar,
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: Colores.marino, width: 2),
+        border: Border.all(color: Colores.tinta, width: 2),
       ),
       child: Column(
         children: [
@@ -34,7 +35,7 @@ class RutaDeIslas extends StatelessWidget {
               simbolo: isla.simbolo,
               color: isla.abierta ? isla.color : const Color(0xFFDDD6C8),
               nombre: isla.nombre,
-              detalle: isla.abierta ? _resueltos(isla.resueltos) : 'Muy pronto',
+              detalle: isla.abierta ? _resueltos(isla.resueltos) : tr('Muy pronto'),
               alaIzquierda: i.isEven,
               primera: i == 0,
               ultima: i == avance.islas.length - 1,
@@ -49,9 +50,9 @@ class RutaDeIslas extends StatelessWidget {
   }
 
   static String _resueltos(int cuantos) => switch (cuantos) {
-    0 => 'Aún no empiezas',
-    1 => '1 ejercicio resuelto',
-    _ => '$cuantos ejercicios resueltos',
+    0 => tr('Aún no empiezas'),
+    1 => tr('1 ejercicio resuelto'),
+    _ => tr('{} ejercicios resueltos', [cuantos]),
   };
 }
 
@@ -103,7 +104,7 @@ class _Parada extends StatelessWidget {
       child: MergeSemantics(
         child: Tarjeta(
           color: alTocar == null
-              ? const Color(0xFFEDE8DC)
+              ? Colores.apagado
               : aqui
               ? Colores.amarillo
               : Colores.tarjeta,
@@ -111,10 +112,10 @@ class _Parada extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              if (aqui) Text('Sigue aquí', style: letras.labelLarge),
+              if (aqui) Text(tr('Sigue aquí'), style: letras.labelLarge),
               Text(nombre, style: letras.titleLarge),
               Text(detalle, style: letras.bodyMedium),
-              if (medalla) const Text('Medalla ganada'),
+              if (medalla) Text(tr('Medalla ganada')),
             ],
           ),
         ),
@@ -158,7 +159,7 @@ class _PintorDeRuta extends CustomPainter {
         ..quadraticBezierTo(isla.dx, size.height, size.width / 2, size.height);
     }
     final trazo = Paint()
-      ..color = Colores.marino
+      ..color = Pinturas.marino
       ..style = PaintingStyle.stroke
       ..strokeWidth = 4
       ..strokeCap = StrokeCap.round;
@@ -195,7 +196,7 @@ class _PintorDeIsla extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final linea = Paint()
-      ..color = Colores.marino
+      ..color = Pinturas.marino
       ..style = PaintingStyle.stroke
       ..strokeWidth = 2.5
       ..strokeJoin = StrokeJoin.round
@@ -239,7 +240,7 @@ class _PintorDeIsla extends CustomPainter {
           fontFamily: 'Lexend',
           fontSize: 30,
           fontWeight: FontWeight.w800,
-          color: Colores.marino,
+          color: Pinturas.marino,
         ),
       ),
       textDirection: TextDirection.ltr,
@@ -267,7 +268,7 @@ class _PintorDeIsla extends CustomPainter {
     if (medalla) {
       figura(
         Path()..addOval(Rect.fromCircle(center: const Offset(18, 18), radius: 14)),
-        Colores.amarillo,
+        Pinturas.amarillo,
       );
       canvas.drawPath(
         Path()

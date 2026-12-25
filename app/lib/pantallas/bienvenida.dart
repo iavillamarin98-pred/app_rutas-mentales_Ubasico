@@ -1,9 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/escena_barco.dart';
-import 'ingreso.dart';
+import 'configuracion.dart';
 import 'grado.dart';
+import 'ingreso.dart';
 import 'registro.dart';
 
 class PantallaDeBienvenida extends StatelessWidget {
@@ -33,7 +35,7 @@ class PantallaDeBienvenida extends StatelessWidget {
               const SizedBox(height: 20),
               const EscenaBarco(),
               const SizedBox(height: 20),
-              const Text('Cada isla guarda un misterio. ¿Me ayudas a resolverlo?'),
+              Text(tr('Cada isla guarda un misterio. ¿Me ayudas a resolverlo?')),
               const SizedBox(height: 24),
               FilledButton(
                 onPressed: () => abrir(
@@ -47,12 +49,18 @@ class PantallaDeBienvenida extends StatelessWidget {
                     ),
                   ),
                 ),
-                child: const Text('Empezar'),
+                child: Text(tr('Empezar')),
               ),
               const SizedBox(height: 12),
               OutlinedButton(
                 onPressed: () => abrir(PantallaDeIngreso(sesion)),
-                child: const Text('Ya tengo cuenta'),
+                child: Text(tr('Ya tengo cuenta')),
+              ),
+              const SizedBox(height: 12),
+              TextButton.icon(
+                onPressed: () => abrirConfiguracion(context, sesion),
+                icon: const Icon(Icons.settings_outlined),
+                label: Text(tr('Configuración')),
               ),
             ],
           ),

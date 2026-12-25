@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import 'formulario.dart';
 
 /// Muestra datos del backend, y mientras tanto un mensaje de espera.
@@ -11,12 +12,14 @@ class Carga<T> extends StatelessWidget {
     required this.pedido,
     required this.reintentar,
     required this.mostrar,
-    this.espera = 'Un momento…',
+    this.espera,
   });
 
   final Future<T> pedido;
   final VoidCallback reintentar;
-  final String espera;
+
+  /// Lo que se lee mientras llega. null = "Un momento…".
+  final String? espera;
   final Widget Function(T datos) mostrar;
 
   @override
@@ -24,16 +27,19 @@ class Carga<T> extends StatelessWidget {
     future: pedido,
     builder: (context, estado) {
       if (estado.connectionState != ConnectionState.done) {
-        return Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(espera));
+        return Padding(
+          padding: const EdgeInsets.symmetric(vertical: 24),
+          child: Text(espera ?? tr('Un momento…')),
+        );
       }
       if (estado.hasError) {
         final error = estado.error;
         return Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Aviso(error is ErrorDeApi ? error.mensaje : 'Algo falló. Vuelve a probar.'),
+            Aviso(error is ErrorDeApi ? error.mensaje : tr('Algo falló. Vuelve a probar.')),
             const SizedBox(height: 12),
-            OutlinedButton(onPressed: reintentar, child: const Text('Volver a probar')),
+            OutlinedButton(onPressed: reintentar, child: Text(tr('Volver a probar'))),
           ],
         );
       }

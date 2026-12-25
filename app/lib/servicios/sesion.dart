@@ -1,18 +1,23 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
+import 'ajustes.dart';
 import 'api.dart';
 
-/// Lugar donde el celular recuerda el pase de sesión.
+/// Lugar donde el celular recuerda el pase de sesión y la configuración.
 abstract interface class Almacen {
   Future<String?> leer();
   Future<void> guardar(String token);
   Future<void> borrar();
+
+  Future<String?> leerAjustes();
+  Future<void> guardarAjustes(String texto);
 }
 
 /// Lo guarda cifrado con las herramientas del propio celular.
 class AlmacenSeguro implements Almacen {
   static const _llave = 'token';
+  static const _llaveDeAjustes = 'ajustes';
   final _guardado = const FlutterSecureStorage();
 
   @override
@@ -23,6 +28,12 @@ class AlmacenSeguro implements Almacen {
 
   @override
   Future<void> borrar() => _guardado.delete(key: _llave);
+
+  @override
+  Future<String?> leerAjustes() => _guardado.read(key: _llaveDeAjustes);
+
+  @override
+  Future<void> guardarAjustes(String texto) => _guardado.write(key: _llaveDeAjustes, value: texto);
 }
 
 enum Estado { cargando, sinConexion, fuera, dentro }
@@ -37,6 +48,9 @@ class Sesion extends ChangeNotifier {
   final Api api;
   final Almacen _almacen;
 
+  /// Idioma, colores y letra que eligió la persona.
+  late final ajustes = Ajustes(_almacen.guardarAjustes);
+
   Estado estado = Estado.cargando;
 
   /// Lo que responde GET /yo: usuario, tipo, dracmas, racha...
@@ -45,6 +59,27 @@ class Sesion extends ChangeNotifier {
   /// Reto de dracmas sin responder: {id, cuenta, premio}. Mientras exista, las pantallas
   /// no muestran el total de dracmas, porque es la respuesta.
   Map<String, dynamic>? reto;
+
+  Future<void> leerAjustes() async {
+    try {
+      ajustes.leer(await _almacen.leerAjustes());
+    } on Exception {
+      // Si el celular no puede leerlos, la app abre con lo normal.
+    }
+  }
+
+  /// Guarda la configuración en la cuenta. Sin internet queda pendiente para la próxima vez.
+  Future<void> enviarAjustes() async {
+    if (cuenta['tipo'] != 'estudiante') return;
+    final enviados = ajustes.valores;
+    try {
+      final perfil = await api.cambiarConfiguracion(enviados);
+      cuenta = {...cuenta, ...perfil};
+      if (mapEquals(enviados, ajustes.valores)) ajustes.enviados();
+    } on ErrorDeApi {
+      // En este celular ya se ve el cambio: no hace falta avisar.
+    }
+  }
 
   /// Al abrir la app: si había una sesión guardada, entra sin pedir la contraseña.
   Future<void> recuperar() async {
@@ -156,6 +191,14 @@ class Sesion extends ChangeNotifier {
     // Un tutor no tiene retos.
     reto = nueva['tipo'] == 'estudiante' ? await api.retoPendiente() : null;
     cuenta = nueva;
+    if (nueva['tipo'] != 'estudiante') return;
+    final guardados = nueva['configuracion'] as Map<String, dynamic>? ?? const {};
+    if (ajustes.pendiente || (guardados.isEmpty && ajustes.valores.isNotEmpty)) {
+      // Lo último que se eligió en este celular.
+      await enviarAjustes();
+    } else if (!mapEquals(guardados, ajustes.valores)) {
+      ajustes.traerDeLaCuenta(guardados);
+    }
   }
 
   Future<void> _entrar(Map<String, dynamic> respuesta) async {

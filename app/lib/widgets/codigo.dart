@@ -3,6 +3,7 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import 'formulario.dart';
 
 /// Casilla para el código de 6 números que llega al correo.
@@ -13,13 +14,13 @@ class CampoDeCodigo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Campo(
-    nombre: 'Código',
+    nombre: tr('Código'),
     control: control,
-    ayuda: 'Sirve durante 15 minutos.',
+    ayuda: tr('Sirve durante 15 minutos.'),
     teclado: TextInputType.number,
     sugerencias: const [AutofillHints.oneTimeCode],
     revisar: (texto) =>
-        RegExp(r'^\d{6}$').hasMatch(texto.trim()) ? null : 'El código tiene 6 números.',
+        RegExp(r'^\d{6}$').hasMatch(texto.trim()) ? null : tr('El código tiene 6 números.'),
   );
 }
 
@@ -77,7 +78,9 @@ class _BotonDeReenvioState extends State<BotonDeReenvio> {
     children: [
       TextButton(
         onPressed: _faltan > 0 ? null : _reenviar,
-        child: Text(_faltan > 0 ? 'Pedir otro código en $_faltan s' : 'Pedir otro código'),
+        child: Text(
+          _faltan > 0 ? tr('Pedir otro código en {} s', [_faltan]) : tr('Pedir otro código'),
+        ),
       ),
       if (_aviso != null) Aviso(_aviso!),
     ],

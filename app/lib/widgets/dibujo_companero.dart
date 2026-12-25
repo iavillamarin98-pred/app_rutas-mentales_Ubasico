@@ -53,7 +53,7 @@ class _Pintor extends CustomPainter {
     // Se dibuja en una hoja de 100 x 100 y se ajusta al tamaño pedido.
     canvas.scale(size.width / 100);
     final linea = Paint()
-      ..color = Colores.marino
+      ..color = Pinturas.marino
       ..style = PaintingStyle.stroke
       ..strokeWidth = 3
       ..strokeCap = StrokeCap.round
@@ -70,20 +70,20 @@ class _Pintor extends CustomPainter {
     Path caja(double x, double y, double ancho, double alto, double radio) => Path()
       ..addRRect(RRect.fromRectAndRadius(Rect.fromLTWH(x, y, ancho, alto), Radius.circular(radio)));
     void punto(double x, double y, double radio) =>
-        canvas.drawCircle(Offset(x, y), radio, Paint()..color = Colores.marino);
+        canvas.drawCircle(Offset(x, y), radio, Paint()..color = Pinturas.marino);
 
     switch (companero) {
       case Companero.rutin:
         canvas.drawLine(const Offset(50, 18), const Offset(50, 8), linea);
-        figura(ovalo(50, 8, 8, 8), Colores.amarillo);
-        figura(caja(36, 86, 10, 10, 2), Colores.azul);
-        figura(caja(54, 86, 10, 10, 2), Colores.azul);
-        figura(caja(12, 60, 14, 9, 4), Colores.coral);
-        figura(caja(74, 60, 14, 9, 4), Colores.coral);
+        figura(ovalo(50, 8, 8, 8), Pinturas.amarillo);
+        figura(caja(36, 86, 10, 10, 2), Pinturas.azul);
+        figura(caja(54, 86, 10, 10, 2), Pinturas.azul);
+        figura(caja(12, 60, 14, 9, 4), Pinturas.coral);
+        figura(caja(74, 60, 14, 9, 4), Pinturas.coral);
         // Cuerpo cuadriculado de cuatro colores.
-        figura(caja(28, 54, 22, 16, 2), Colores.verde);
-        figura(caja(50, 54, 22, 16, 2), Colores.amarillo);
-        figura(caja(28, 70, 22, 16, 2), Colores.coral);
+        figura(caja(28, 54, 22, 16, 2), Pinturas.verde);
+        figura(caja(50, 54, 22, 16, 2), Pinturas.amarillo);
+        figura(caja(28, 70, 22, 16, 2), Pinturas.coral);
         figura(caja(50, 70, 22, 16, 2), _lila);
         figura(caja(24, 18, 52, 34, 8), _celeste);
         punto(39, 33, 4);
@@ -102,12 +102,12 @@ class _Pintor extends CustomPainter {
             ..close(),
           _lila,
         );
-        figura(ovalo(50, 72, 38, 34), Colores.lila);
-        figura(ovalo(35, 40, 28, 28), Colores.tarjeta);
-        figura(ovalo(65, 40, 28, 28), Colores.tarjeta);
+        figura(ovalo(50, 72, 38, 34), Pinturas.lila);
+        figura(ovalo(35, 40, 28, 28), Pinturas.blanco);
+        figura(ovalo(65, 40, 28, 28), Pinturas.blanco);
         punto(37, 40, 5);
         punto(63, 40, 5);
-        figura(puntos(const [Offset(45, 50), Offset(55, 50), Offset(50, 58)]), Colores.amarillo);
+        figura(puntos(const [Offset(45, 50), Offset(55, 50), Offset(50, 58)]), Pinturas.amarillo);
       case Companero.pitagoras:
         figura(
           Path()
@@ -118,7 +118,7 @@ class _Pintor extends CustomPainter {
           _naranja,
         );
         figura(ovalo(50, 78, 46, 38), _naranja);
-        figura(ovalo(50, 82, 24, 24), Colores.tarjeta);
+        figura(ovalo(50, 82, 24, 24), Pinturas.blanco);
         figura(
           Path()
             ..moveTo(20, 8)
@@ -132,7 +132,7 @@ class _Pintor extends CustomPainter {
         );
         punto(36, 36, 4.5);
         punto(64, 36, 4.5);
-        figura(puntos(const [Offset(46, 44), Offset(54, 44), Offset(50, 49)]), Colores.coral);
+        figura(puntos(const [Offset(46, 44), Offset(54, 44), Offset(50, 49)]), Pinturas.coral);
         for (final y in [44.0, 51.0]) {
           canvas.drawLine(Offset(30, y), Offset(14, y + 1), linea..strokeWidth = 2);
           canvas.drawLine(Offset(70, y), Offset(86, y + 1), linea);

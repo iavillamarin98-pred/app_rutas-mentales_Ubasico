@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 import '../widgets/aristoteles.dart';
@@ -22,10 +23,10 @@ class PantallaDeChat extends StatefulWidget {
 }
 
 class _PantallaDeChatState extends State<PantallaDeChat> {
-  static const _ejemplos = [
-    '¿Qué es una variable?',
-    '¿Para qué sirve la balanza?',
-    '¿Cómo gano dracmas?',
+  static List<String> get _ejemplos => [
+    tr('¿Qué es una variable?'),
+    tr('¿Para qué sirve la balanza?'),
+    tr('¿Cómo gano dracmas?'),
   ];
 
   late Future<void> _conversacion = _leer();
@@ -46,6 +47,8 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
       ..addAll([
         for (final m in guardados) (mio: m['autor'] == 'estudiante', texto: '${m['texto']}'),
       ]);
+    // Redibuja también la barra de arriba: con mensajes aparece el basurero.
+    if (mounted) setState(() {});
   }
 
   Future<void> _preguntar(String texto) async {
@@ -86,11 +89,11 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
     final acepta = await showDialog<bool>(
       context: context,
       builder: (context) => AlertDialog(
-        title: const Text('¿Borrar la conversación?'),
-        content: const Text('No podrás volver a leerla.'),
+        title: Text(tr('¿Borrar la conversación?')),
+        content: Text(tr('No podrás volver a leerla.')),
         actions: [
-          TextButton(onPressed: () => Navigator.pop(context, true), child: const Text('Borrar')),
-          TextButton(onPressed: () => Navigator.pop(context, false), child: const Text('No')),
+          TextButton(onPressed: () => Navigator.pop(context, true), child: Text(tr('Borrar'))),
+          TextButton(onPressed: () => Navigator.pop(context, false), child: Text(tr('No'))),
         ],
       ),
     );
@@ -112,12 +115,12 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
   @override
   Widget build(BuildContext context) => Scaffold(
     appBar: AppBar(
-      title: const Text('Aristóteles'),
+      title: Text(tr('Aristóteles')),
       actions: [
         if (_mensajes.isNotEmpty && _enviada == null)
           IconButton(
             onPressed: _borrar,
-            tooltip: 'Borrar la conversación',
+            tooltip: tr('Borrar la conversación'),
             icon: const Icon(Icons.delete_outline),
           ),
       ],
@@ -148,8 +151,8 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
   Widget _lista() => Column(
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
-      const AristotelesDice(
-        'Pregúntame lo que no entiendas. La respuesta del ejercicio la descubres tú.',
+      AristotelesDice(
+        tr('Pregúntame lo que no entiendas. La respuesta del ejercicio la descubres tú.'),
       ),
       const SizedBox(height: 16),
       if (_mensajes.isEmpty && _enviada == null && _apoyo == null)
@@ -164,7 +167,7 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
       if (_enviada != null) ...[
         _Mio(_enviada!),
         const SizedBox(height: 16),
-        const AristotelesDice('Estoy pensando…'),
+        AristotelesDice(tr('Estoy pensando…')),
         const SizedBox(height: 16),
       ],
       if (_apoyo != null) ...[_Apoyo(_apoyo!), const SizedBox(height: 16)],
@@ -174,32 +177,33 @@ class _PantallaDeChatState extends State<PantallaDeChat> {
 
   Widget _casilla() => Container(
     padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-    decoration: const BoxDecoration(
+    decoration: BoxDecoration(
       color: Colores.tarjeta,
-      border: Border(top: BorderSide(color: Colores.marino, width: 2)),
+      border: Border(top: BorderSide(color: Colores.tinta, width: 2)),
     ),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         Expanded(
           child: Semantics(
-            label: 'Tu pregunta',
+            label: tr('Tu pregunta'),
             child: TextField(
               controller: _texto,
               minLines: 1,
               maxLines: 3,
               maxLength: 300,
               textCapitalization: TextCapitalization.sentences,
-              style: const TextStyle(fontSize: 18, color: Colores.marino),
-              decoration: const InputDecoration(hintText: 'Tu pregunta', counterText: ''),
+              style: TextStyle(fontSize: 18, color: Colores.tinta),
+              decoration: InputDecoration(hintText: tr('Tu pregunta'), counterText: ''),
             ),
           ),
         ),
         const SizedBox(width: 10),
         IconButton.filled(
           onPressed: _enviada == null ? () => _preguntar(_texto.text) : null,
-          tooltip: 'Enviar',
+          tooltip: tr('Enviar'),
           iconSize: 28,
+          color: Colores.sobreAzul,
           constraints: const BoxConstraints(minWidth: 58, minHeight: 58),
           icon: const Icon(Icons.send),
         ),
@@ -216,7 +220,7 @@ class _Mio extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Semantics(
-    label: 'Tú:',
+    label: tr('Tú:'),
     child: Padding(
       padding: const EdgeInsets.only(left: 48),
       child: Tarjeta(child: Text(texto)),
@@ -243,14 +247,17 @@ class _Apoyo extends StatelessWidget {
               const Icon(Icons.favorite, size: 28),
               const SizedBox(width: 10),
               Expanded(
-                child: Text('Pide ayuda a alguien', style: Theme.of(context).textTheme.titleLarge),
+                child: Text(
+                  tr('Pide ayuda a alguien'),
+                  style: Theme.of(context).textTheme.titleLarge,
+                ),
               ),
             ],
           ),
           const SizedBox(height: 8),
           Text(texto),
           const SizedBox(height: 12),
-          Text('Emergencias: 911', style: Theme.of(context).textTheme.titleLarge),
+          Text(tr('Emergencias: 911'), style: Theme.of(context).textTheme.titleLarge),
         ],
       ),
     ),

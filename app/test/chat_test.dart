@@ -1,6 +1,7 @@
 // Prueba el chat con un backend de mentira: no necesita Docker ni la IA.
 import 'dart:convert';
 
+import 'package:aristoteles/tema.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -47,6 +48,12 @@ void main() {
   testWidgets('muestra lo guardado, responde y se puede borrar', (tester) async {
     await abrirChat(tester);
     expect(find.text('¡Hola, Ana!'), findsOneWidget);
+    // Con mensajes guardados, el basurero sale sin tener que preguntar nada.
+    expect(find.byTooltip('Borrar la conversación'), findsOneWidget);
+    final enviar = tester.widget<RichText>(
+      find.descendant(of: find.byIcon(Icons.send), matching: find.byType(RichText)),
+    );
+    expect(enviar.text.style!.color, Colores.sobreAzul);
     await preguntar(tester, '¿Qué es x?');
     expect(preguntas, [
       {'mensaje': '¿Qué es x?', 'ejercicio_id': null},

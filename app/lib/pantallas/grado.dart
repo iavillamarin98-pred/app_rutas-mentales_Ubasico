@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/carga.dart';
 import '../widgets/formulario.dart';
@@ -54,10 +55,10 @@ class _PantallaDeGradoState extends State<PantallaDeGrado> {
             children: [
               Semantics(
                 header: true,
-                child: Text('¿En qué grado estás?', style: letras.headlineMedium),
+                child: Text(tr('¿En qué grado estás?'), style: letras.headlineMedium),
               ),
               const SizedBox(height: 8),
-              const Text('Puedes cambiarlo después en tu perfil.'),
+              Text(tr('Puedes cambiarlo después en tu perfil.')),
               const SizedBox(height: 20),
               if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
               Carga(
@@ -76,7 +77,7 @@ class _PantallaDeGradoState extends State<PantallaDeGrado> {
                           children: [
                             Expanded(child: Text('${grado['nombre']}', style: letras.titleLarge)),
                             if (grado['id'] == widget.actual)
-                              const Icon(Icons.check_circle, size: 30, semanticLabel: 'Tu grado')
+                              Icon(Icons.check_circle, size: 30, semanticLabel: tr('Tu grado'))
                             else
                               const Icon(Icons.arrow_forward),
                           ],

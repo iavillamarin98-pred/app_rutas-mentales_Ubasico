@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/avance.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/islas.dart';
 import 'aventura.dart';
@@ -28,29 +29,29 @@ class Practica extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Semantics(header: true, child: Text('Práctica', style: letras.headlineMedium)),
+        Semantics(header: true, child: Text(tr('Práctica'), style: letras.headlineMedium)),
         const SizedBox(height: 20),
-        Text('Te toca practicar', style: letras.titleLarge),
+        Text(tr('Te toca practicar'), style: letras.titleLarge),
         const SizedBox(height: 12),
         conAvance(
           (avance) => switch (avance.siguiente) {
-            null => const Text('Las islas de tu grado abren muy pronto.'),
+            null => Text(tr('Las islas de tu grado abren muy pronto.')),
             final isla => TarjetaDeIsla(isla, alTocar: () => alAbrirIsla(isla)),
           },
         ),
         const SizedBox(height: 16),
-        Text('Aventura', style: letras.titleLarge),
+        Text(tr('Aventura'), style: letras.titleLarge),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => alAbrir(PantallaDeAventuras(sesion)),
-          child: const Text('Vivir una historia'),
+          child: Text(tr('Vivir una historia')),
         ),
         const SizedBox(height: 28),
-        Text('Con tu curso', style: letras.titleLarge),
+        Text(tr('Con tu curso'), style: letras.titleLarge),
         const SizedBox(height: 12),
         OutlinedButton(
           onPressed: () => alAbrir(PantallaDeCursos(sesion)),
-          child: const Text('Mis cursos'),
+          child: Text(tr('Mis cursos')),
         ),
       ],
     );

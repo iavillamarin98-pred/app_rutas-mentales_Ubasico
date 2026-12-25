@@ -67,7 +67,7 @@ extension ConFondo on Widget {
           position: DecorationPosition.foreground,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: Colores.marino, width: 2),
+            border: Border.all(color: Colores.tinta, width: 2),
           ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(14),
@@ -86,11 +86,11 @@ void pintarAccesorio(Canvas canvas, Companero companero, Articulo accesorio) {
   };
   switch (accesorio) {
     case Articulo.gafas:
-      final marco = trazo(4)..color = Colores.azul;
+      final marco = trazo(4)..color = Pinturas.azul;
       for (final lado in [-1, 1]) {
         final centro = Offset(50 + separacion * lado, ojos);
         canvas
-          ..drawCircle(centro, lente, Paint()..color = Colores.azul.withValues(alpha: 0.18))
+          ..drawCircle(centro, lente, Paint()..color = Pinturas.azul.withValues(alpha: 0.18))
           ..drawCircle(centro, lente, marco);
       }
       final borde = separacion - lente;
@@ -119,7 +119,7 @@ void pintarAccesorio(Canvas canvas, Companero companero, Articulo accesorio) {
         2.5,
       );
     case Articulo.broche:
-      pintarFigura(canvas, estrella(Offset(50, pecho), 11), Colores.amarillo, 2.5);
+      pintarFigura(canvas, estrella(Offset(50, pecho), 11), Pinturas.amarillo, 2.5);
     default:
   }
 }
@@ -130,7 +130,7 @@ void pintarBarco(Canvas canvas, Articulo? barco) {
     Articulo.sol => const Color(0xFFF6C8B8),
     Articulo.luna => const Color(0xFFA48BD8),
     Articulo.estrella => const Color(0xFF9CC7EE),
-    _ => Colores.tarjeta,
+    _ => Pinturas.blanco,
   };
   canvas.drawLine(const Offset(48, 10), const Offset(48, 66), trazo(5));
   pintarFigura(
@@ -150,7 +150,7 @@ void pintarBarco(Canvas canvas, Articulo? barco) {
       ..lineTo(42, 60)
       ..lineTo(14, 60)
       ..close(),
-    Colores.tarjeta,
+    Pinturas.blanco,
     4,
   );
   pintarFigura(
@@ -171,7 +171,7 @@ void pintarBarco(Canvas canvas, Articulo? barco) {
       pintarFigura(
         canvas,
         Path()..addOval(Rect.fromCircle(center: dibujo, radius: 9)),
-        Colores.amarillo,
+        Pinturas.amarillo,
       );
     case Articulo.luna:
       pintarFigura(
@@ -181,10 +181,10 @@ void pintarBarco(Canvas canvas, Articulo? barco) {
           Path()..addOval(Rect.fromCircle(center: dibujo, radius: 11)),
           Path()..addOval(Rect.fromCircle(center: dibujo + const Offset(6, -3), radius: 9)),
         ),
-        Colores.amarillo,
+        Pinturas.amarillo,
       );
     case Articulo.estrella:
-      pintarFigura(canvas, estrella(dibujo, 12), Colores.amarillo);
+      pintarFigura(canvas, estrella(dibujo, 12), Pinturas.amarillo);
     default:
   }
 }
@@ -226,7 +226,7 @@ class _PintorDeFondo extends CustomPainter {
         pintarFigura(
           canvas,
           Path()..addOval(Rect.fromCircle(center: Offset(ancho - 20 * u, 20 * u), radius: 11 * u)),
-          Colores.amarillo,
+          Pinturas.amarillo,
           2,
         );
       case Articulo.noche:
@@ -235,7 +235,7 @@ class _PintorDeFondo extends CustomPainter {
         for (final (x, y) in [(0.08, 18.0), (0.24, 40.0), (0.72, 14.0), (0.9, 46.0)]) {
           canvas.drawPath(
             estrella(Offset(ancho * x, y * u), 6 * u),
-            Paint()..color = Colores.amarillo,
+            Paint()..color = Pinturas.amarillo,
           );
         }
       case Articulo.templo:
@@ -246,7 +246,7 @@ class _PintorDeFondo extends CustomPainter {
           pintarFigura(
             canvas,
             Path()..addRect(Rect.fromLTWH(x + (4 + i * 10) * u, 38 * u, 5 * u, 38 * u)),
-            Colores.tarjeta,
+            Pinturas.blanco,
             2,
           );
         }
@@ -257,13 +257,13 @@ class _PintorDeFondo extends CustomPainter {
             Offset(x + 21.5 * u, 20 * u),
             Offset(x + 43 * u, 38 * u),
           ], true),
-          Colores.coral,
+          Pinturas.coral,
           2,
         );
         pintarFigura(
           canvas,
           Path()..addRect(Rect.fromLTWH(x, 76 * u, 43 * u, 5 * u)),
-          Colores.tarjeta,
+          Pinturas.blanco,
           2,
         );
       default:

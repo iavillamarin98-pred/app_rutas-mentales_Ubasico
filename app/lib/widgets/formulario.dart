@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../tema.dart';
 
 /// Pantalla con título, una instrucción, campos y un botón principal.
@@ -70,7 +71,7 @@ class _PantallaDeFormularioState extends State<PantallaDeFormulario> {
                 if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 20)],
                 FilledButton(
                   onPressed: _enviando ? null : _enviar,
-                  child: Text(_enviando ? 'Un momento…' : widget.boton),
+                  child: Text(_enviando ? tr('Un momento…') : widget.boton),
                 ),
                 if (widget.extra != null) ...[const SizedBox(height: 12), widget.extra!],
               ],
@@ -94,13 +95,13 @@ class Aviso extends StatelessWidget {
     child: Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: Colores.coral,
+        color: Colores.aviso,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: Colores.marino, width: 2),
+        border: Border.all(color: Colores.tinta, width: 2),
       ),
       child: Row(
         children: [
-          const Icon(Icons.info_outline, color: Colores.marino),
+          Icon(Icons.info_outline, color: Colores.tinta),
           const SizedBox(width: 12),
           Expanded(child: Text(mensaje)),
         ],
@@ -150,7 +151,7 @@ class Campo extends StatelessWidget {
           autocorrect: false,
           enableSuggestions: false,
           textInputAction: TextInputAction.next,
-          style: const TextStyle(fontSize: 20, color: Colores.marino),
+          style: TextStyle(fontSize: 20, color: Colores.tinta),
           decoration: InputDecoration(helperText: ayuda, suffixIcon: boton),
           validator: (texto) => revisar?.call(texto ?? ''),
         ),
@@ -161,15 +162,12 @@ class Campo extends StatelessWidget {
 
 /// Campo de contraseña con un botón para verla. Así no hace falta escribirla dos veces.
 class CampoDeContrasena extends StatefulWidget {
-  const CampoDeContrasena({
-    super.key,
-    required this.control,
-    this.nombre = 'Contraseña',
-    this.nueva = false,
-  });
+  const CampoDeContrasena({super.key, required this.control, this.nombre, this.nueva = false});
 
   final TextEditingController control;
-  final String nombre;
+
+  /// null = "Contraseña".
+  final String? nombre;
 
   /// true al crear una contraseña; false al iniciar sesión.
   final bool nueva;
@@ -183,18 +181,18 @@ class _CampoDeContrasenaState extends State<CampoDeContrasena> {
 
   @override
   Widget build(BuildContext context) => Campo(
-    nombre: widget.nombre,
+    nombre: widget.nombre ?? tr('Contraseña'),
     control: widget.control,
     oculto: _oculta,
-    ayuda: widget.nueva ? 'Usa 8 letras o números, o más.' : null,
+    ayuda: widget.nueva ? tr('Usa 8 letras o números, o más.') : null,
     sugerencias: [widget.nueva ? AutofillHints.newPassword : AutofillHints.password],
     revisar: widget.nueva
         ? revisarContrasenaNueva
-        : (texto) => texto.isEmpty ? 'Escribe tu contraseña.' : null,
+        : (texto) => texto.isEmpty ? tr('Escribe tu contraseña.') : null,
     boton: IconButton(
       onPressed: () => setState(() => _oculta = !_oculta),
-      tooltip: _oculta ? 'Ver la contraseña' : 'Ocultar la contraseña',
-      icon: Icon(_oculta ? Icons.visibility : Icons.visibility_off, color: Colores.marino),
+      tooltip: _oculta ? tr('Ver la contraseña') : tr('Ocultar la contraseña'),
+      icon: Icon(_oculta ? Icons.visibility : Icons.visibility_off, color: Colores.tinta),
     ),
   );
 }
@@ -202,15 +200,15 @@ class _CampoDeContrasenaState extends State<CampoDeContrasena> {
 // ---------- Revisiones antes de enviar. El backend siempre vuelve a revisar. ----------
 
 String? revisarContrasenaNueva(String texto) =>
-    texto.length < 8 ? 'Escribe 8 letras o números, o más.' : null;
+    texto.length < 8 ? tr('Escribe 8 letras o números, o más.') : null;
 
 String? revisarApodo(String texto) {
   // Letras de cualquier idioma, números y guion bajo: la misma regla del backend.
   final valido = RegExp(r'^[\p{L}\p{N}_]{3,20}$', unicode: true).hasMatch(texto.trim());
-  return valido ? null : 'Usa de 3 a 20 letras o números, sin espacios.';
+  return valido ? null : tr('Usa de 3 a 20 letras o números, sin espacios.');
 }
 
 String? revisarCorreo(String texto) {
   final valido = RegExp(r'^[^@\s]+@[^@\s]+\.[^@\s]+$').hasMatch(texto.trim());
-  return valido ? null : 'Escribe tu correo completo. Ejemplo: nombre@gmail.com';
+  return valido ? null : tr('Escribe tu correo completo. Ejemplo: nombre@gmail.com');
 }

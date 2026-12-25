@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../tema.dart';
 import 'aristoteles.dart';
 
@@ -10,11 +11,11 @@ class EscenaBarco extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Semantics(
     image: true,
-    label: 'Aristóteles navega en su barco hacia una isla con un templo griego.',
+    label: tr('Aristóteles navega en su barco hacia una isla con un templo griego.'),
     child: Container(
       foregroundDecoration: BoxDecoration(
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: Colores.marino, width: 2),
+        border: Border.all(color: Colores.tinta, width: 2),
       ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(20),
@@ -30,7 +31,7 @@ class _PintorDelBarco extends CustomPainter {
     // Se dibuja en una hoja de 130 x 100 y se estira al tamaño real.
     canvas.scale(size.width / 130, size.height / 100);
     final linea = Paint()
-      ..color = Colores.marino
+      ..color = Pinturas.marino
       ..style = PaintingStyle.stroke
       ..strokeWidth = 1
       ..strokeJoin = StrokeJoin.round;
@@ -43,7 +44,7 @@ class _PintorDelBarco extends CustomPainter {
     Path puntos(List<Offset> lista) => Path()..addPolygon(lista, true);
 
     canvas.drawRect(const Rect.fromLTWH(0, 0, 130, 100), Paint()..color = const Color(0xFFF3DFC1));
-    figura(Path()..addOval(const Rect.fromLTWH(70, 10, 38, 38)), Colores.amarillo);
+    figura(Path()..addOval(const Rect.fromLTWH(70, 10, 38, 38)), Pinturas.amarillo);
     canvas.drawRect(const Rect.fromLTWH(0, 58, 130, 42), Paint()..color = const Color(0xFF7FA6E0));
 
     // Montañas a lo lejos.
@@ -63,17 +64,17 @@ class _PintorDelBarco extends CustomPainter {
         ..quadraticBezierTo(100, 38, 134, 52)
         ..lineTo(134, 62)
         ..close(),
-      Colores.verde,
+      Pinturas.verde,
     );
-    figura(puntos(const [Offset(92, 32), Offset(105, 24), Offset(118, 32)]), Colores.tarjeta);
+    figura(puntos(const [Offset(92, 32), Offset(105, 24), Offset(118, 32)]), Pinturas.blanco);
     for (var x = 94.0; x <= 113; x += 6) {
-      figura(Path()..addRect(Rect.fromLTWH(x, 32, 3, 14)), Colores.tarjeta);
+      figura(Path()..addRect(Rect.fromLTWH(x, 32, 3, 14)), Pinturas.blanco);
     }
-    figura(Path()..addRect(const Rect.fromLTWH(91, 46, 28, 3)), Colores.tarjeta);
+    figura(Path()..addRect(const Rect.fromLTWH(91, 46, 28, 3)), Pinturas.blanco);
 
     // Barco.
     figura(Path()..addRect(const Rect.fromLTWH(41, 20, 2, 50)), const Color(0xFFB9714F));
-    figura(puntos(const [Offset(39, 24), Offset(39, 62), Offset(14, 62)]), Colores.tarjeta);
+    figura(puntos(const [Offset(39, 24), Offset(39, 62), Offset(14, 62)]), Pinturas.blanco);
     // Aristóteles va sentado: el casco le tapa la parte de abajo.
     canvas
       ..save()
@@ -81,7 +82,7 @@ class _PintorDelBarco extends CustomPainter {
       ..scale(0.32);
     pintarAristoteles(canvas);
     canvas.restore();
-    figura(puntos(const [Offset(43, 14), Offset(56, 18), Offset(43, 22)]), Colores.azul);
+    figura(puntos(const [Offset(43, 14), Offset(56, 18), Offset(43, 22)]), Pinturas.azul);
     figura(
       Path()
         ..moveTo(10, 68)
@@ -99,7 +100,7 @@ class _PintorDelBarco extends CustomPainter {
         Offset(x, y),
         Offset(x + 10, y),
         Paint()
-          ..color = Colores.tarjeta
+          ..color = Pinturas.blanco
           ..strokeWidth = 1.4
           ..strokeCap = StrokeCap.round,
       );

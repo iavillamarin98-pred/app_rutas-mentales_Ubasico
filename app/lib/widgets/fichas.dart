@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../pantallas/reto.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
 
@@ -18,16 +19,16 @@ class FichasDeSaldo extends StatelessWidget {
       spacing: 12,
       runSpacing: 12,
       children: [
-        _Ficha(Icons.local_fire_department, 'Racha', sesion.cuenta['racha'], Colores.coral),
+        _Ficha(Icons.local_fire_department, tr('Racha'), sesion.cuenta['racha'], Colores.aviso),
         if (sesion.reto == null)
-          _Ficha(Icons.paid, 'Dracmas', sesion.cuenta['dracmas'], Colores.amarillo)
+          _Ficha(Icons.paid, tr('Dracmas'), sesion.cuenta['dracmas'], Colores.amarillo)
         else
           // El total es la respuesta del reto: en su lugar va el botón para resolverlo.
           FilledButton.icon(
             onPressed: () => abrirReto(context, sesion),
             style: FilledButton.styleFrom(minimumSize: const Size(48, 48)),
             icon: const Icon(Icons.paid),
-            label: const Text('Reto de dracmas'),
+            label: Text(tr('Reto de dracmas')),
           ),
       ],
     ),
@@ -48,13 +49,13 @@ class _Ficha extends StatelessWidget {
     decoration: BoxDecoration(
       color: color,
       borderRadius: BorderRadius.circular(24),
-      border: Border.all(color: Colores.marino, width: 2),
+      border: Border.all(color: Colores.tinta, width: 2),
     ),
     child: MergeSemantics(
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icono, size: 24, color: Colores.marino),
+          Icon(icono, size: 24, color: Colores.tinta),
           const SizedBox(width: 6),
           Flexible(child: Text('$nombre: $valor', style: Theme.of(context).textTheme.labelLarge)),
         ],

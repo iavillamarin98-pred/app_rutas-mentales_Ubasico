@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
+import 'idioma.dart';
+
 /// Un problema que se le puede explicar a la persona con palabras simples.
 class ErrorDeApi implements Exception {
   const ErrorDeApi(this.mensaje, {this.codigo, this.campo});
@@ -142,6 +144,10 @@ class Api {
   Future<Map<String, dynamic>> cambiarAvatar(Map<String, dynamic> avatar) async =>
       await _pedir('PATCH', '/yo/perfil', {'avatar': avatar});
 
+  /// Reemplaza la configuración completa.
+  Future<Map<String, dynamic>> cambiarConfiguracion(Map<String, Object?> valores) async =>
+      await _pedir('PATCH', '/yo/perfil', {'configuracion': valores});
+
   Future<dynamic> _pedir(
     String metodo,
     String ruta, [
@@ -149,6 +155,8 @@ class Api {
     Duration espera = const Duration(seconds: 20),
   ]) async {
     final pedido = http.Request(metodo, Uri.parse('$direccion$ruta'));
+    // El backend responde en este idioma.
+    pedido.headers['Accept-Language'] = Idioma.actual.name;
     if (token != null) pedido.headers['Authorization'] = 'Bearer $token';
     if (datos != null) {
       pedido.headers['Content-Type'] = 'application/json';
@@ -164,11 +172,11 @@ class Api {
       final texto = utf8.decode(respuesta.bodyBytes);
       contenido = texto.isEmpty ? null : jsonDecode(texto);
     } on http.ClientException {
-      throw const ErrorDeApi('No pudimos conectarnos. Revisa tu internet y vuelve a probar.');
+      throw ErrorDeApi(tr('No pudimos conectarnos. Revisa tu internet y vuelve a probar.'));
     } on TimeoutException {
-      throw const ErrorDeApi('Está tardando mucho. Vuelve a probar en un momento.');
+      throw ErrorDeApi(tr('Está tardando mucho. Vuelve a probar en un momento.'));
     } on FormatException {
-      throw const ErrorDeApi('Algo falló de nuestro lado. Vuelve a probar en un momento.');
+      throw ErrorDeApi(tr('Algo falló de nuestro lado. Vuelve a probar en un momento.'));
     }
 
     if (codigo >= 200 && codigo < 300) {
@@ -189,14 +197,17 @@ class Api {
       final lugar = primero is Map ? primero['loc'] : null;
       final campo = lugar is List && lugar.isNotEmpty ? '${lugar.last}' : null;
       final mensaje = switch (campo) {
-        'correo' => 'Usa un correo de Gmail. Ejemplo: nombre@gmail.com',
-        'apodo' => 'Usa de 3 a 20 letras o números, sin espacios.',
-        'codigo' => 'El código tiene 6 números.',
-        'contrasena' || 'contrasena_nueva' => 'Usa 8 letras o números, o más.',
-        _ => 'Revisa lo que escribiste y vuelve a probar.',
+        'correo' => tr('Usa un correo de Gmail. Ejemplo: nombre@gmail.com'),
+        'apodo' => tr('Usa de 3 a 20 letras o números, sin espacios.'),
+        'codigo' => tr('El código tiene 6 números.'),
+        'contrasena' || 'contrasena_nueva' => tr('Usa 8 letras o números, o más.'),
+        _ => tr('Revisa lo que escribiste y vuelve a probar.'),
       };
       return ErrorDeApi(mensaje, codigo: codigo, campo: campo);
     }
-    return ErrorDeApi('Algo falló de nuestro lado. Vuelve a probar en un momento.', codigo: codigo);
+    return ErrorDeApi(
+      tr('Algo falló de nuestro lado. Vuelve a probar en un momento.'),
+      codigo: codigo,
+    );
   }
 }

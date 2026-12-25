@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/formulario.dart';
 import 'recuperacion.dart';
@@ -26,24 +27,24 @@ class _PantallaDeIngresoState extends State<PantallaDeIngreso> {
 
   @override
   Widget build(BuildContext context) => PantallaDeFormulario(
-    titulo: '¡Hola otra vez!',
-    instruccion: 'Escribe tus datos para entrar.',
-    boton: 'Entrar',
+    titulo: tr('¡Hola otra vez!'),
+    instruccion: tr('Escribe tus datos para entrar.'),
+    boton: tr('Entrar'),
     alEnviar: () => widget.sesion.iniciar(_usuario.text.trim(), _contrasena.text),
     extra: TextButton(
       onPressed: () => Navigator.push(
         context,
         MaterialPageRoute<void>(builder: (_) => PantallaParaPedirCodigo(widget.sesion)),
       ),
-      child: const Text('Olvidé mi contraseña'),
+      child: Text(tr('Olvidé mi contraseña')),
     ),
     campos: [
       Campo(
-        nombre: 'Apodo o correo',
+        nombre: tr('Apodo o correo'),
         control: _usuario,
         teclado: TextInputType.emailAddress,
         sugerencias: const [AutofillHints.username],
-        revisar: (texto) => texto.trim().isEmpty ? 'Escribe tu apodo o tu correo.' : null,
+        revisar: (texto) => texto.trim().isEmpty ? tr('Escribe tu apodo o tu correo.') : null,
       ),
       CampoDeContrasena(control: _contrasena),
     ],

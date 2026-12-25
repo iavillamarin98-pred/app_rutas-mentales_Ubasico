@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../servicios/api.dart';
+import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../widgets/dibujo_companero.dart';
 import '../widgets/formulario.dart';
@@ -51,10 +52,10 @@ class _PantallaDeCompaneroState extends State<PantallaDeCompanero> {
             children: [
               Semantics(
                 header: true,
-                child: Text('¿Quién viajará contigo?', style: letras.headlineMedium),
+                child: Text(tr('¿Quién viajará contigo?'), style: letras.headlineMedium),
               ),
               const SizedBox(height: 8),
-              const Text('Elige un compañero. Puedes cambiarlo después.'),
+              Text(tr('Elige un compañero. Puedes cambiarlo después.')),
               const SizedBox(height: 20),
               for (final companero in Companero.values) ...[
                 Tarjeta(
@@ -69,7 +70,7 @@ class _PantallaDeCompaneroState extends State<PantallaDeCompanero> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(companero.nombre, style: letras.titleLarge),
-                            Text(companero.frase),
+                            Text(tr(companero.frase)),
                           ],
                         ),
                       ),
@@ -83,7 +84,7 @@ class _PantallaDeCompaneroState extends State<PantallaDeCompanero> {
               if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
               FilledButton(
                 onPressed: _elegido == null || _guardando ? null : _guardar,
-                child: Text(_guardando ? 'Un momento…' : 'Continuar'),
+                child: Text(_guardando ? tr('Un momento…') : tr('Continuar')),
               ),
             ],
           ),

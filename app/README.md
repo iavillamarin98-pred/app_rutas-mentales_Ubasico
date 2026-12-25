@@ -47,6 +47,9 @@ app/
 │   ├── servicios/
 │   │   ├── api.dart            Único lugar que envía pedidos al backend
 │   │   ├── sesion.dart         Sabe quién entró y recuerda la sesión
+│   │   ├── ajustes.dart        Idioma, tema, letra y demás opciones de la persona
+│   │   ├── idioma.dart         tr(): traduce un texto fijo de la app
+│   │   ├── textos.dart         Los textos en inglés y portugués
 │   │   └── avance.dart         Las islas del grado, lo resuelto y las medallas
 │   ├── widgets/
 │   │   ├── formulario.dart     Formulario, campos y avisos que se repiten
@@ -82,6 +85,7 @@ app/
 │       ├── perfil.dart         Compañero, logros y cerrar sesión
 │       ├── reto.dart           Reto de dracmas cada 5 ejercicios
 │       ├── ejercicio.dart      Practicar una isla, un ejercicio tras otro
+│       ├── configuracion.dart  Elegir idioma, tema, letra y accesibilidad
 │       ├── chat.dart           Pregúntale a Aristóteles
 │       └── cursos.dart         Código del curso y permiso para el tutor
 └── test/
@@ -90,6 +94,7 @@ app/
     ├── ejercicio_test.dart     Pruebas de ejercicios, pistas y dracmas
     ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
     ├── aventura_test.dart      Pruebas de las historias
+    ├── ajustes_test.dart       Pruebas de la configuración y las traducciones
     ├── chat_test.dart          Pruebas del chat con Aristóteles
     └── reto_test.dart          Pruebas del reto de dracmas y la tienda
 ```
