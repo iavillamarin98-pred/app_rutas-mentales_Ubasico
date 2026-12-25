@@ -1,6 +1,7 @@
 // Prueba el juego Memoria con un backend de mentira: no necesita Docker.
 import 'dart:convert';
 
+import 'package:aristoteles/widgets/texto_con_x.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
@@ -53,14 +54,14 @@ Future<void> aLaVista(WidgetTester tester) async {
   await tester.pumpAndSettle();
 }
 
-/// Los signos menos se muestran con el signo largo.
-String visto(String texto) => texto.replaceAll(r'$', '').replaceAll('-', '−');
-
-Finder carta(String texto) => conTexto(texto.contains(r'$') ? visto(texto) : texto);
+/// La carta con esa operación o ese resultado, a la vista.
+Finder carta(String texto) =>
+    find.byWidgetPredicate((parte) => parte is OperacionAngosta && parte.texto == texto);
 
 Future<void> voltear(WidgetTester tester, String texto) async {
   await tester.ensureVisible(carta(texto));
-  await tester.tap(carta(texto));
+  // El toque lo recibe la tarjeta que la envuelve.
+  await tester.tap(carta(texto), warnIfMissed: false);
   await tester.pumpAndSettle();
 }
 

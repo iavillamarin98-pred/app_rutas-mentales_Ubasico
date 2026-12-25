@@ -48,6 +48,14 @@ class TextoConX extends StatelessWidget {
   static String _cifras(String numero, String forma) =>
       [for (final cifra in numero.split('')) forma[int.parse(cifra)]].join();
 
+  static final _signoSuelto = RegExp(' ([+−=×÷<>≤≥]) ');
+
+  /// Una operación larga puede no caber en una línea. Así se corta antes de un signo,
+  /// nunca en medio de un número.
+  static String _conCortes(String formula) => formula.length <= 14
+      ? formula
+      : formula.replaceAllMapped(_signoSuelto, (s) => ' ${s[1]}\u00A0');
+
   static String _paraVer(String formula) => formula
       .replaceAllMapped(_exponente, (e) => _cifras((e[1] ?? e[2])!, _elevados))
       .replaceAllMapped(_logaritmo, (l) => 'log${_cifras(l[1]!, _bajados)}')
@@ -62,7 +70,7 @@ class TextoConX extends StatelessWidget {
     final visible = texto
         .replaceAllMapped(
           _formula,
-          (f) => _paraVer(f[1]!).replaceAllMapped(_dibujado, (parte) {
+          (f) => _conCortes(_paraVer(f[1]!)).replaceAllMapped(_dibujado, (parte) {
             final matriz = parte[4];
             dibujos.add(
               matriz == null
@@ -212,4 +220,58 @@ class _PintorDeParentesis extends CustomPainter {
 
   @override
   bool shouldRepaint(_PintorDeParentesis anterior) => anterior.color != color;
+}
+
+/// Una operación en un espacio angosto, como una carta. Solo baja de línea antes de un
+/// signo; si una parte sola no cabe, se encoge. Nunca parte un número en dos.
+class OperacionAngosta extends StatelessWidget {
+  const OperacionAngosta(this.texto, {super.key, required this.estilo});
+
+  final String texto;
+  final TextStyle estilo;
+
+  /// "x^2 - 7x + 10" -> "x^2", "- 7x", "+ 10". No corta dentro de paréntesis ni exponentes.
+  static List<String> partes(String formula) {
+    final partes = <String>[];
+    var hondo = 0;
+    var desde = 0;
+    for (var i = 0; i < formula.length; i++) {
+      final letra = formula[i];
+      final signo =
+          letra == ' ' &&
+          i + 2 < formula.length &&
+          // En "+ \log", el signo ya se separó.
+          !(i > 0 && '+-=<>×÷'.contains(formula[i - 1])) &&
+          '+-=<>×÷\\'.contains(formula[i + 1]) &&
+          !'0123456789('.contains(formula[i + 2]);
+      if (hondo == 0 && i > desde && (signo || (letra == '(' && formula[i - 1] == ')'))) {
+        partes.add(formula.substring(desde, i).trim());
+        desde = i;
+      }
+      if ('({'.contains(letra)) hondo++;
+      if (')}'.contains(letra)) hondo--;
+    }
+    return partes..add(formula.substring(desde).trim());
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final formula = texto.replaceAll(r'$', '');
+    return Semantics(
+      label: Voz.paraLeer(formula),
+      excludeSemantics: true,
+      child: Wrap(
+        alignment: WrapAlignment.center,
+        crossAxisAlignment: WrapCrossAlignment.center,
+        spacing: 6,
+        children: [
+          for (final parte in partes(formula))
+            FittedBox(
+              fit: BoxFit.scaleDown,
+              child: TextoConX('\$$parte\$', estilo: estilo),
+            ),
+        ],
+      ),
+    );
+  }
 }

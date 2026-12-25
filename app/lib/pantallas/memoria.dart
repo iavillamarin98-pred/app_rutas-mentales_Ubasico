@@ -281,8 +281,10 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
     );
   }
 
-  Widget _titulo(String texto) =>
-      Text(texto, textAlign: TextAlign.center, style: Theme.of(context).textTheme.labelLarge);
+  Widget _titulo(String texto) => FittedBox(
+    fit: BoxFit.scaleDown,
+    child: Text(texto, style: Theme.of(context).textTheme.labelLarge),
+  );
 
   Widget _carta(int fila, {required bool esOperacion}) {
     final pareja = (esOperacion ? _operaciones : _resultados)[fila];
@@ -312,9 +314,8 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (visible)
-              TextoConX(
+              OperacionAngosta(
                 texto,
-                alineacion: TextAlign.center,
                 estilo: const TextStyle(fontSize: 21, fontWeight: FontWeight.w700),
               )
             else

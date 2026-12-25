@@ -71,4 +71,19 @@ void main() {
       expect(numero('3').dx, closeTo(numero('1').dx, 4));
     }
   });
+
+  test('en una carta, una operación solo se corta antes de un signo', () {
+    for (final (formula, partes) in [
+      ('x^2 - 7x + 10', ['x^2', '- 7x', '+ 10']),
+      ('(x - 2)(x - 5)', ['(x - 2)', '(x - 5)']),
+      ('-3 + 5', ['-3', '+ 5']),
+      ('6 - (-3)', ['6', '- (-3)']),
+      (r'2^{x + 1} = 16', ['2^{x + 1}', '= 16']),
+      (r'\log_5(625) + \log_5(25)', [r'\log_5(625)', r'+ \log_5(25)']),
+      (r'x \ge 10', ['x', r'\ge 10']),
+      ('4 × (-2)', ['4', '× (-2)']),
+    ]) {
+      expect(OperacionAngosta.partes(formula), partes);
+    }
+  });
 }
