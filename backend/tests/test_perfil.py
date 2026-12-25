@@ -53,7 +53,7 @@ def test_avance_por_isla(cliente, bd, luna):
     assert [isla["tema"] for isla in avance] == islas
     assert avance[0] == {
         "tema": "enteros", "nombre": "Enteros", "lugar": "Colina de los signos", "simbolo": "±",
-        "abierta": False, "resueltos": 0, "al_primer_intento": 0,
+        "abierta": False, "resueltos": 0, "al_primer_intento": 0, "juegos": ["memoria"],
     }
 
     llenar(bd)

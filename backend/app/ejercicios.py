@@ -87,7 +87,11 @@ def pedir_ejercicio(
              WHERE mia.estudiante_id = %(estudiante)s
         )
         SELECT e.id, e.enunciado, e.expresion, e.opciones, p.pistas, p.parametros,
-               (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos
+               (SELECT count(*) FROM asignaciones a WHERE a.ejercicio_id = e.id) AS usos,
+               -- En Memoria ya vio el resultado de esta operación.
+               EXISTS (SELECT 1 FROM partidas_de_memoria m
+                        WHERE m.estudiante_id = %(estudiante)s AND m.tema = p.tema
+                          AND e.expresion = ANY(m.expresiones)) AS jugada
           FROM ejercicios e JOIN plantillas p ON p.id = e.plantilla_id
          WHERE e.plantilla_id = ANY(%(plantillas)s)
            AND e.estado = 'disponible'
@@ -99,7 +103,7 @@ def pedir_ejercicio(
                        OR a.estudiante_id IN (SELECT id FROM companeros))
            )
          -- Primero los que nadie ha visto. Repite el de otra persona solo si no queda ninguno.
-         ORDER BY usos, random() LIMIT 1
+         ORDER BY jugada, usos, random() LIMIT 1
         """,
         {
             "estudiante": estudiante["id"],
@@ -109,7 +113,7 @@ def pedir_ejercicio(
         },
     ).fetchone()
 
-    if ejercicio is None or ejercicio["usos"] > 0:
+    if ejercicio is None or ejercicio["usos"] > 0 or ejercicio["jugada"]:
         generador.pedir_mas([p["id"] for p in plantillas if not p["requiere_revision"]], nivel)
     if ejercicio is None:
         raise HTTPException(

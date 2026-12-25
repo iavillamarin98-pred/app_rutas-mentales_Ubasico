@@ -9,6 +9,7 @@ from typing import Annotated
 from fastapi import Depends, Header
 
 from app.traducciones import TRADUCCIONES
+from app.traducciones_de_historias import DE_HISTORIAS
 
 IDIOMAS = ("es", "en", "pt")
 NOMBRES = {"es": "español", "en": "inglés", "pt": "portugués de Brasil, tratándolo de você"}
@@ -47,6 +48,7 @@ def parece_otro_idioma(texto: str, idioma: str) -> bool:
 
 def traducir(texto: str, idioma: str, **datos) -> str:
     """Traduce y luego rellena los {huecos}. Si falta la traducción, queda en español."""
-    if idioma != "es" and texto in TRADUCCIONES:
-        texto = TRADUCCIONES[texto][IDIOMAS.index(idioma) - 1]
+    traducciones = TRADUCCIONES.get(texto) or DE_HISTORIAS.get(texto)
+    if idioma != "es" and traducciones:
+        texto = traducciones[IDIOMAS.index(idioma) - 1]
     return texto.format(**datos) if datos else texto

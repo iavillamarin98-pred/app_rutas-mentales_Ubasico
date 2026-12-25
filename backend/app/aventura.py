@@ -14,13 +14,14 @@ from difflib import SequenceMatcher
 
 from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, valores
 from app.formas import para_mostrar, separar
+from app.idiomas import parece_otro_idioma, traducir
 from app.repaso import REPASO
 from app.temas_de_10 import CUADRATICAS, SISTEMAS
 from app.temas_de_1bgu import FUNCIONES, INECUACIONES
 from app.temas_de_2bgu import EXPONENCIALES, LOGARITMOS, MATRICES
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import (
-    calcular, equivalentes, evaluar, numeros, resolver_ecuacion,
+    calcular, equivalentes, evaluar, resolver_ecuacion, tiene_numeros,
 )
 
 registro = logging.getLogger("uvicorn.error")
@@ -252,7 +253,7 @@ def resolver(nombre: str, expresion: str) -> str:
     return para_mostrar(junta)
 
 
-def crear_ejercicio(nombre: str, objeto: str, expresion: str) -> dict:
+def crear_ejercicio(nombre: str, objeto: str, expresion: str, idioma: str = "es") -> dict:
     """Enunciado, opciones, respuesta y cierre de la explicación para unos números."""
     modulo = MODULOS[PASOS[nombre].tema]
     respuesta = resolver(nombre, expresion)
@@ -260,7 +261,7 @@ def crear_ejercicio(nombre: str, objeto: str, expresion: str) -> dict:
     if opciones.count(respuesta) != 1 or len(set(opciones)) != 4:
         raise ValueError(f"opciones inservibles para {expresion}")
     return {
-        "enunciado": _rellenar(PASOS[nombre].pregunta, nombre, objeto, expresion),
+        "enunciado": _rellenar(PASOS[nombre].pregunta, nombre, objeto, expresion, idioma),
         "opciones": opciones,
         "respuesta": respuesta,
         "resolucion": modulo.resolver(expresion),
@@ -271,9 +272,9 @@ def _numeros_de(nombre: str, expresion: str) -> dict:
     return separar(expresion, [PASOS[nombre].forma])[1]
 
 
-def _rellenar(molde: str, nombre: str, objeto: str, expresion: str) -> str:
-    return molde.format(
-        ps=OBJETOS[objeto], e=para_mostrar(expresion.split(" ; ")[0]),
+def _rellenar(molde: str, nombre: str, objeto: str, expresion: str, idioma: str) -> str:
+    return traducir(molde, idioma).format(
+        ps=traducir(OBJETOS[objeto], idioma), e=para_mostrar(expresion.split(" ; ")[0]),
         **_numeros_de(nombre, expresion),
     )
 
@@ -281,7 +282,8 @@ def _rellenar(molde: str, nombre: str, objeto: str, expresion: str) -> str:
 def mostrar_escena(escena: dict, expresion: str) -> dict:
     """Texto y dibujo de una escena, con los números de un estudiante."""
     nombre, objeto = escena["paso"], escena["objeto"]
-    hecho = _rellenar(PASOS[nombre].hecho, nombre, objeto, expresion)
+    idioma = escena.get("idioma", "es")  # las primeras historias no lo guardaban
+    hecho = _rellenar(PASOS[nombre].hecho, nombre, objeto, expresion, idioma)
     cantidades = PASOS[nombre].cantidades(_numeros_de(nombre, expresion), objeto)
     return {
         "titulo": escena["titulo"],
@@ -292,44 +294,51 @@ def mostrar_escena(escena: dict, expresion: str) -> dict:
             "personajes": escena["personajes"],
             "decorado": escena["decorado"],
             "cantidades": cantidades,
-            "descripcion": _describir(escena, cantidades),
+            "descripcion": _describir(escena, cantidades, idioma),
         },
     }
 
 
-def _lista(partes: list[str]) -> str:
-    return " y ".join(filter(None, [", ".join(partes[:-1]), partes[-1]]))
+def _lista(partes: list[str], idioma: str) -> str:
+    """Traduce cada parte y las une: 'un faro, un árbol y una nube'."""
+    partes = [traducir(parte, idioma) for parte in partes]
+    return traducir(" y ", idioma).join(filter(None, [", ".join(partes[:-1]), partes[-1]]))
 
 
-def _describir_grupo(grupo: dict) -> str:
-    n, pieza = grupo["cantidad"], grupo["pieza"]
-    texto = "un cofre" if n == 1 else f"{n} {'cofres' if pieza == 'cofre' else OBJETOS[pieza]}"
-    return texto + (" que se quitan" if grupo["quitar"] else "")
+def _describir_grupos(grupos: list[dict], idioma: str) -> str:
+    textos = []
+    for grupo in grupos:
+        n, pieza = grupo["cantidad"], grupo["pieza"]
+        plural = traducir("cofres" if pieza == "cofre" else OBJETOS[pieza], idioma)
+        texto = traducir("un cofre", idioma) if n == 1 else f"{n} {plural}"
+        textos.append(texto + (traducir(" que se quitan", idioma) if grupo["quitar"] else ""))
+    return _lista(textos, idioma)
 
 
-def _describir(escena: dict, cantidades: dict) -> str:
+def _describir(escena: dict, cantidades: dict, idioma: str) -> str:
     """Para el lector de pantalla. No dice el resultado, igual que el dibujo."""
-    quienes = _lista([PERSONAJES[p] for p in escena["personajes"]])
+    lugar = traducir(LUGARES[escena["lugar"]], idioma)
     frases = [
-        f"{LUGARES[escena['lugar']].capitalize()}, {MOMENTOS[escena['momento']]}.",
-        f"{'Está' if len(escena['personajes']) == 1 else 'Están'} {quienes}.",
+        f"{lugar[0].upper()}{lugar[1:]}, {traducir(MOMENTOS[escena['momento']], idioma)}.",
+        traducir("Está {quienes}." if len(escena["personajes"]) == 1 else "Están {quienes}.", idioma,
+                 quienes=_lista([PERSONAJES[p] for p in escena["personajes"]], idioma)),
     ]
     if escena["decorado"]:
-        frases.append(f"Se ve {_lista([DECORADO[d] for d in escena['decorado']])}.")
+        frases.append(traducir("Se ve {cosas}.", idioma,
+                               cosas=_lista([DECORADO[d] for d in escena["decorado"]], idioma)))
     if cantidades["tipo"] == "recta":
-        sentido = "arriba" if cantidades["cambio"] > 0 else "abajo"
-        frases.append(
-            f"Una escala marca {cantidades['inicio']} {cantidades['medida']} "
-            f"y una flecha señala hacia {sentido}."
-        )
+        frases.append(traducir(
+            "Una escala marca {inicio} {medida} y una flecha señala hacia {sentido}.", idioma,
+            inicio=cantidades["inicio"], medida=traducir(cantidades["medida"], idioma),
+            sentido=traducir("arriba" if cantidades["cambio"] > 0 else "abajo", idioma)))
     elif cantidades["tipo"] == "objetos":
-        frases.append(f"Hay {_lista([_describir_grupo(g) for g in cantidades['grupos']])}.")
+        frases.append(traducir(
+            "Hay {cosas}.", idioma, cosas=_describir_grupos(cantidades["grupos"], idioma)))
     else:
-        izquierda, derecha = (
-            _lista([_describir_grupo(g) for g in cantidades[lado]])
-            for lado in ("izquierda", "derecha")
-        )
-        frases.append(f"Una balanza en equilibrio. A la izquierda, {izquierda}. A la derecha, {derecha}.")
+        frases.append(traducir(
+            "Una balanza en equilibrio. A la izquierda, {izquierda}. A la derecha, {derecha}.", idioma,
+            izquierda=_describir_grupos(cantidades["izquierda"], idioma),
+            derecha=_describir_grupos(cantidades["derecha"], idioma)))
     return " ".join(frases)
 
 
@@ -355,15 +364,21 @@ MOTIVOS = [
 ]
 
 
-def _pedido_inicial(nombres: list[str], objeto: str) -> str:
-    ocurre = " ".join(PASOS[nombre].idea.format(ps=OBJETOS[objeto]) for nombre in nombres)
-    return (
-        f"Esta aventura trata de {random.choice(MOTIVOS)}.\n"
-        f"En ella ocurrirá esto: {ocurre}\n"
-        '"titulo": un título de 2 a 5 palabras.\n'
-        '"objetivo": en una frase, qué quiere conseguir Aristóteles. '
-        "Por ejemplo: Aristóteles quiere llevar un regalo a su amigo del templo."
-    )
+PEDIDO_INICIAL = """Esta aventura trata de {motivo}.
+En ella ocurrirá esto: {ocurre}
+"titulo": un título de 2 a 5 palabras.
+"objetivo": en una frase, qué quiere conseguir Aristóteles. \
+Por ejemplo: Aristóteles quiere llevar un regalo a su amigo del templo."""
+
+
+def _idea(nombre: str, objeto: str, idioma: str) -> str:
+    return traducir(PASOS[nombre].idea, idioma).format(ps=traducir(OBJETOS[objeto], idioma))
+
+
+def _pedido_inicial(nombres: list[str], objeto: str, idioma: str) -> str:
+    return traducir(
+        PEDIDO_INICIAL, idioma, motivo=traducir(random.choice(MOTIVOS), idioma),
+        ocurre=" ".join(_idea(nombre, objeto, idioma) for nombre in nombres))
 
 
 # Qué pasa en cada escena, para que la historia avance y tenga un final.
@@ -383,27 +398,32 @@ def elegir_lugar(paso: Paso, visitados: list[str]) -> str:
     return random.choice(nuevos or otros or list(paso.lugares))
 
 
-def _elenco(paso: Paso) -> str:
+def _elenco(paso: Paso, idioma: str) -> str:
     """Quiénes pueden salir: Aristóteles y otros dos, que es lo que cabe en el dibujo."""
     otros = [p for p in PERSONAJES if p not in ("aristoteles", paso.personaje)]
     elegidos = ([paso.personaje] if paso.personaje else []) + random.sample(otros, 2)
-    return _lista(["Aristóteles", *(PERSONAJES[p] for p in elegidos[:2])])
+    return _lista(["Aristóteles", *(PERSONAJES[p] for p in elegidos[:2])], idioma)
+
+
+PEDIDO_DE_ESCENA = """Objetivo de la aventura: {objetivo}
+Lo que ya se contó: {antes}
+Escribe la escena {numero} de {total}. {avance}
+Ahora están en {lugar}. No nombres ningún otro lugar.
+En esta escena solo pueden salir {elenco}.
+Justo después de tu narración ocurre esto, no lo cuentes tú: {idea}
+"titulo": de 2 a 4 palabras.
+"narracion": una o dos frases nuevas que siguen la historia. No repitas lo ya contado.
+"decorado": qué más se ve en ese lugar."""
 
 
 def _pedido_de_escena(
-    numero: int, paso: Paso, objeto: str, objetivo: str, antes: list[str], lugar: str
+    numero: int, nombre: str, objeto: str, objetivo: str, antes: list[str], lugar: str, idioma: str
 ) -> str:
-    return (
-        f"Objetivo de la aventura: {objetivo}\n"
-        f"Lo que ya se contó: {' '.join(antes) or 'nada, esta es la primera escena.'}\n"
-        f"Escribe la escena {numero} de {ESCENAS}. {AVANCE[numero - 1]}\n"
-        f"Ahora están en {LUGARES[lugar]}. No nombres ningún otro lugar.\n"
-        f"En esta escena solo pueden salir {_elenco(paso)}.\n"
-        f"Justo después de tu narración ocurre esto, no lo cuentes tú: {paso.idea.format(ps=OBJETOS[objeto])}\n"
-        '"titulo": de 2 a 4 palabras.\n'
-        '"narracion": una o dos frases nuevas que siguen la historia. No repitas lo ya contado.\n'
-        '"decorado": qué más se ve en ese lugar.'
-    )
+    return traducir(
+        PEDIDO_DE_ESCENA, idioma, objetivo=objetivo, numero=numero, total=ESCENAS,
+        antes=" ".join(antes) or traducir("nada, esta es la primera escena.", idioma),
+        avance=traducir(AVANCE[numero - 1], idioma), lugar=traducir(LUGARES[lugar], idioma),
+        elenco=_elenco(PASOS[nombre], idioma), idea=_idea(nombre, objeto, idioma))
 
 
 def _esquema(campos: dict) -> dict:
@@ -424,75 +444,121 @@ def _esquema_de_escena() -> dict:
     })
 
 
-CANTIDADES_EN_PALABRAS = re.compile(
-    r"\b(doble|triple|mitad|docena|par|pareja|ambos|ambas|primer[oa]?|segund[oa]|tercer[oa]?|x)\b"
-)
+# Los controles del texto, uno por idioma.
+CANTIDADES_EN_PALABRAS = {
+    "es": re.compile(
+        r"\b(doble|triple|mitad|docena|par|pareja|ambos|ambas|primer[oa]?|segund[oa]|tercer[oa]?|x)\b"),
+    "en": re.compile(r"\b(double|triple|half|dozen|pair|couple|both|third|x)\b"),
+    "pt": re.compile(r"\b(dobro|triplo|metade|dúzia|par|casal|duas|ambos|ambas|segund[oa]|x)\b"),
+}
 
 
-LUGARES_SIN_DIBUJO = re.compile(
-    r"\b(r[ií]os?|lagos?|cuevas?|castillos?|ciudad(es)?|pueblos?|desiertos?|casas?|selvas?|valles?)\b")
+LUGARES_SIN_DIBUJO = {
+    "es": re.compile(
+        r"\b(r[ií]os?|lagos?|cuevas?|castillos?|ciudad(es)?|pueblos?|desiertos?|casas?|selvas?|valles?)\b"),
+    "en": re.compile(
+        r"\b(rivers?|lakes?|caves?|castles?|city|cities|towns?|villages?|deserts?|houses?|jungles?|"
+        r"valleys?)\b"),
+    "pt": re.compile(
+        r"\b(rios?|lagos?|cavernas?|grutas?|castelos?|cidades?|vilas?|aldeias?|desertos?|casas?|"
+        r"selvas?|vales?)\b"),
+}
 
 # Nadie lee el texto antes que el estudiante: ante la duda, se escribe otra vez.
-NO_APTO = re.compile(
-    r"\b(mat(ar|a|an|ó|aron)|muert\w*|muer[eo]\w*|morir\w*|asesin\w*|sangr\w*|herid\w*|heri[rd]\w*|"
-    r"golpe\w*|pele(a|an|ar|as)|lucha\w*|guerra\w*|batalla\w*|ataca\w*|ataque\w*|armas?|espadas?|"
-    r"cuchill\w*|pistola\w*|bombas?|veneno\w*|tumbas?|cementerio\w*|cad[aá]ver\w*|demoni\w*|diablo\w*|"
-    r"infierno\w*|monstruo\w*|terror\w*|aterr\w*|horribl\w*|ahog\w*|fondo del (mar|agua)|secuestr\w*|rob(a|an|ar|ó|aron|o)|"
-    r"ladr[oó]n\w*|c[aá]rcel\w*|prisi[oó]n\w*|esclav\w*|drogas?|vino|cerveza\w*|borrach\w*|alcohol\w*|"
-    r"cigarr\w*|fuma\w*|tabaco|apuesta\w*|sex\w*|desnud\w*|bes(o|os|a|an|ar)|novi[oa]s?|"
-    r"tont[oa]s?|est[uú]pid\w*|idiotas?|in[uú]til\w*|loc[oa]s?|fe[oa]s?|gord[oa]s?|odi(o|a|an|ar)|"
-    r"suma\w*|rest(a|as|ar)|multiplic\w*|ecuaci\w*|n[uú]meros?|matem[aá]tic\w*)\b"
-)
+NO_APTO = {
+    "es": re.compile(
+        r"\b(mat(ar|a|an|ó|aron)|muert\w*|muer[eo]\w*|morir\w*|asesin\w*|sangr\w*|herid\w*|heri[rd]\w*|"
+        r"golpe\w*|pele(a|an|ar|as)|lucha\w*|guerra\w*|batalla\w*|ataca\w*|ataque\w*|armas?|espadas?|"
+        r"cuchill\w*|pistola\w*|bombas?|veneno\w*|tumbas?|cementerio\w*|cad[aá]ver\w*|demoni\w*|diablo\w*|"
+        r"infierno\w*|monstruo\w*|terror\w*|aterr\w*|horribl\w*|ahog\w*|fondo del (mar|agua)|secuestr\w*|rob(a|an|ar|ó|aron|o)|"
+        r"ladr[oó]n\w*|c[aá]rcel\w*|prisi[oó]n\w*|esclav\w*|drogas?|vino|cerveza\w*|borrach\w*|alcohol\w*|"
+        r"cigarr\w*|fuma\w*|tabaco|apuesta\w*|sex\w*|desnud\w*|bes(o|os|a|an|ar)|novi[oa]s?|"
+        r"tont[oa]s?|est[uú]pid\w*|idiotas?|in[uú]til\w*|loc[oa]s?|fe[oa]s?|gord[oa]s?|odi(o|a|an|ar)|"
+        r"suma\w*|rest(a|as|ar)|multiplic\w*|ecuaci\w*|n[uú]meros?|matem[aá]tic\w*)\b"
+    ),
+    "en": re.compile(
+        r"\b(kill\w*|dead\w*|die[sd]?|dying|deaths?|murder\w*|blood\w*|wound\w*|hurts?|hit|hits|punch\w*|"
+        r"fight\w*|fought|wars?|battle\w*|attack\w*|weapons?|guns?|swords?|knife|knives|bombs?|poison\w*|"
+        r"tombs?|graves?|cemeter\w*|corpses?|demons?|devils?|hell|monsters?|terror\w*|terrif\w*|horribl\w*|"
+        r"drown\w*|bottom of the (sea|water)|kidnap\w*|steal\w*|stole\w*|thief|thieves|robs?|robbed|"
+        r"jails?|prison\w*|slave\w*|drugs?|wine|beers?|drunk\w*|alcohol\w*|cigar\w*|smok(e|es|ing|ed)|"
+        r"tobacco|bets?|gambl\w*|sex\w*|naked|kiss\w*|boyfriends?|girlfriends?|stupid\w*|idiots?|dumb|"
+        r"useless|crazy|ugly|fat|hat(e|es|ed)|subtract\w*|multipl\w*|equations?|numbers?|math\w*)\b"
+    ),
+    "pt": re.compile(
+        r"\b(mat(ar|am|ou|aram)|mort\w*|morr\w*|assassin\w*|sang(ue|r\w*)|ferid\w*|ferir\w*|golpe\w*|"
+        r"brig(a|am|ar|as|ou)|lut(a|am|ar|as|ou)|guerra\w*|batalha\w*|atac\w*|ataque\w*|armas?|espadas?|"
+        r"facas?|pistola\w*|bombas?|veneno\w*|túmulos?|cemitério\w*|cadáver\w*|demôni\w*|diabo\w*|"
+        r"inferno\w*|monstro\w*|terror\w*|aterroriz\w*|horríve\w*|afog\w*|fundo d[oa] (mar|água)|"
+        r"sequestr\w*|roub\w*|ladr\w*|cadeia|prisão|prisões|escrav\w*|drogas?|vinhos?|cervejas?|"
+        r"bêbad\w*|álcool|alcoólic\w*|cigarr\w*|fum(a|ar|am|ou)|tabaco|aposta\w*|sex(o|y|ual\w*)|"
+        r"nu|nua|beij\w*|namorad\w*|burr[oa]s?|estúpid\w*|idiotas?|inút\w*|louc[oa]s?|fei[oa]s?|"
+        r"gord[oa]s?|odei\w*|odiar|somar?|subtra\w*|multiplic\w*|equaç\w*|números?|matemátic\w*)\b"
+    ),
+}
+LETRAS = "a-záéíóúüñàâãêôõç"
 
 
-def revisar_texto(texto: str, maximo: int) -> list[str]:
+def revisar_texto(texto: str, maximo: int, idioma: str = "es") -> list[str]:
     errores = []
     if not 3 <= len(texto) <= maximo:
         errores.append("texto demasiado corto o demasiado largo")
-    if numeros(texto) or CANTIDADES_EN_PALABRAS.search(texto.lower()):
+    if tiene_numeros(texto, idioma) or CANTIDADES_EN_PALABRAS[idioma].search(texto.lower()):
         errores.append("la narración dice una cantidad")
     if re.search(r"[¿?{}<>()\[\]\n]", texto):
         errores.append("la narración tiene una pregunta o signos que no debe")
-    if re.search(r"[^a-záéíóúüñ\s.,;:!¡\"«»'’-]", texto.lower()):
+    if re.search(rf"[^{LETRAS}\s.,;:!¡\"«»'’-]", texto.lower()):
         errores.append("tiene letras o signos de otro idioma")
-    if NO_APTO.search(texto.lower()):
+    if parece_otro_idioma(texto, idioma):
+        errores.append("está en otro idioma")
+    if NO_APTO[idioma].search(texto.lower()):
         errores.append("tiene una palabra que no va en esta app")
     if any(len(frase.split()) > 25 for frase in re.split(r"[.!;]", texto)):
         errores.append("tiene una frase demasiado larga")
     return errores
 
 
-def _personajes(narracion: str, paso: Paso) -> list[str]:
+# Cómo se reconoce a cada uno en el texto.
+NOMBRADOS = {
+    "es": {"companero": "compañero", "pescador": "pescador", "buzo": "buzo"},
+    "en": {"companero": "companion", "pescador": "fisherm", "buzo": "diver"},
+    "pt": {"companero": "companheiro", "pescador": "pescador", "buzo": "mergulhador"},
+}
+
+
+def _personajes(narracion: str, paso: Paso, idioma: str) -> list[str]:
     """Se dibuja a quien aparece en el texto. Aristóteles está siempre."""
     texto = narracion.lower()
-    nombrados = [p for p, palabra in
-                 (("companero", "compañero"), ("pescador", "pescador"), ("buzo", "buzo"))
+    nombrados = [p for p, palabra in NOMBRADOS[idioma].items()
                  if palabra in texto and p != paso.personaje]
     obligatorios = ["aristoteles"] + ([paso.personaje] if paso.personaje else [])
     return (obligatorios + nombrados)[:4]
 
 
-def armar_escena(dada: dict, nombre: str, objeto: str) -> tuple[dict, list[str]]:
+def armar_escena(
+    dada: dict, nombre: str, objeto: str, idioma: str = "es"
+) -> tuple[dict, list[str]]:
     """Revisa una escena escrita por la IA. Devuelve la escena y sus errores."""
     paso = PASOS[nombre]
     titulo, narracion = dada["titulo"].strip().rstrip("."), dada["narracion"].strip()
     titulo = titulo[:1].upper() + titulo[1:]
-    narracion = re.sub(r"(^|[.!] )([a-záéíóúñ])", lambda m: m[1] + m[2].upper(), narracion)
-    narracion = narracion.replace("aristóteles", "Aristóteles")
+    narracion = re.sub(rf"(^|[.!] )([{LETRAS}])", lambda m: m[1] + m[2].upper(), narracion)
+    aristoteles = traducir("Aristóteles", idioma)
+    narracion = narracion.replace(aristoteles.lower(), aristoteles)
     if not narracion.endswith((".", "!")):
         narracion += "."
-    errores = revisar_texto(titulo, 60) + revisar_texto(narracion, 220)
+    errores = revisar_texto(titulo, 60, idioma) + revisar_texto(narracion, 220, idioma)
     # Un nombre propio en medio de la frase es alguien que la app no sabe dibujar.
-    nombres = set(re.findall(r"(?<=[a-záéíóúñ,;:] )[A-ZÁÉÍÓÚÑ]\w+", narracion)) - {"Aristóteles"}
+    nombres = set(re.findall(rf"(?<=[{LETRAS},;:] )[A-ZÁÉÍÓÚÑÂÊÔÀ]\w+", narracion)) - {aristoteles}
     if nombres:
         errores.append(f"nombra a {', '.join(sorted(nombres))}")
     # El dibujo y el texto deben ser del mismo lugar.
     lugar = dada["lugar"]
     dichos = [otro for otro in LUGARES if re.search(
-        rf"\b{LUGARES[otro].split()[1]}\b", narracion.lower())]
-    if (dichos and lugar not in dichos) or LUGARES_SIN_DIBUJO.search(narracion.lower()):
+        rf"\b{traducir(LUGARES[otro], idioma).split()[1]}\b", narracion.lower())]
+    if (dichos and lugar not in dichos) or LUGARES_SIN_DIBUJO[idioma].search(narracion.lower()):
         errores.append("habla de otro lugar")
-    personajes = _personajes(narracion, paso)
+    personajes = _personajes(narracion, paso, idioma)
     if len(personajes) > 3:
         errores.append("más de 3 personajes")
     if (lugar not in paso.lugares or dada["momento"] not in MOMENTOS
@@ -503,7 +569,7 @@ def armar_escena(dada: dict, nombre: str, objeto: str) -> tuple[dict, list[str]]
     return {
         "titulo": titulo, "narracion": narracion, "lugar": lugar,
         "momento": dada["momento"], "personajes": personajes, "decorado": decorado,
-        "paso": nombre, "objeto": objeto,
+        "paso": nombre, "objeto": objeto, "idioma": idioma,
     }, errores
 
 
@@ -513,28 +579,28 @@ OBJETIVO_DE_RESERVA = "Aristóteles quiere conocer un lugar nuevo con su compañ
 
 
 def redactar_inicio(
-    nombres: list[str], objeto: str, ya_existe: Callable[[str], bool]
+    nombres: list[str], objeto: str, ya_existe: Callable[[str], bool], idioma: str = "es"
 ) -> tuple[str, str]:
     """El título y qué busca Aristóteles. Si la IA no acierta, unos fijos."""
     for _ in range(INTENTOS):
         try:
             dada = ia.pedir_json(
-                INSTRUCCIONES, _pedido_inicial(nombres, objeto),
+                traducir(INSTRUCCIONES, idioma), _pedido_inicial(nombres, objeto, idioma),
                 _esquema({"objetivo": TEXTO, "titulo": TEXTO}),
             )
             titulo, objetivo = dada["titulo"].strip().rstrip("."), dada["objetivo"].strip()
         except (ValueError, KeyError, TypeError, AttributeError):
             continue
-        errores = revisar_texto(titulo, 60) + revisar_texto(objetivo, 200)
+        errores = revisar_texto(titulo, 60, idioma) + revisar_texto(objetivo, 200, idioma)
         if not errores and not ya_existe(titulo):
             return titulo, objetivo
         registro.info("Título descartado (%s): %s", titulo, "; ".join(errores) or "ya existe")
-    return TITULO_DE_RESERVA, OBJETIVO_DE_RESERVA
+    return traducir(TITULO_DE_RESERVA, idioma), traducir(OBJETIVO_DE_RESERVA, idioma)
 
 
 def redactar_escena(
     numero: int, nombre: str, objeto: str, objetivo: str, antes: list[str],
-    visitados: list[str], ya_existe: Callable[[str], bool],
+    visitados: list[str], ya_existe: Callable[[str], bool], idioma: str = "es",
 ) -> dict:
     """Pide una escena hasta que pase los controles. Si no lo logra, usa un texto fijo.
 
@@ -544,11 +610,11 @@ def redactar_escena(
     for _ in range(INTENTOS):
         try:
             dada = ia.pedir_json(
-                INSTRUCCIONES,
-                _pedido_de_escena(numero, PASOS[nombre], objeto, objetivo, antes, lugar),
+                traducir(INSTRUCCIONES, idioma),
+                _pedido_de_escena(numero, nombre, objeto, objetivo, antes, lugar, idioma),
                 _esquema_de_escena(),
             )
-            escena, errores = armar_escena(dada | {"lugar": lugar}, nombre, objeto)
+            escena, errores = armar_escena(dada | {"lugar": lugar}, nombre, objeto, idioma)
         except (ValueError, KeyError, TypeError, AttributeError) as error:
             registro.info("Escena descartada: %s", error)
             continue
@@ -560,7 +626,7 @@ def redactar_escena(
             return escena
         registro.info("Escena descartada (%s): %s", escena["narracion"], "; ".join(errores))
     registro.warning("Escena %s con texto de reserva.", numero)
-    return escena_de_reserva(numero, nombre, objeto)
+    return escena_de_reserva(numero, nombre, objeto, idioma)
 
 
 def _se_parecen(uno: str, otro: str) -> bool:
@@ -576,12 +642,13 @@ NARRACIONES_DE_RESERVA = [
 ]
 
 
-def escena_de_reserva(numero: int, nombre: str, objeto: str) -> dict:
+def escena_de_reserva(numero: int, nombre: str, objeto: str, idioma: str = "es") -> dict:
     paso = PASOS[nombre]
-    narracion = NARRACIONES_DE_RESERVA[numero - 1]
+    narracion = traducir(NARRACIONES_DE_RESERVA[numero - 1], idioma)
     return {
-        "titulo": "Fin del viaje" if numero == ESCENAS else "En camino", "narracion": narracion,
+        "titulo": traducir("Fin del viaje" if numero == ESCENAS else "En camino", idioma),
+        "narracion": narracion,
         "lugar": random.choice(paso.lugares), "momento": "dia",
-        "personajes": _personajes(narracion, paso), "decorado": ["nube"],
-        "paso": nombre, "objeto": objeto,
+        "personajes": _personajes(narracion, paso, idioma), "decorado": ["nube"],
+        "paso": nombre, "objeto": objeto, "idioma": idioma,
     }

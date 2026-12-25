@@ -17,15 +17,17 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 11 | Perfil del estudiante y avance por isla | Hecha |
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
-| 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
+| 14 | Historias de la pantalla Aventura | Hecha; se escriben en el momento |
 | 15 | Grado escolar e islas de cada grado | Hecha; los seis grados tienen temas |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
-| 22 | Temas de 2.º de bachillerato y repaso de 3.º | Hecha; plantillas provisionales |
-| 21 | Temas de 1.º de bachillerato | Hecha; plantillas provisionales |
-| 20 | Temas de 10.º EGB | Hecha; plantillas provisionales |
+| 18 | Español, inglés y portugués | Hecha; falta que alguien revise las traducciones |
 | 19 | Dibujo de cada operación | Hecha |
-| 18 | Español, inglés y portugués | Hecha; faltan las historias y que alguien revise las traducciones |
+| 20 | Temas de 10.º EGB | Hecha; plantillas provisionales |
+| 21 | Temas de 1.º de bachillerato | Hecha; plantillas provisionales |
+| 22 | Temas de 2.º de bachillerato y repaso de 3.º | Hecha; plantillas provisionales |
+| 23 | Historias en inglés y portugués | Hecha; falta que alguien revise las traducciones |
+| 24 | Juego Memoria | Hecha; premio y límite provisionales |
 
 ## Parte 1: cuentas e inicio de sesión
 
@@ -360,7 +362,7 @@ todo sale en español.
 - `app/contenido.py`: el enunciado en inglés y portugués es una pregunta fija con la misma expresión
   que comprobó SymPy. No lo traduce la IA.
 - El chat responde en el idioma elegido, y las señales de malestar se buscan siempre en los tres.
-- Los problemas con historia y las historias de Aventura siguen solo en español.
+- Los problemas con historia siguen solo en español. Las historias de Aventura, en la parte 23.
 
 `tests/test_idiomas.py` avisa si falta traducir algún texto. Las traducciones, sobre todo las de
 seguridad, las debe revisar una persona que domine cada idioma.
@@ -403,6 +405,25 @@ acertar, la inecuación se ve como una parte de la recta numérica.
 Exponenciales, logaritmos y matrices de 2 por 2, en `app/temas_de_2bgu.py`. El repaso, en
 `app/repaso.py`, no tiene ejercicios propios: usa los de los temas anteriores. Las plantillas están
 en `app/migraciones/024_temas_de_2bgu_y_repaso.sql`.
+
+## Parte 23: historias en inglés y portugués
+
+La historia se escribe en el idioma que tiene la app cuando se pide. A la IA se le habla en ese
+idioma y Python pone la frase con los números. Los textos fijos están en
+`app/traducciones_de_historias.py`, y los controles de palabras de cada idioma, en `app/aventura.py`.
+Si el estudiante cambia de idioma, empieza otra historia; al volver, retoma la que dejó.
+
+## Parte 24: juego Memoria
+
+En `app/juegos.py`. Son 4 operaciones y sus 4 resultados, todos distintos y comprobados con SymPy.
+
+| Ruta | Qué hace |
+| --- | --- |
+| `POST /juegos/memoria` | Entrega las 4 parejas de un tema |
+| `POST /juegos/memoria/{id}/terminado` | Suma 10 dracmas, solo en las 3 primeras partidas del día |
+
+`GET /yo/avance` dice en `juegos` qué islas lo tienen. Las operaciones que salieron en el juego se
+evitan después como ejercicio, y nunca sale una que el estudiante tenga por resolver.
 
 ## Probarlo
 

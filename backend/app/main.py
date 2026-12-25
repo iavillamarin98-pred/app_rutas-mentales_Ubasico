@@ -6,7 +6,7 @@ from fastapi import FastAPI, HTTPException, Request, Response
 from fastapi.exception_handlers import http_exception_handler
 
 from app import asistente, chat, cuentas, cursos, ejercicios, historias, perfil, recuperacion, reportes
-from app import respuestas, retos, tienda
+from app import juegos, respuestas, retos, tienda
 from app.banco import generador
 from app.base_de_datos import aplicar_migraciones
 from app.config import configuracion
@@ -45,6 +45,7 @@ app.include_router(ejercicios.rutas)
 app.include_router(historias.rutas)
 app.include_router(respuestas.rutas)
 app.include_router(retos.rutas)
+app.include_router(juegos.rutas)
 app.include_router(tienda.rutas)
 app.include_router(reportes.rutas)
 app.include_router(chat.rutas)

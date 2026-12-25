@@ -733,4 +733,10 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "Se multiplica cada diagonal y se resta la segunda de la primera.": (
         "Multiply each diagonal and subtract the second from the first.",
         "Multiplica-se cada diagonal e subtrai-se a segunda da primeira."),
+
+    # ---------- Juegos ----------
+    "Este juego todavía no está en esta isla.": (
+        "This game is not on this island yet.", "Este jogo ainda não está nesta ilha."),
+    "No encontramos ese juego.": ("We could not find that game.", "Não encontramos esse jogo."),
+    "Ya terminaste este juego.": ("You already finished this game.", "Você já terminou este jogo."),
 }

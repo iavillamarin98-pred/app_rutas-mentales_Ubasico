@@ -11,7 +11,7 @@ import httpx
 import psycopg
 from psycopg.types.json import Jsonb
 
-from app import aventura
+from app import aventura, contenido
 from app.base_de_datos import abrir_conexion
 from app.config import configuracion
 
@@ -21,14 +21,16 @@ FALLOS_PERMITIDOS = 2  # de Ollama, seguidos
 
 
 def encargar(
-    conexion: psycopg.Connection, estudiante_id: int, tema: str, adelantada: bool = False
+    conexion: psycopg.Connection, estudiante_id: int, tema: str, idioma: str = "es",
+    adelantada: bool = False,
 ) -> int:
     """Anota una historia por escribir. Devuelve el id de la aventura del estudiante."""
     historia = conexion.execute(
-        """INSERT INTO historias (tema, modelo, estado, estudiante_id, objeto, pasos, adelantada)
-           VALUES (%s, %s, 'escribiendo', %s, %s, %s, %s) RETURNING id""",
+        """INSERT INTO historias (tema, modelo, estado, estudiante_id, objeto, pasos, adelantada,
+                                  idioma)
+           VALUES (%s, %s, 'escribiendo', %s, %s, %s, %s, %s) RETURNING id""",
         (tema, configuracion.ollama_modelo, estudiante_id, random.choice(list(aventura.OBJETOS)),
-         Jsonb(aventura.pasos_para(tema)), adelantada),
+         Jsonb(aventura.pasos_para(tema)), adelantada, idioma),
     ).fetchone()
     return conexion.execute(
         "INSERT INTO aventuras (estudiante_id, historia_id) VALUES (%s, %s) RETURNING id",
@@ -68,7 +70,7 @@ def escribir_siguiente() -> bool:
 
 def _escribir_inicio(historia: dict) -> None:
     titulo, objetivo = aventura.redactar_inicio(
-        historia["pasos"], historia["objeto"], _ya_existe("historias", "titulo"))
+        historia["pasos"], historia["objeto"], _ya_existe("historias", "titulo"), historia["idioma"])
     with abrir_conexion() as conexion:
         conexion.execute(
             "UPDATE historias SET titulo = %s, objetivo = %s, fallos = 0 WHERE id = %s",
@@ -81,11 +83,12 @@ def _escribir_escena(historia: dict) -> None:
     if historia["fallos"] >= FALLOS_PERMITIDOS:
         # Ya empezó a leerla: se termina con textos fijos en vez de dejarla a medias.
         escena = aventura.escena_de_reserva(
-            numero, historia["pasos"][numero - 1], historia["objeto"])
+            numero, historia["pasos"][numero - 1], historia["objeto"], historia["idioma"])
     else:
         escena = aventura.redactar_escena(
             numero, historia["pasos"][numero - 1], historia["objeto"], historia["objetivo"],
-            historia["antes"], historia["visitados"], _ya_existe("plantillas", "parametros ->> 'narracion'"))
+            historia["antes"], historia["visitados"],
+            _ya_existe("plantillas", "parametros ->> 'narracion'"), historia["idioma"])
     with abrir_conexion() as conexion:
         _guardar_escena(conexion, historia, numero, escena)
 
@@ -115,19 +118,25 @@ def _guardar_escena(
                                    requiere_revision, provisional, historia_id, escena)
            SELECT tema, %s, %s, '', pistas, explicacion, false, true, %s, %s
              FROM plantillas WHERE curso_id IS NULL AND historia_id IS NULL AND nombre = %s
-           RETURNING id, explicacion""",
+           RETURNING id, tema, explicacion""",
         (f"historia {historia['id']}, escena {numero}", Jsonb(escena), historia["id"], numero,
          aventura.PASOS[escena["paso"]].pistas_de),
     ).fetchone()
     expresion = _elegir_numeros(conexion, historia["estudiante_id"], escena["paso"])
     # Aquí comprueba SymPy. Si algo no cuadra, da error y la escena no se guarda.
-    ejercicio = aventura.crear_ejercicio(escena["paso"], escena["objeto"], expresion)
+    ejercicio = aventura.crear_ejercicio(
+        escena["paso"], escena["objeto"], expresion, historia["idioma"])
+    explicacion = contenido.explicacion({
+        "tema": plantilla["tema"], "parametros": {}, "expresion": expresion,
+        "explicacion_base": plantilla["explicacion"],
+        "explicacion": f"{plantilla['explicacion']} {ejercicio['resolucion']}",
+    }, historia["idioma"])
     nuevo = conexion.execute(
         """INSERT INTO ejercicios (plantilla_id, expresion, enunciado, opciones, respuesta,
                                    explicacion, modelo, estado, nivel)
            VALUES (%s, %s, %s, %s, %s, %s, 'python', 'disponible', 1) RETURNING id""",
         (plantilla["id"], expresion, ejercicio["enunciado"], Jsonb(ejercicio["opciones"]),
-         ejercicio["respuesta"], f"{plantilla['explicacion']} {ejercicio['resolucion']}"),
+         ejercicio["respuesta"], explicacion),
     ).fetchone()
     conexion.execute(
         "INSERT INTO asignaciones (ejercicio_id, estudiante_id) VALUES (%s, %s)",

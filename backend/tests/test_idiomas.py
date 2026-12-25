@@ -12,6 +12,7 @@ from app.aventura import MODULOS
 from app.cursos import QUE_VERA_EL_TUTOR, QUE_VERAN_LOS_DEMAS
 from app.idiomas import elegir_idioma, traducir
 from app.traducciones import TRADUCCIONES
+from app.traducciones_de_historias import DE_HISTORIAS
 from app.verificador import numeros, numeros_en_tres_idiomas
 from ayudas import con_token, crear_estudiante, resolver
 
@@ -56,7 +57,7 @@ def test_todo_lo_visible_tiene_traduccion(cliente, bd):
                     "HTTPException", "traducir"):
                 textos |= {a.value for a in nodo.args
                            if isinstance(a, ast.Constant) and isinstance(a.value, str)}
-    assert {t for t in textos if t not in TRADUCCIONES} == set()
+    assert {t for t in textos if t not in TRADUCCIONES | DE_HISTORIAS} == set()
 
 
 def test_las_traducciones_conservan_huecos_y_formulas():

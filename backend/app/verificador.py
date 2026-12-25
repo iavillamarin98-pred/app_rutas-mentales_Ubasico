@@ -83,6 +83,13 @@ def numeros_en_tres_idiomas(texto: str) -> set[int]:
     return numeros(BUSCAR_OTRAS.sub(lambda m: str(OTRAS_PALABRAS[m[0]]), texto.lower()))
 
 
+def tiene_numeros(texto: str, idioma: str) -> bool:
+    """Por idioma: "once" es un número en español, pero no en inglés; "dos" no lo es en portugués."""
+    if idioma == "es":
+        return bool(numeros(texto))
+    return bool(re.search(r"\d", texto) or BUSCAR_OTRAS.search(texto.lower()))
+
+
 def numeros(texto: str) -> set[int]:
     """Números del texto, sin signo: '5 bajo cero' y '-5' cuentan igual."""
     texto = BUSCAR_PALABRAS.sub(lambda m: str(PALABRAS[m[0]]), texto.lower())

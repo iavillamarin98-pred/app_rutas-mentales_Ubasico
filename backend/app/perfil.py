@@ -9,6 +9,7 @@ from pydantic import BaseModel, Field
 from app.base_de_datos import Conexion
 from app.idiomas import Idioma, traducir
 from app.islas import GRADOS, Grado, islas_de
+from app.juegos import juegos_de
 from app.seguridad import EstudianteActual
 
 rutas = APIRouter(tags=["perfil del estudiante"])
@@ -44,6 +45,7 @@ class AvanceDeIsla(BaseModel):
     abierta: bool
     resueltos: int
     al_primer_intento: int
+    juegos: list[str]
 
 
 @rutas.patch("/yo/perfil")
@@ -94,7 +96,10 @@ def ver_mi_avance(
     ).fetchall()
     por_tema = {fila["tema"]: fila for fila in filas}
     vacia = {"resueltos": 0, "al_primer_intento": 0}
-    return [vacia | por_tema.get(isla["tema"], {}) | isla for isla in islas_de(conexion, grado, idioma)]
+    return [
+        vacia | por_tema.get(isla["tema"], {}) | isla | {"juegos": juegos_de(isla["tema"])}
+        for isla in islas_de(conexion, grado, idioma)
+    ]
 
 
 @rutas.get("/grados")
