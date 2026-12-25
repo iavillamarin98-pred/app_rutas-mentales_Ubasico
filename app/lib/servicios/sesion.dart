@@ -163,8 +163,8 @@ class Sesion extends ChangeNotifier {
     return resultado;
   }
 
-  Future<Map<String, dynamic>> terminarMemoria(int id) async {
-    final resultado = await api.terminarMemoria(id);
+  Future<Map<String, dynamic>> terminarJuego(String juego, int id) async {
+    final resultado = await api.terminarJuego(juego, id);
     cuenta = {...cuenta, 'dracmas': resultado['dracmas']};
     notifyListeners();
     return resultado;

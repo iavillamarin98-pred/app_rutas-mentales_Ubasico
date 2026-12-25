@@ -547,9 +547,9 @@ const textos = <String, (String, String)>{
     'Una cada operação ao seu resultado.',
   ),
   'Elige una isla para jugar.': ('Choose an island to play.', 'Escolha uma ilha para jogar.'),
-  'Aristóteles prepara las cartas…': (
-    'Aristotle is preparing the cards…',
-    'Aristóteles prepara as cartas…',
+  'Aristóteles prepara el juego…': (
+    'Aristotle is preparing the game…',
+    'Aristóteles prepara o jogo…',
   ),
   'Toca una operación y después su resultado.': (
     'Tap an operation and then its result.',
@@ -565,10 +565,6 @@ const textos = <String, (String, String)>{
   'Resultado {}, tapado': ('Result {}, face down', 'Resultado {}, virado'),
   'Encontrada': ('Found', 'Encontrada'),
   'Aquí': ('Here', 'Aqui'),
-  '¡Muy bien! Encontraste todas las parejas.': (
-    'Well done! You found all the pairs.',
-    'Muito bem! Você encontrou todos os pares.',
-  ),
   'No son pareja. Míralas con calma y toca otra carta.': (
     'They are not a pair. Take your time and tap another card.',
     'Não são um par. Olhe com calma e toque em outra carta.',
@@ -611,4 +607,43 @@ const textos = <String, (String, String)>{
   'Amarillo': ('Yellow', 'Amarelo'),
   'Rojo': ('Red', 'Vermelho'),
   'Blanco': ('White', 'Branco'),
+  '¡Muy bien! Terminaste el juego.': (
+    'Well done! You finished the game.',
+    'Muito bem! Você terminou o jogo.',
+  ),
+  'Rompecabezas': ('Puzzle', 'Quebra-cabeça'),
+  'Laberinto': ('Maze', 'Labirinto'),
+  'Resuelve y descubre el dibujo.': (
+    'Solve and uncover the picture.',
+    'Resolva e descubra o desenho.',
+  ),
+  'Elige el camino que vale lo mismo.': (
+    'Choose the path with the same value.',
+    'Escolha o caminho que vale o mesmo.',
+  ),
+  'El dibujo del rompecabezas.': ('The puzzle picture.', 'O desenho do quebra-cabeça.'),
+  'Toca una pieza y luego su hueco.': (
+    'Tap a piece and then its spot.',
+    'Toque em uma peça e depois no lugar dela.',
+  ),
+  'Primero toca una pieza.': ('Tap a piece first.', 'Primeiro toque em uma peça.'),
+  'Ese no es su hueco. Prueba en otro.': (
+    'That is not its spot. Try another one.',
+    'Esse não é o lugar dela. Tente em outro.',
+  ),
+  'Piezas puestas: {} de {}': ('Pieces placed: {} of {}', 'Peças colocadas: {} de {}'),
+  'Puesta': ('Placed', 'Colocada'),
+  '¿Qué camino vale lo mismo que {}?': (
+    'Which path has the same value as {}?',
+    'Qual caminho vale o mesmo que {}?',
+  ),
+  'Cruce {} de {}': ('Crossing {} of {}', 'Cruzamento {} de {}'),
+  'Camino {}': ('Path {}', 'Caminho {}'),
+  '¡Muy bien! Ese es el camino.': ('Well done! That is the path.', 'Muito bem! Esse é o caminho.'),
+  'Ir al siguiente cruce': ('Go to the next crossing', 'Ir para o próximo cruzamento'),
+  'Por ahí no se puede pasar. Prueba otro camino.': (
+    'You cannot go that way. Try another path.',
+    'Por aí não dá para passar. Tente outro caminho.',
+  ),
+  'Cerrado': ('Closed', 'Fechado'),
 };

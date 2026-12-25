@@ -119,13 +119,13 @@ class Api {
 
   Future<Map<String, dynamic>> verHistoria(int id) async => await _pedir('GET', '/historias/$id');
 
-  /// Cuatro operaciones con sus resultados, ya comprobadas. 404 si el tema no tiene este juego.
-  Future<Map<String, dynamic>> pedirMemoria(String tema) async =>
-      await _pedir('POST', '/juegos/memoria', {'tema': tema});
+  /// Una partida con todo ya comprobado. 404 si el tema no tiene ese juego.
+  Future<Map<String, dynamic>> pedirJuego(String juego, String tema) async =>
+      await _pedir('POST', '/juegos/$juego', {'tema': tema});
 
   /// Entrega el premio. 409 si esa partida ya lo dio.
-  Future<Map<String, dynamic>> terminarMemoria(int id) async =>
-      await _pedir('POST', '/juegos/memoria/$id/terminado');
+  Future<Map<String, dynamic>> terminarJuego(String juego, int id) async =>
+      await _pedir('POST', '/juegos/$juego/$id/terminado');
 
   /// La conversación guardada, de la más antigua a la más nueva.
   Future<List<dynamic>> verChat() async => await _pedir('GET', '/asistente');

@@ -89,7 +89,10 @@ app/
 │       ├── avatar.dart         Crear el avatar propio: piel, peinado, cabello y ropa
 │       ├── menu.dart           Menú de abajo: Mapa, Práctica, Tienda y Perfil
 │       ├── mapa.dart           Saludo, avance y mar con las islas
+│       ├── juegos.dart         Elegir isla, pedir la partida y cobrar el premio
 │       ├── memoria.dart        Juego Memoria: unir cada operación con su resultado
+│       ├── rompecabezas.dart   Juego Rompecabezas: descubrir un dibujo
+│       ├── laberinto.dart      Juego Laberinto: el camino que vale lo mismo
 │       ├── practica.dart       Isla recomendada, juegos, historias y cursos
 │       ├── tienda.dart         Artículos: comprar, usar y dejar de usar
 │       ├── perfil.dart         Compañero, logros y cerrar sesión

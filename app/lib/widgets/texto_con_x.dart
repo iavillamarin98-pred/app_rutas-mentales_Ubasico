@@ -225,10 +225,13 @@ class _PintorDeParentesis extends CustomPainter {
 /// Una operación en un espacio angosto, como una carta. Solo baja de línea antes de un
 /// signo; si una parte sola no cabe, se encoge. Nunca parte un número en dos.
 class OperacionAngosta extends StatelessWidget {
-  const OperacionAngosta(this.texto, {super.key, required this.estilo});
+  const OperacionAngosta(this.texto, {super.key, required this.estilo, this.enPapel = false});
 
   final String texto;
   final TextStyle estilo;
+
+  /// Igual que en [TextoConX].
+  final bool enPapel;
 
   /// "x^2 - 7x + 10" -> "x^2", "- 7x", "+ 10". No corta dentro de paréntesis ni exponentes.
   static List<String> partes(String formula) {
@@ -268,7 +271,7 @@ class OperacionAngosta extends StatelessWidget {
           for (final parte in partes(formula))
             FittedBox(
               fit: BoxFit.scaleDown,
-              child: TextoConX('\$$parte\$', estilo: estilo),
+              child: TextoConX('\$$parte\$', estilo: estilo, enPapel: enPapel),
             ),
         ],
       ),

@@ -9,7 +9,7 @@ import '../widgets/islas.dart';
 import '../widgets/tarjeta.dart';
 import 'aventura.dart';
 import 'cursos.dart';
-import 'memoria.dart';
+import 'juegos.dart';
 import 'menu.dart';
 
 /// Para practicar sin pensar mucho qué elegir, o con el curso de su tutor.
@@ -44,10 +44,7 @@ class Practica extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 TarjetaDeIsla(isla, alTocar: () => alAbrirIsla(isla)),
-                ..._juegos(context, [
-                  for (final otra in avance.abiertas)
-                    if (otra.juegos.contains('memoria')) otra,
-                ]),
+                ..._juegos(context, avance),
               ],
             ),
           },
@@ -83,35 +80,67 @@ class Practica extends StatelessWidget {
     );
   }
 
-  List<Widget> _juegos(BuildContext context, List<Isla> conMemoria) {
-    if (conMemoria.isEmpty) return const [];
+  List<Widget> _juegos(BuildContext context, Avance avance) {
+    final conIslas = [
+      for (final juego in Juego.values)
+        if (juego.islasDe(avance) case final islas when islas.isNotEmpty) (juego, islas),
+    ];
+    if (conIslas.isEmpty) return const [];
     final letras = Theme.of(context).textTheme;
     return [
       const SizedBox(height: 16),
       Text(tr('Juegos'), style: letras.titleLarge),
       const SizedBox(height: 12),
-      Tarjeta(
-        alTocar: () => alAbrir(IslasConMemoria(sesion, conMemoria)),
-        child: Row(
-          children: [
-            const ExcludeSemantics(child: _DosCartas()),
-            const SizedBox(width: 16),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(tr('Memoria'), style: letras.titleLarge),
-                  Text(tr('Une cada operación con su resultado.')),
-                ],
-              ),
+      for (final (juego, islas) in conIslas)
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: Tarjeta(
+            alTocar: () => alAbrir(IslasConJuego(sesion, juego, islas)),
+            child: Row(
+              children: [
+                ExcludeSemantics(
+                  child: switch (juego) {
+                    Juego.memoria => const _DosCartas(),
+                    Juego.rompecabezas => const _Icono(Icons.extension_outlined, Pinturas.lila),
+                    Juego.laberinto => const _Icono(Icons.alt_route, Pinturas.amarillo),
+                  },
+                ),
+                const SizedBox(width: 16),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr(juego.nombre), style: letras.titleLarge),
+                      Text(tr(juego.frase)),
+                    ],
+                  ),
+                ),
+                const Icon(Icons.arrow_forward),
+              ],
             ),
-            const Icon(Icons.arrow_forward),
-          ],
+          ),
         ),
-      ),
-      const SizedBox(height: 12),
     ];
   }
+}
+
+class _Icono extends StatelessWidget {
+  const _Icono(this.icono, this.color);
+
+  final IconData icono;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 60,
+    height: 60,
+    decoration: BoxDecoration(
+      color: color,
+      borderRadius: BorderRadius.circular(14),
+      border: Border.all(color: Pinturas.marino, width: 2),
+    ),
+    child: Icon(icono, size: 34, color: Pinturas.marino),
+  );
 }
 
 /// Dos cartas tapadas, una sobre otra.

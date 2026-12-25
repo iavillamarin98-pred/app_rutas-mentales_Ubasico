@@ -1,124 +1,12 @@
 import 'package:material_ui/material_ui.dart';
 
-import '../servicios/api.dart';
-import '../servicios/avance.dart';
 import '../servicios/idioma.dart';
 import '../servicios/sesion.dart';
 import '../tema.dart';
-import '../widgets/aristoteles.dart';
 import '../widgets/boton_de_voz.dart';
-import '../widgets/carga.dart';
-import '../widgets/celebracion.dart';
-import '../widgets/dracmas.dart';
-import '../widgets/fichas.dart';
-import '../widgets/formulario.dart';
-import '../widgets/islas.dart';
 import '../widgets/tarjeta.dart';
 import '../widgets/texto_con_x.dart';
-
-/// Elegir con qué tema se juega. Solo salen las islas que tienen este juego.
-class IslasConMemoria extends StatelessWidget {
-  const IslasConMemoria(this.sesion, this.islas, {super.key});
-
-  final Sesion sesion;
-  final List<Isla> islas;
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Semantics(
-              header: true,
-              child: Text(tr('Memoria'), style: Theme.of(context).textTheme.headlineMedium),
-            ),
-            const SizedBox(height: 16),
-            AristotelesDice(tr('Elige una isla para jugar.'), ajustes: sesion.ajustes),
-            const SizedBox(height: 20),
-            for (final isla in islas)
-              TarjetaDeIsla(
-                isla,
-                alTocar: () => Navigator.push(
-                  context,
-                  MaterialPageRoute<void>(builder: (_) => PantallaDeMemoria(sesion, isla)),
-                ),
-              ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
-
-/// Pide una partida al backend y la muestra.
-class PantallaDeMemoria extends StatefulWidget {
-  const PantallaDeMemoria(this.sesion, this.isla, {super.key});
-
-  final Sesion sesion;
-  final Isla isla;
-
-  @override
-  State<PantallaDeMemoria> createState() => _PantallaDeMemoriaState();
-}
-
-class _PantallaDeMemoriaState extends State<PantallaDeMemoria> {
-  late Future<Map<String, dynamic>> _partida = _pedir();
-
-  /// Se recuerda de una partida a otra.
-  bool _aLaVista = false;
-
-  Future<Map<String, dynamic>> _pedir() => widget.sesion.api.pedirMemoria(widget.isla.tema);
-
-  /// Cambia de partida solo cuando la nueva ya llegó.
-  Future<void> _otra() async {
-    final nueva = await _pedir();
-    if (!mounted) return;
-    setState(() {
-      _partida = Future.value(nueva);
-    });
-  }
-
-  @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: Text(widget.isla.nombre)),
-    body: SafeArea(
-      child: SingleChildScrollView(
-        padding: const EdgeInsets.fromLTRB(24, 8, 24, 24),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            FichasDeSaldo(widget.sesion),
-            const SizedBox(height: 20),
-            Semantics(
-              header: true,
-              child: Text(tr('Memoria'), style: Theme.of(context).textTheme.headlineMedium),
-            ),
-            const SizedBox(height: 8),
-            Carga(
-              pedido: _partida,
-              espera: tr('Aristóteles prepara las cartas…'),
-              reintentar: () => setState(() {
-                _partida = _pedir();
-              }),
-              mostrar: (partida) => TableroDeMemoria(
-                widget.sesion,
-                partida,
-                key: ValueKey(partida['id']),
-                aLaVista: _aLaVista,
-                alCambiarVista: (valor) => setState(() => _aLaVista = valor),
-                alSeguir: _otra,
-              ),
-            ),
-          ],
-        ),
-      ),
-    ),
-  );
-}
+import 'juegos.dart';
 
 /// Las operaciones a la izquierda y los resultados a la derecha, tapados.
 ///
@@ -131,7 +19,7 @@ class TableroDeMemoria extends StatefulWidget {
     super.key,
     required this.aLaVista,
     required this.alCambiarVista,
-    required this.alSeguir,
+    required this.fin,
   });
 
   final Sesion sesion;
@@ -142,15 +30,15 @@ class TableroDeMemoria extends StatefulWidget {
   /// true = las cartas no se tapan: solo hay que unirlas, sin recordar dónde estaban.
   final bool aLaVista;
   final ValueChanged<bool> alCambiarVista;
-  final Future<void> Function() alSeguir;
+
+  /// Lo que se muestra al terminar.
+  final Widget fin;
 
   @override
   State<TableroDeMemoria> createState() => _TableroDeMemoriaState();
 }
 
 class _TableroDeMemoriaState extends State<TableroDeMemoria> {
-  static const _pistasPorPartida = 3;
-
   late final List<Map<String, dynamic>> _parejas = (widget.partida['parejas'] as List).cast();
 
   /// Qué pareja está en cada sitio de cada columna.
@@ -165,13 +53,7 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
 
   /// El resultado que señala la pista.
   int? _senalado;
-  int _pistas = _pistasPorPartida;
-
-  /// Lo que respondió el backend al terminar.
-  Map<String, dynamic>? _premio;
-  bool _guardada = false;
-  bool _ocupada = false;
-  String? _aviso;
+  int _pistas = BotonDePista.porPartida;
 
   List<int> _mezclar() => [for (var i = 0; i < _parejas.length; i++) i]..shuffle();
 
@@ -193,10 +75,6 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
         _operacion = _resultado = _senalado = null;
       }
     });
-    if (_terminada) {
-      celebrar(context);
-      _guardar();
-    }
   }
 
   /// Voltea una operación, si no hay ninguna, y señala dónde está su resultado.
@@ -206,32 +84,6 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
     _resultado = null;
     _senalado = _operacion;
     _pistas--;
-  });
-
-  Future<void> _hacer(Future<void> Function() pedido) async {
-    if (_ocupada) return;
-    setState(() {
-      _ocupada = true;
-      _aviso = null;
-    });
-    try {
-      await pedido();
-    } on ErrorDeApi catch (error) {
-      _aviso = error.mensaje;
-    } finally {
-      if (mounted) setState(() => _ocupada = false);
-    }
-  }
-
-  Future<void> _guardar() => _hacer(() async {
-    try {
-      _premio = await widget.sesion.terminarMemoria(widget.partida['id'] as int);
-    } on ErrorDeApi catch (error) {
-      if (error.codigo != 409) rethrow;
-      // Se cortó internet después de guardarla: el premio ya estaba dado.
-      await widget.sesion.refrescar();
-    }
-    _guardada = true;
   });
 
   @override
@@ -274,9 +126,20 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
               ),
             ),
           ),
-        _estado(),
-        if (_aviso != null) ...[Aviso(_aviso!), const SizedBox(height: 16)],
-        ..._botones(),
+        if (_terminada)
+          widget.fin
+        else ...[
+          _estado(),
+          const SizedBox(height: 16),
+          BotonDePista(_pistas, alPedir: _pedirPista),
+          const SizedBox(height: 8),
+          SwitchListTile(
+            contentPadding: EdgeInsets.zero,
+            value: widget.aLaVista,
+            onChanged: widget.alCambiarVista,
+            title: Text(tr('Jugar con las cartas a la vista')),
+          ),
+        ],
       ],
     );
   }
@@ -342,65 +205,16 @@ class _TableroDeMemoriaState extends State<TableroDeMemoria> {
     );
   }
 
-  Widget _estado() {
-    final total = _parejas.length;
-    final premio = _premio?['cambio_de_dracmas'] as int? ?? 0;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Semantics(
-        liveRegion: true,
-        child: _terminada
-            ? Tarjeta(
-                color: Colores.acierto,
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('¡Muy bien! Encontraste todas las parejas.'),
-                      style: Theme.of(context).textTheme.titleLarge,
-                    ),
-                    if (premio != 0) ...[const SizedBox(height: 8), CambioDeDracmas(premio)],
-                  ],
-                ),
-              )
-            : _fallo
-            ? Tarjeta(
-                color: Colores.aviso,
-                child: Text(tr('No son pareja. Míralas con calma y toca otra carta.')),
-              )
-            : Text(
-                tr('Parejas encontradas: {} de {}', [_encontradas.length, total]),
-                style: Theme.of(context).textTheme.labelLarge,
-              ),
-      ),
-    );
-  }
-
-  List<Widget> _botones() {
-    if (_terminada) {
-      return [
-        FilledButton(
-          onPressed: _ocupada ? null : () => _guardada ? _hacer(widget.alSeguir) : _guardar(),
-          child: Text(_guardada || _ocupada ? tr('Jugar otra vez') : tr('Volver a probar')),
-        ),
-        const SizedBox(height: 12),
-        OutlinedButton(onPressed: () => Navigator.pop(context), child: Text(tr('Volver'))),
-      ];
-    }
-    return [
-      if (_pistas > 0) ...[
-        OutlinedButton(
-          onPressed: _pedirPista,
-          child: Text(_pistas == 1 ? tr('Pista (queda 1)') : tr('Pista (quedan {})', [_pistas])),
-        ),
-        const SizedBox(height: 8),
-      ],
-      SwitchListTile(
-        contentPadding: EdgeInsets.zero,
-        value: widget.aLaVista,
-        onChanged: widget.alCambiarVista,
-        title: Text(tr('Jugar con las cartas a la vista')),
-      ),
-    ];
-  }
+  Widget _estado() => Semantics(
+    liveRegion: true,
+    child: _fallo
+        ? Tarjeta(
+            color: Colores.aviso,
+            child: Text(tr('No son pareja. Míralas con calma y toca otra carta.')),
+          )
+        : Text(
+            tr('Parejas encontradas: {} de {}', [_encontradas.length, _parejas.length]),
+            style: Theme.of(context).textTheme.labelLarge,
+          ),
+  );
 }

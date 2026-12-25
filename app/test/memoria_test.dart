@@ -75,7 +75,7 @@ void main() {
       await voltear(tester, key);
       await voltear(tester, value);
     }
-    expect(find.text('¡Muy bien! Encontraste todas las parejas.'), findsOneWidget);
+    expect(find.text('¡Muy bien! Terminaste el juego.'), findsOneWidget);
     expect(find.text('Dracmas: 50'), findsOneWidget);
     expect(pedidos.where((p) => p == 'POST /juegos/memoria/1/terminado'), hasLength(1));
 
