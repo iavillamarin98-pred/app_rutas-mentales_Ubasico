@@ -53,6 +53,12 @@ CATALOGO = {
     "cuadrática sencilla": "tema Ecuaciones cuadráticas: como x² = 25",
     "cuadrática con factor común": "tema Ecuaciones cuadráticas: como x² + 5x = 0",
     "cuadrática completa": "tema Ecuaciones cuadráticas: como x² - 5x + 6 = 0",
+    "valor de una función": "tema Funciones: calcular f(4) si f(x) = 2x + 3",
+    "cero de una función": "tema Funciones: dónde f(x) = 0, si f(x) = 3x - 12",
+    "pendiente de una recta": "tema Funciones: pendiente con dos puntos, como (1, 3) y (4, 9)",
+    "inecuación de un paso": "tema Inecuaciones: como x + 3 > 8",
+    "inecuación de dos pasos": "tema Inecuaciones: como 2x + 3 > 11",
+    "inecuación que cambia de signo": "tema Inecuaciones: con x negativa, como -2x > 6",
 }
 
 MINIMO, MAXIMO = 5, 50
@@ -63,7 +69,9 @@ MAXIMO_POR_TIPO = {
     "cuadrado de una suma": 20, "cuadrado de una resta": 20, "suma por diferencia": 20,
     "sistema con suma y resta": 20, "sistema con una letra despejada": 20,
     "sistema por reducción": 12, "cuadrática sencilla": 20, "cuadrática con factor común": 20,
-    "cuadrática completa": 12,
+    "cuadrática completa": 12, "valor de una función": 15, "cero de una función": 20,
+    "pendiente de una recta": 12, "inecuación de un paso": 20, "inecuación de dos pasos": 12,
+    "inecuación que cambia de signo": 15,
 }
 MENSAJES_DE_CONTEXTO = 6
 EJEMPLOS = 3
@@ -222,7 +230,8 @@ def _redactar(propuestas: list[dict], no_disponible: str) -> str:
         partes.append(
             "Puedo crear operaciones con enteros, historias, frases en lenguaje algebraico, "
             "términos semejantes, valores de x, ecuaciones con una incógnita, polinomios, "
-            "productos notables, factorización, sistemas y ecuaciones cuadráticas. ¿Qué necesitas?"
+            "productos notables, factorización, sistemas, ecuaciones cuadráticas, "
+            "funciones e inecuaciones. ¿Qué necesitas?"
         )
     return " ".join(partes)
 

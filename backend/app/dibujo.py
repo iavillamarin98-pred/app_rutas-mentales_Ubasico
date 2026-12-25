@@ -12,6 +12,7 @@ import re
 from app import terminos_semejantes
 from app.formas import para_mostrar
 from app.temas_de_10 import CUADRATICAS
+from app.temas_de_1bgu import INECUACIONES
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import calcular, raices, resolver_ecuacion, resolver_sistema
 
@@ -50,6 +51,11 @@ def _dibujar(tema: str, expresion: str, resuelto: bool) -> dict | None:
         return _sistema(expresion, resuelto)
     if tema == "cuadraticas":
         return _cuadrado(expresion, resuelto)
+    if tema == "funciones" and expresion.startswith("("):
+        return {"tipo": "plano", "puntos": [
+            [int(n) for n in re.findall(r"\d+", punto)] for punto in expresion.split(" ; ")]}
+    if tema == "inecuaciones":
+        return _inecuacion(expresion, resuelto)
     return None  # en Lenguaje algebraico, el dibujo sería la traducción que se pregunta
 
 
@@ -88,6 +94,19 @@ def _cuadrado(ecuacion: str, resuelto: bool) -> dict | None:
         return None
     lado = str(max(raices(ecuacion))) if resuelto else "x"
     return {"tipo": "area", "ancho": [lado], "alto": [lado], "celdas": [[str(n["c"])]]}
+
+
+def _inecuacion(inecuacion: str, resuelto: bool) -> dict | None:
+    """Antes, una balanza inclinada. Al acertar, la parte de la recta que cumple."""
+    if resuelto:
+        _, signo, numero = INECUACIONES.solucion(inecuacion).split()
+        return {"tipo": "semirrecta", "desde": int(numero), "incluido": "=" in signo,
+                "hacia": "derecha" if ">" in signo else "izquierda"}
+    izquierda, signo, derecha = re.split(r" (>=|<=|>|<) ", inecuacion)
+    if "-" in izquierda:
+        return None  # no se pueden pesar bolsas negativas
+    return {"tipo": "inecuacion", "izquierda": _terminos(izquierda, None), "signo": signo,
+            "derecha": _terminos(derecha, None)}
 
 
 def _enteros(expresion: str, resuelto: bool) -> dict | None:

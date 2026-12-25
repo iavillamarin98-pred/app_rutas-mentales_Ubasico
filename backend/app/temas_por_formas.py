@@ -5,6 +5,7 @@ la IA redacta la pregunta. Lo que lleva potencias se muestra en LaTeX, entre sig
 Para agregar un tema basta otro TemaPorFormas, como los de temas_de_10.py.
 """
 
+import re
 from collections.abc import Callable
 from dataclasses import dataclass
 from itertools import product
@@ -12,6 +13,9 @@ from math import gcd
 
 from app.formas import armar_opciones, elegir_por_forma, para_mostrar, separar
 from app.verificador import equivalentes, numeros, revisar_enunciado
+
+
+MARCA = "[E]"
 
 
 @dataclass(frozen=True)
@@ -34,8 +38,9 @@ def _igualdad(expresion: str, solucion: str) -> str:
 @dataclass(frozen=True)
 class TemaPorFormas:
     tipos: dict[str, list[Forma]]
-    pregunta: str           # el ejemplo que ve la IA: "¿Cómo se factoriza (expresión)?"
-    raiz: str               # "factoriz": debe aparecer en lo que escribe la IA
+    # El ejemplo que ve la IA, "¿Cómo se factoriza (expresión)?", o uno por cada tipo.
+    pregunta: str | dict[str, str]
+    raiz: str               # "factoriz": debe aparecer en lo que escribe la IA. a|b = una de las dos
     # Lo que cambia cuando la solución no es otra expresión, como en una ecuación.
     comprobar: Callable[[str, str], bool] = equivalentes    # ¿SymPy acepta (solución, expresión)?
     iguales: Callable[[str, str], bool] = equivalentes      # ¿dos opciones dicen lo mismo?
@@ -45,7 +50,7 @@ class TemaPorFormas:
 
     # La respuesta no se le pide a la IA: la pone Python y la comprueba SymPy.
     RESPUESTA_DE_LA_IA = None
-    REGLA_DE_RESPUESTA = "Copia la expresión exactamente igual, con sus signos $. No la resuelvas."
+    REGLA_DE_RESPUESTA = f"Escribe {MARCA} donde va la expresión. No la copies ni la resuelvas."
 
     @property
     def _moldes(self) -> list[str]:
@@ -76,10 +81,12 @@ class TemaPorFormas:
         return 1 if separar(expresion, self._moldes)[0] == primero else 2
 
     def mensaje(self, expresion: str, parametros: dict) -> str:
+        pregunta = self.pregunta if isinstance(self.pregunta, str) else (
+            self.pregunta[parametros["tipo"]])
         return (
             f"Expresión: {self.ver_expresion(expresion)}\n"
-            "El enunciado es una sola pregunta que contiene la expresión copiada exactamente "
-            f"así, con todos sus signos. Por ejemplo: {self.pregunta}"
+            f"El enunciado es una sola pregunta. En lugar de la expresión escribe la marca {MARCA}, "
+            f"una sola vez. Por ejemplo: {pregunta.replace('(expresión)', MARCA)}"
         )
 
     def solucion(self, expresion: str) -> str:
@@ -90,12 +97,13 @@ class TemaPorFormas:
         return correcta
 
     def verificar(self, propuesta: dict, expresion: str, parametros: dict) -> tuple[str, list[str]]:
-        enunciado = propuesta["enunciado"]
+        enunciado, visible = propuesta["enunciado"], self.ver_expresion(expresion)
+        # Python pone la expresión donde la IA dejó la marca: así no puede copiarla mal.
+        propuesta["enunciado"] = enunciado = enunciado.replace(MARCA, visible)
         errores = revisar_enunciado(enunciado, numeros(expresion))
-        visible = self.ver_expresion(expresion)
         if enunciado.count(visible) != 1 or enunciado.count("$") != visible.count("$"):
             errores.append("el enunciado no muestra la expresión pedida")
-        if self.raiz not in enunciado.lower():
+        if not re.search(self.raiz, enunciado.lower()):
             errores.append("el enunciado no hace la pregunta de este tema")
         return self.ver_respuesta(self.solucion(expresion)), errores
 

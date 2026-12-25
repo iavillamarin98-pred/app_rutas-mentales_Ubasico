@@ -18,9 +18,10 @@ La fase 3 se construye por partes. Cada una se puede probar sola.
 | 12 | Código para confirmar el correo al registrarse | Hecha |
 | 13 | Reto de dracmas y tienda | Hecha |
 | 14 | Historias de la pantalla Aventura | Hecha; los textos se aprueban a mano |
-| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas de bachillerato |
+| 15 | Grado escolar e islas de cada grado | Hecha; faltan los temas de 2.º y 3.º de bachillerato |
 | 16 | Chat del estudiante | Hecha |
 | 17 | Temas de 9.º EGB | Hecha; plantillas provisionales |
+| 21 | Temas de 1.º de bachillerato | Hecha; plantillas provisionales |
 | 20 | Temas de 10.º EGB | Hecha; plantillas provisionales |
 | 19 | Dibujo de cada operación | Hecha |
 | 18 | Español, inglés y portugués | Hecha; faltan las historias y que alguien revise las traducciones |
@@ -386,6 +387,15 @@ arma la ecuación. SymPy la resuelve por su cuenta y comprueba que solo una opci
 
 Un sistema se dibuja como dos balanzas, con bolsas para x y cajas para y. `x^2 = 25` se dibuja como
 un cuadrado de área 25.
+
+## Parte 21: temas de 1.º de bachillerato
+
+Funciones (valor, cero y pendiente) e inecuaciones, en `app/temas_de_1bgu.py` y
+`app/migraciones/023_temas_de_1bgu.sql`. SymPy resuelve cada inecuación como un conjunto de números
+y comprueba que solo una opción sea ese mismo conjunto.
+
+Dibujos: dos puntos en el plano para la pendiente y una balanza inclinada para la inecuación. Al
+acertar, la inecuación se ve como una parte de la recta numérica.
 
 ## Probarlo
 

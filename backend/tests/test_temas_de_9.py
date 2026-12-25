@@ -47,6 +47,8 @@ def test_exponentes_no_permitidos(texto):
 
 @pytest.mark.parametrize(("enunciado", "sirve"), [
     ("¿Cómo se desarrolla $(x + 3)^2$?", True),
+    ("¿Cómo se desarrolla [E]?", True),
+    ("¿Cómo se desarrolla [E]? ¿Y [E]?", False),
     ("¿Cómo se desarrolla (x + 3)^2?", False),
     ("¿Cómo se factoriza $(x + 3)^2$?", False),
     ("¿Cómo se desarrolla $(x + 3)^2$? Es $x^2 + 6x + 9$", False),
@@ -59,7 +61,7 @@ def test_verificar(enunciado, sirve):
 
 def test_llega_al_estudiante_y_abre_la_isla(cliente, bd, monkeypatch):
     monkeypatch.setattr(ia, "pedir_json", lambda instrucciones, mensaje, esquema: {
-        "enunciado": f"¿Cómo se factoriza {mensaje.split('Expresión: ')[1].splitlines()[0]}?"})
+        "enunciado": "¿Cómo se factoriza [E]?"})
     fila = bd.execute("SELECT * FROM plantillas WHERE nombre = 'trinomio'").fetchone()
     assert banco.generar_uno(fila) == "guardado"
     luna = con_token(crear_estudiante(cliente))

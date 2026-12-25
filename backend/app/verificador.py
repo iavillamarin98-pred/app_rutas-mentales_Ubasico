@@ -2,7 +2,9 @@
 
 import re
 
-from sympy import Symbol, expand, solve
+from sympy import (
+    Ge, Gt, Le, Line, Lt, Point, Set, Symbol, expand, solve, solve_univariate_inequality,
+)
 from sympy.parsing.sympy_parser import parse_expr
 
 X, Y = Symbol("x"), Symbol("y")
@@ -89,6 +91,22 @@ def numeros(texto: str) -> set[int]:
 def equivalentes(una: str, otra: str) -> bool:
     """True si dos expresiones con x valen siempre lo mismo: 2(x + 3) y 6 + 2x."""
     return expand(_leer_expresion(una) - _leer_expresion(otra)) == 0
+
+
+OPERADORES = {">": Gt, "<": Lt, ">=": Ge, "<=": Le}
+
+
+def resolver_inecuacion(inecuacion: str) -> Set:
+    """Todos los números que cumplen '2*x + 3 >= 11', como un conjunto de SymPy."""
+    izquierda, signo, derecha = re.split(r" (>=|<=|>|<) ", inecuacion)
+    relacion = OPERADORES[signo](_leer_expresion(izquierda), _leer_expresion(derecha))
+    return solve_univariate_inequality(relacion, X, relational=False)
+
+
+def pendiente(punto: str, otro: str) -> int:
+    """'(1, 3)' y '(4, 9)' -> 2. Falla si no es entera."""
+    p, q = (Point(*map(int, re.findall(r"-?\d+", texto))) for texto in (punto, otro))
+    return _entero(Line(p, q).slope)
 
 
 def raices(ecuacion: str) -> set[int]:

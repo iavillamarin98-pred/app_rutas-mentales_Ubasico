@@ -328,7 +328,7 @@ def test_el_generador_escribe_la_historia_y_descansa(cliente, monkeypatch, ia_fa
         assert hilo._un_paso() == 0
     assert hilo._un_paso() > 0
     # Las escenas no cuentan como plantillas del banco.
-    assert len(banco.plantillas_con_reserva()) == 33
+    assert len(banco.plantillas_con_reserva()) == 39
 
 
 def test_revisar_problemas_en_la_terminal(cliente, bd, monkeypatch, capsys):

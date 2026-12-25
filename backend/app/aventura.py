@@ -15,6 +15,7 @@ from difflib import SequenceMatcher
 from app import balanza, enteros, ia, lenguaje_algebraico, terminos_semejantes, valores
 from app.formas import para_mostrar, separar
 from app.temas_de_10 import CUADRATICAS, SISTEMAS
+from app.temas_de_1bgu import FUNCIONES, INECUACIONES
 from app.temas_por_formas import FACTORIZACION, POLINOMIOS, PRODUCTOS_NOTABLES
 from app.verificador import (
     calcular, equivalentes, evaluar, numeros, resolver_ecuacion,
@@ -211,6 +212,7 @@ MODULOS = {
     "terminos_semejantes": terminos_semejantes, "valores": valores, "balanza": balanza,
     "polinomios": POLINOMIOS, "productos_notables": PRODUCTOS_NOTABLES,
     "factorizacion": FACTORIZACION, "sistemas": SISTEMAS, "cuadraticas": CUADRATICAS,
+    "funciones": FUNCIONES, "inecuaciones": INECUACIONES,
 }
 
 

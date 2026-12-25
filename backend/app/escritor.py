@@ -103,6 +103,12 @@ def _ya_existe(tabla: str, columna: str):
 def _guardar_escena(
     conexion: psycopg.Connection, historia: dict, numero: int, escena: dict
 ) -> None:
+    sigue = conexion.execute(
+        "SELECT 1 FROM historias WHERE id = %s AND estudiante_id = %s AND estado = 'escribiendo'",
+        (historia["id"], historia["estudiante_id"]),
+    ).fetchone()
+    if sigue is None:
+        return  # borró su cuenta mientras se escribía
     # Las pistas y la explicación son las de la plantilla base que practica lo mismo.
     plantilla = conexion.execute(
         """INSERT INTO plantillas (tema, nombre, parametros, instrucciones, pistas, explicacion,

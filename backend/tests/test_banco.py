@@ -24,9 +24,8 @@ def ia_buena(instrucciones, mensaje, esquema):
     if "Ecuación: " in mensaje:
         ecuacion = mensaje.split("Ecuación: ")[1].splitlines()[0]
         return {"enunciado": f"¿Cuánto vale x en {ecuacion}?", "respuesta": resolver_ecuacion(ecuacion)}
-    if "con todos sus signos" in mensaje:
-        expresion = mensaje.split("Expresión: ")[1].splitlines()[0]
-        return {"enunciado": mensaje.split("Por ejemplo: ")[1].replace("(expresión)", expresion)}
+    if "[E]" in mensaje:
+        return {"enunciado": mensaje.split("Por ejemplo: ")[1]}
     if "Expresión: " in mensaje:
         expresion = mensaje.split("Expresión: ")[1].splitlines()[0]
         if "Valor: x = " in mensaje:
@@ -143,10 +142,10 @@ def test_no_repite_expresiones_y_avisa_al_agotarse(cliente, bd, ia_falsa):
 def test_generador_llena_hasta_la_reserva_y_descansa(cliente, bd, ia_falsa, monkeypatch):
     monkeypatch.setattr(banco.configuracion, "reserva_por_plantilla", 2)
     hilo = banco.Generador()  # no se arranca: se avanza paso a paso
-    for _ in range(66):
+    for _ in range(78):
         assert hilo._un_paso() == 0
     assert hilo._un_paso() > 0
-    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 33
+    assert [p["reserva"] for p in banco.plantillas_con_reserva()] == [2] * 39
     # Un pedido urgente genera uno más aunque la reserva esté llena.
     hilo.pedir_mas([plantilla(bd, "resta")["id"]])
     assert hilo._un_paso() == 0

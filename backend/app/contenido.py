@@ -10,6 +10,7 @@ from app.formas import para_mostrar
 from app.idiomas import traducir
 from app.lenguaje_algebraico import frase
 
+# Por tema o, si dentro de un tema cambia la pregunta, por tipo de ejercicio.
 PREGUNTAS = {
     "enteros": ("What is {e}?", "Quanto é {e}?"),
     "lenguaje_algebraico": (
@@ -21,6 +22,11 @@ PREGUNTAS = {
     "productos_notables": ("How do you expand {e}?", "Como se desenvolve {e}?"),
     "sistemas": ("What are the values of x and y if {e}?", "Quanto valem x e y se {e}?"),
     "cuadraticas": ("Which values of x satisfy {e}?", "Que valores de x cumprem {e}?"),
+    "valor de una función": ("What is {e}?", "Quanto é {e}?"),
+    "cero de una función": ("Which value of x satisfies {e}?", "Que valor de x cumpre {e}?"),
+    "pendiente de una recta": ("What is the slope of the line through {e}?",
+                               "Qual é a inclinação da reta que passa por {e}?"),
+    "inecuaciones": ("Which values of x satisfy {e}?", "Que valores de x cumprem {e}?"),
     "factorizacion": ("How do you factor {e}?", "Como se fatora {e}?"),
 }
 
@@ -32,7 +38,11 @@ def _expresion_visible(tema: str, expresion: str, idioma: str) -> str:
         return frase(expresion, idioma)
     if tema in ("terminos_semejantes", "valores", "balanza"):
         return para_mostrar(expresion.split(" ; ")[0])
-    return MODULOS[tema].ver_expresion(expresion)
+    visible = MODULOS[tema].ver_expresion(expresion)
+    if tema == "funciones":
+        si, y = {"en": (" if ", " and "), "pt": (" se ", " e ")}[idioma]
+        visible = visible.replace(" si ", si).replace(" y ", y)
+    return visible
 
 
 def enunciado(ejercicio: dict, idioma: str) -> str:
@@ -41,7 +51,8 @@ def enunciado(ejercicio: dict, idioma: str) -> str:
     if idioma == "es" or solo_en_español(ejercicio["parametros"]):
         return ejercicio["enunciado"]
     tema, expresion = ejercicio["tema"], ejercicio["expresion"]
-    return PREGUNTAS[tema][("en", "pt").index(idioma)].format(
+    pregunta = PREGUNTAS.get(ejercicio["parametros"].get("tipo")) or PREGUNTAS[tema]
+    return pregunta[("en", "pt").index(idioma)].format(
         e=_expresion_visible(tema, expresion, idioma), x=expresion.partition(" ; x = ")[2]
     )
 

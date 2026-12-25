@@ -58,6 +58,8 @@ def test_al_acertar_se_abren_las_bolsas():
 def test_todos_los_dibujos_valen_lo_mismo_que_su_expresion(cliente, bd):
     for fila in bd.execute("SELECT tema, parametros FROM plantillas WHERE curso_id IS NULL"):
         tema = fila["tema"]
+        if tema in ("funciones", "inecuaciones"):
+            continue  # en test_temas_de_1bgu.py
         for expresion in MODULOS[tema].expresiones_posibles(fila["parametros"])[::5]:
             antes, despues = dibujar(tema, expresion), dibujar(tema, expresion, resuelto=True)
             assert (antes is None) == (despues is None)

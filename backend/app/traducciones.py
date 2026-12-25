@@ -543,4 +543,75 @@ TRADUCCIONES: dict[str, tuple[str, str]] = {
     "Se factoriza en dos paréntesis. Cada solución hace que un paréntesis valga cero.": (
         "Factor into two parentheses. Each solution makes one of the parentheses equal zero.",
         "Fatora-se em dois parênteses. Cada solução faz um parêntese valer zero."),
+
+    # ---------- 1.º de bachillerato ----------
+    "f es como una máquina: entra un número y sale otro.": (
+        "f is like a machine: one number goes in and another comes out.",
+        "f é como uma máquina: entra um número e sai outro."),
+    "Cambia cada $x$ por el número que está dentro del paréntesis de $f$.": (
+        "Replace each $x$ with the number inside the parentheses of $f$.",
+        "Troque cada $x$ pelo número que está dentro do parêntese de $f$."),
+    "Primero las potencias y multiplicaciones. Al final, suma o resta.": (
+        "First powers and multiplications. At the end, add or subtract.",
+        "Primeiro as potências e multiplicações. No final, some ou subtraia."),
+    "Se cambia la x por el número que entra y se calcula.": (
+        "Replace the x with the number that goes in and calculate.",
+        "Troca-se o x pelo número que entra e calcula-se."),
+    "Buscas qué número debe entrar para que salga cero.": (
+        "You are looking for the number that must go in so that zero comes out.",
+        "Você procura que número deve entrar para que saia zero."),
+    "Escribe la fórmula y ponla igual a cero.": (
+        "Write the formula and set it equal to zero.",
+        "Escreva a fórmula e iguale a zero."),
+    "Es una ecuación: deja la x sola con las operaciones contrarias.": (
+        "It is an equation: leave the x alone with the opposite operations.",
+        "É uma equação: deixe o x sozinho com as operações contrárias."),
+    "Se iguala la fórmula a cero y se resuelve la ecuación.": (
+        "Set the formula equal to zero and solve the equation.",
+        "Iguala-se a fórmula a zero e resolve-se a equação."),
+    "La pendiente dice cuánto sube la recta por cada paso a la derecha.": (
+        "The slope says how much the line goes up for each step to the right.",
+        "A inclinação diz quanto a reta sobe a cada passo para a direita."),
+    "Resta los segundos números de los puntos: eso es lo que sube o baja.": (
+        "Subtract the second numbers of the points: that is how much it goes up or down.",
+        "Subtraia os segundos números dos pontos: é o quanto sobe ou desce."),
+    "Resta los primeros números en el mismo orden y divide. Si la recta baja, la pendiente es negativa.": (
+        "Subtract the first numbers in the same order and divide. If the line goes down, the slope is negative.",
+        "Subtraia os primeiros números na mesma ordem e divida. Se a reta desce, a inclinação é negativa."),
+    "Se divide lo que sube para lo que avanza a la derecha.": (
+        "Divide how much it goes up by how much it moves to the right.",
+        "Divide-se o que sobe pelo que avança para a direita."),
+    "Una inecuación es como una balanza inclinada: un lado pesa más.": (
+        "An inequality is like a tilted balance: one side weighs more.",
+        "Uma inequação é como uma balança inclinada: um lado pesa mais."),
+    "Deja la x sola con la operación contraria, igual que en una ecuación.": (
+        "Leave the x alone with the opposite operation, just like in an equation.",
+        "Deixe o x sozinho com a operação contrária, como em uma equação."),
+    "La respuesta no es un solo número: son todos los mayores o los menores.": (
+        "The answer is not just one number: it is all the greater ones or all the smaller ones.",
+        "A resposta não é um só número: são todos os maiores ou todos os menores."),
+    "Se deja la x sola con la operación contraria en los dos lados.": (
+        "Leave the x alone with the opposite operation on both sides.",
+        "Deixa-se o x sozinho com a operação contrária nos dois lados."),
+    "Primero quita el número que está sin x, con la operación contraria.": (
+        "First remove the number without x, using the opposite operation.",
+        "Primeiro tire o número que está sem x, com a operação contrária."),
+    "Después divide los dos lados para el número que acompaña a la x.": (
+        "Then divide both sides by the number next to the x.",
+        "Depois divida os dois lados pelo número que acompanha o x."),
+    "Al dividir para un número positivo, el signo de la desigualdad no cambia.": (
+        "When you divide by a positive number, the inequality sign does not change.",
+        "Ao dividir por um número positivo, o sinal da desigualdade não muda."),
+    "Se quita el número sin x y después se divide. El signo no cambia.": (
+        "Remove the number without x and then divide. The sign does not change.",
+        "Tira-se o número sem x e depois se divide. O sinal não muda."),
+    "La x tiene un número negativo adelante. ¡Cuidado con el signo!": (
+        "The x has a negative number in front. Watch the sign!",
+        "O x tem um número negativo na frente. Cuidado com o sinal!"),
+    "Si hay un número sin x, quítalo primero.": (
+        "If there is a number without x, remove it first.",
+        "Se há um número sem x, tire-o primeiro."),
+    "Al dividir para un número negativo, la desigualdad se da la vuelta.": (
+        "When you divide by a negative number, the inequality flips.",
+        "Ao dividir por um número negativo, a desigualdade se inverte."),
 }
