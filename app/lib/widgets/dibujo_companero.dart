@@ -2,9 +2,16 @@ import 'package:material_ui/material_ui.dart';
 
 import '../tema.dart';
 import 'articulos.dart';
+import 'avatar_propio.dart';
+
+/// Con quién viaja: uno de los compañeros o el avatar que creó.
+abstract interface class Personaje {
+  static Personaje? deCuenta(Map<String, dynamic> cuenta) =>
+      Companero.values.asNameMap()[cuenta['companero']] ?? AvatarPropio.guardado(cuenta);
+}
 
 /// Los tres compañeros. El nombre de cada uno es el que espera el backend.
-enum Companero {
+enum Companero implements Personaje {
   rutin('Rutín', 'Un robot de colores que ordena todo.'),
   sofia('Sofía', 'Una búha observadora. Le gustan los acertijos.'),
   pitagoras('Pitágoras', 'Un gato curioso. Busca patrones.');
@@ -13,16 +20,13 @@ enum Companero {
 
   final String nombre;
   final String frase;
-
-  static Companero? deCuenta(Map<String, dynamic> cuenta) =>
-      values.asNameMap()[cuenta['companero']];
 }
 
-/// Dibujo provisional del compañero, hecho con figuras simples.
+/// Dibujo del compañero o del avatar, hecho con figuras simples.
 class DibujoCompanero extends StatelessWidget {
   const DibujoCompanero(this.companero, {super.key, this.tamano = 88, this.accesorio});
 
-  final Companero companero;
+  final Personaje companero;
   final double tamano;
 
   /// Lo que lleva puesto de la tienda.
@@ -35,13 +39,13 @@ class DibujoCompanero extends StatelessWidget {
 }
 
 /// Pinta al compañero en una hoja de 100 x 100, para ponerlo dentro de otra escena.
-void pintarCompanero(Canvas canvas, Companero companero, Articulo? accesorio) =>
+void pintarCompanero(Canvas canvas, Personaje companero, Articulo? accesorio) =>
     _Pintor(companero, accesorio).paint(canvas, const Size.square(100));
 
 class _Pintor extends CustomPainter {
   const _Pintor(this.companero, this.accesorio);
 
-  final Companero companero;
+  final Personaje companero;
   final Articulo? accesorio;
 
   static const _lila = Color(0xFFA48BD8);
@@ -137,6 +141,8 @@ class _Pintor extends CustomPainter {
           canvas.drawLine(Offset(30, y), Offset(14, y + 1), linea..strokeWidth = 2);
           canvas.drawLine(Offset(70, y), Offset(86, y + 1), linea);
         }
+      case final AvatarPropio avatar:
+        pintarAvatar(canvas, avatar);
     }
     if (accesorio case final accesorio?) pintarAccesorio(canvas, companero, accesorio);
   }

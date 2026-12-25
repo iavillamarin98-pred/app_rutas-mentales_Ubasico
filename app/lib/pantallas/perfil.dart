@@ -23,7 +23,7 @@ class Perfil extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final letras = Theme.of(context).textTheme;
-    final companero = Companero.deCuenta(sesion.cuenta);
+    final companero = Personaje.deCuenta(sesion.cuenta);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -49,14 +49,19 @@ class Perfil extends StatelessWidget {
                 ),
               ),
               if (companero != null)
-                Text(tr('Viajas con {}', [companero.nombre]), textAlign: TextAlign.center),
+                Text(
+                  companero is Companero
+                      ? tr('Viajas con {}', [companero.nombre])
+                      : tr('Viajas con tu avatar'),
+                  textAlign: TextAlign.center,
+                ),
             ],
           ),
         ),
         const SizedBox(height: 16),
         OutlinedButton(
           onPressed: () => alAbrir(PantallaDeCompanero(sesion)),
-          child: Text(tr('Cambiar compañero')),
+          child: Text(tr('Cambiar compañero o avatar')),
         ),
         const SizedBox(height: 12),
         OutlinedButton(

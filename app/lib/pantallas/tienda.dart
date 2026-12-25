@@ -139,7 +139,7 @@ class _TiendaState extends State<Tienda> {
             children: [
               DibujoArticulo(
                 articulo,
-                companero: Companero.deCuenta(sesion.cuenta) ?? Companero.sofia,
+                companero: Personaje.deCuenta(sesion.cuenta) ?? Companero.sofia,
               ),
               const SizedBox(width: 16),
               Expanded(

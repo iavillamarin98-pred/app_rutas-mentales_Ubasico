@@ -280,7 +280,7 @@ class _Resultado extends StatelessWidget {
     final correcto = datos['correcto'] == true;
     final cambio = datos['cambio_de_dracmas'] as int;
     final racha = datos['racha'] as int;
-    final companero = Companero.deCuenta(cuenta);
+    final companero = Personaje.deCuenta(cuenta);
     return Semantics(
       liveRegion: true,
       child: Tarjeta(

@@ -33,7 +33,7 @@ class EscenaDeHistoria extends StatelessWidget {
           child: CustomPaint(
             painter: _PintorDeEscena(
               dibujo,
-              Companero.deCuenta(cuenta) ?? Companero.sofia,
+              Personaje.deCuenta(cuenta) ?? Companero.sofia,
               Articulo.puesto(cuenta, TipoDeArticulo.accesorio),
               Articulo.puesto(cuenta, TipoDeArticulo.barco),
             ),
@@ -48,7 +48,7 @@ class _PintorDeEscena extends CustomPainter {
   const _PintorDeEscena(this.dibujo, this.companero, this.accesorio, this.barco);
 
   final Map<String, dynamic> dibujo;
-  final Companero companero;
+  final Personaje companero;
   final Articulo? accesorio;
   final Articulo? barco;
 

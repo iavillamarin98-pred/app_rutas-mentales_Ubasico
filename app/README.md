@@ -74,6 +74,7 @@ app/
 │   │   ├── islas.dart          Tarjeta de una isla
 │   │   ├── ruta_de_islas.dart  El mar con las islas dibujadas
 │   │   ├── tarjeta.dart        Tarjeta con borde y sombra
+│   │   ├── avatar_propio.dart  Partes y dibujo del avatar propio
 │   │   ├── dibujo_companero.dart  Rutín, Sofía y Pitágoras
 │   │   └── escena_barco.dart   Dibujo de la bienvenida
 │   └── pantallas/
@@ -85,6 +86,7 @@ app/
 │       ├── recuperacion.dart   Código por correo y contraseña nueva
 │       ├── inicio.dart         Decide qué ve cada persona al entrar
 │       ├── companero.dart      Elegir compañero
+│       ├── avatar.dart         Crear el avatar propio: piel, peinado, cabello y ropa
 │       ├── menu.dart           Menú de abajo: Mapa, Práctica, Tienda y Perfil
 │       ├── mapa.dart           Saludo, avance y mar con las islas
 │       ├── memoria.dart        Juego Memoria: unir cada operación con su resultado

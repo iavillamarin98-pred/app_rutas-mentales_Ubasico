@@ -21,7 +21,7 @@ class Mapa extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final companero = Companero.deCuenta(sesion.cuenta);
+    final companero = Personaje.deCuenta(sesion.cuenta);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [

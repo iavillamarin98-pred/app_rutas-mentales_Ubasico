@@ -215,7 +215,7 @@ void main() {
     await abrir(tester, backendConCurso(), token: 'abc');
     await tocar(tester, 'Tienda');
     await tocar(tester, 'Perfil');
-    await tocar(tester, 'Cambiar compañero');
+    await tocar(tester, 'Cambiar compañero o avatar');
     await volver(tester);
     await tocar(tester, 'Práctica');
     await tocar(tester, 'Mis cursos');

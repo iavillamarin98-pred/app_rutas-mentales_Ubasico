@@ -45,7 +45,7 @@ class DibujoArticulo extends StatelessWidget {
   const DibujoArticulo(this.articulo, {super.key, required this.companero});
 
   final Articulo articulo;
-  final Companero companero;
+  final Personaje companero;
 
   static const _tamano = 88.0;
 
@@ -77,12 +77,13 @@ extension ConFondo on Widget {
 }
 
 /// Pinta el accesorio sobre el compañero, en la misma hoja de 100 x 100.
-void pintarAccesorio(Canvas canvas, Companero companero, Articulo accesorio) {
+void pintarAccesorio(Canvas canvas, Personaje companero, Articulo accesorio) {
   // Dónde están los ojos, el cuello y el pecho de cada uno.
   final (ojos, separacion, lente, cuello, ancho, pecho) = switch (companero) {
     Companero.rutin => (33.0, 11.0, 9.0, 53.0, 56.0, 72.0),
     Companero.sofia => (40.0, 15.0, 14.0, 63.0, 72.0, 78.0),
     Companero.pitagoras => (36.0, 14.0, 10.0, 62.0, 48.0, 80.0),
+    _ => (41.0, 10.0, 8.5, 66.0, 34.0, 79.0),
   };
   switch (accesorio) {
     case Articulo.gafas:

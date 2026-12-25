@@ -125,11 +125,18 @@ class Sesion extends ChangeNotifier {
 
   /// Una cuenta nueva no tiene compañero ni avatar propio.
   bool get faltaElegirCompanero =>
-      cuenta['companero'] == null && (cuenta['avatar'] as Map? ?? const {}).isEmpty;
+      cuenta['companero'] == null && (cuenta['avatar'] as Map?)?['piel'] == null;
 
   Future<void> elegirCompanero(String companero) async {
     final perfil = await api.elegirCompanero(companero);
     cuenta = {...cuenta, ...perfil};
+    notifyListeners();
+  }
+
+  /// partes = {piel, peinado, cabello, ropa}. Conserva lo que lleva puesto de la tienda.
+  Future<void> usarAvatarPropio(Map<String, String> partes) async {
+    final avatar = {...cuenta['avatar'] as Map<String, dynamic>? ?? const {}, ...partes};
+    cuenta = {...cuenta, ...await api.usarAvatarPropio(avatar)};
     notifyListeners();
   }
 

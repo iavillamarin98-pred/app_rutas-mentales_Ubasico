@@ -74,6 +74,10 @@ class Api {
   Future<Map<String, dynamic>> elegirCompanero(String companero) async =>
       await _pedir('PATCH', '/yo/perfil', {'companero': companero});
 
+  /// Deja de viajar con un compañero y usa su avatar. Hay que enviar todas sus partes.
+  Future<Map<String, dynamic>> usarAvatarPropio(Map<String, dynamic> avatar) async =>
+      await _pedir('PATCH', '/yo/perfil', {'companero': null, 'avatar': avatar});
+
   /// Los grados escolares. No necesita sesión: se usa antes de registrarse.
   Future<List<dynamic>> grados() async => await _pedir('GET', '/grados');
 
