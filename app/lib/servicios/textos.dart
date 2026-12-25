@@ -541,4 +541,40 @@ const textos = <String, (String, String)>{
   'menor o igual que': ('less than or equal to', 'menor ou igual a'),
   'f de {}': ('f of {}', 'f de {}'),
   'entre': ('divided by', 'dividido por'),
+  'Memoria': ('Memory', 'Memória'),
+  'Juegos': ('Games', 'Jogos'),
+  'Une cada operación con su resultado.': (
+    'Match each operation with its result.',
+    'Una cada operação ao seu resultado.',
+  ),
+  'Elige una isla para jugar.': ('Choose an island to play.', 'Escolha uma ilha para jogar.'),
+  'Aristóteles prepara las cartas…': (
+    'Aristotle is preparing the cards…',
+    'Aristóteles prepara as cartas…',
+  ),
+  'Toca una operación y después su resultado.': (
+    'Tap an operation and then its result.',
+    'Toque em uma operação e depois no resultado.',
+  ),
+  'Voltea una operación y busca su resultado.': (
+    'Turn over an operation and find its result.',
+    'Vire uma operação e encontre o resultado.',
+  ),
+  'Operación': ('Operation', 'Operação'),
+  'Resultado': ('Result', 'Resultado'),
+  'Operación {}, tapada': ('Operation {}, face down', 'Operação {}, virada'),
+  'Resultado {}, tapado': ('Result {}, face down', 'Resultado {}, virado'),
+  'Encontrada': ('Found', 'Encontrada'),
+  'Aquí': ('Here', 'Aqui'),
+  '¡Muy bien! Encontraste todas las parejas.': (
+    'Well done! You found all the pairs.',
+    'Muito bem! Você encontrou todos os pares.',
+  ),
+  'No son pareja. Míralas con calma y toca otra carta.': (
+    'They are not a pair. Take your time and tap another card.',
+    'Não são um par. Olhe com calma e toque em outra carta.',
+  ),
+  'Parejas encontradas: {} de {}': ('Pairs found: {} of {}', 'Pares encontrados: {} de {}'),
+  'Jugar otra vez': ('Play again', 'Jogar de novo'),
+  'Jugar con las cartas a la vista': ('Play with the cards face up', 'Jogar com as cartas à vista'),
 };

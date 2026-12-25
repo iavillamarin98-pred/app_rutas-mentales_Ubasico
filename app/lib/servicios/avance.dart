@@ -9,7 +9,8 @@ class Isla {
       simbolo = fila['simbolo'],
       abierta = fila['abierta'],
       resueltos = fila['resueltos'],
-      alPrimerIntento = fila['al_primer_intento'];
+      alPrimerIntento = fila['al_primer_intento'],
+      juegos = {...?(fila['juegos'] as List?)?.cast<String>()};
 
   /// Ejercicios resueltos para ganar la medalla.
   static const paraMedalla = 5;
@@ -25,6 +26,9 @@ class Isla {
   final bool abierta;
   final int resueltos;
   final int alPrimerIntento;
+
+  /// Los juegos que el backend ofrece con este tema: "memoria".
+  final Set<String> juegos;
 
   bool get tieneMedalla => resueltos >= paraMedalla;
 }
