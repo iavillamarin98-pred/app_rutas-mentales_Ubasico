@@ -59,6 +59,15 @@ abstract final class Voz {
   /// Cambia los signos por palabras: "-3x + 5" -> "menos 3 x más 5".
   static String paraLeer(String texto) => texto
       .replaceAll(r'$', '')
+      .replaceAll(RegExp(r'\\ge|>=|≥'), ' ${tr('mayor o igual que')} ')
+      .replaceAll(RegExp(r'\\le|<=|≤'), ' ${tr('menor o igual que')} ')
+      .replaceAll('>', ' ${tr('mayor que')} ')
+      .replaceAll('<', ' ${tr('menor que')} ')
+      // f(x) se lee "f de x".
+      .replaceAllMapped(
+        RegExp(r'(?<!\p{L})f\(([^)]*)\)', unicode: true),
+        (f) => tr('f de {}', [f[1]]),
+      )
       .replaceAllMapped(
         _exponente,
         (e) => switch (e[1]) {
@@ -69,15 +78,19 @@ abstract final class Voz {
       )
       // Un guion entre palabras no es un menos.
       .replaceAll(
-        RegExp(r'(?<!\p{L})[-−]\s?(?=[\dx(])|(?<=[\dx)])\s?[-−]\s?', unicode: true),
+        RegExp(
+          r'(?<!\p{L})[-−]\s?(?=[\dx(]|y(?!\p{L}))|(?<=[\dx)]|(?<!\p{L})y)\s?[-−]\s?',
+          unicode: true,
+        ),
         ' ${tr('menos')} ',
       )
       .replaceAll('+', ' ${tr('más')} ')
       .replaceAll('=', ' ${tr('es igual a')} ')
       .replaceAll('×', ' ${tr('por')} ')
+      .replaceAll('÷', ' ${tr('entre')} ')
       .replaceAll('(', ' ${tr('abre paréntesis')} ')
       .replaceAll(')', ' ${tr('cierra paréntesis')} ')
-      .replaceAllMapped(RegExp(r'(\d)x(?!\p{L})', unicode: true), (n) => '${n[1]} x')
+      .replaceAllMapped(RegExp(r'(\d)([xy])(?!\p{L})', unicode: true), (n) => '${n[1]} ${n[2]}')
       .replaceAll(RegExp('[«»“”]'), '')
       .replaceAll(RegExp(' +'), ' ')
       .trim();

@@ -7,6 +7,7 @@ abstract final class Pinturas {
   static const marino = Color(0xFF1E2A4A);
   static const blanco = Color(0xFFFFFBF3);
   static const azul = Color(0xFF2F5BD3);
+  static const rosa = Color(0xFFA6307C);
   static const amarillo = Color(0xFFF5D36B);
   static const verde = Color(0xFF7BC88F);
   static const lila = Color(0xFFE8DDF8);
@@ -26,6 +27,9 @@ abstract final class Colores {
   /// Lo que se puede tocar o está elegido, y la variable x.
   static Color get azul => _en.azul;
   static Color get sobreAzul => _en.sobreAzul;
+
+  /// La variable y. También se distingue del azul con los modos daltónicos.
+  static Color get rosa => _en.rosa;
   static Color get amarillo => _en.amarillo;
 
   /// Respuesta correcta.
@@ -55,6 +59,7 @@ class Paleta {
     required this.tarjeta,
     required this.tinta,
     required this.azul,
+    required this.rosa,
     required this.sobreAzul,
     required this.amarillo,
     required this.acierto,
@@ -70,6 +75,7 @@ class Paleta {
     tarjeta: Pinturas.blanco,
     tinta: Pinturas.marino,
     azul: Pinturas.azul,
+    rosa: Pinturas.rosa,
     sobreAzul: Colors.white,
     amarillo: Pinturas.amarillo,
     acierto: Pinturas.verde,
@@ -85,6 +91,7 @@ class Paleta {
     tarjeta: Color(0xFF1E2942),
     tinta: Color(0xFFF3EEE2),
     azul: Color(0xFF9DBBFF),
+    rosa: Color(0xFFFFA6D6),
     sobreAzul: Color(0xFF121A2E),
     amarillo: Color(0xFF5C4A14),
     acierto: Color(0xFF1F5A3A),
@@ -114,6 +121,7 @@ class Paleta {
       tarjeta: !contraste ? base.tarjeta : (oscuro ? Colors.black : Colors.white),
       tinta: !contraste ? base.tinta : (oscuro ? Colors.white : Colors.black),
       azul: !contraste ? base.azul : (oscuro ? const Color(0xFFBFD3FF) : const Color(0xFF123A9E)),
+      rosa: !contraste ? base.rosa : (oscuro ? const Color(0xFFFFC4E4) : const Color(0xFF7D1A59)),
       sobreAzul: !contraste ? base.sobreAzul : (oscuro ? Colors.black : Colors.white),
       amarillo: base.amarillo,
       acierto: acierto,
@@ -131,6 +139,7 @@ class Paleta {
   final Color tarjeta;
   final Color tinta;
   final Color azul;
+  final Color rosa;
   final Color sobreAzul;
   final Color amarillo;
   final Color acierto;

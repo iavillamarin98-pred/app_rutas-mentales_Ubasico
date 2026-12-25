@@ -472,4 +472,56 @@ const textos = <String, (String, String)>{
   'Voz normal': ('Normal voice', 'Voz normal'),
   'Voz lenta': ('Slow voice', 'Voz lenta'),
   'Sin botones de voz': ('No voice buttons', 'Sem botões de voz'),
+
+  // Dibujos de 10.º y bachillerato
+  '1 caja con {}': ('1 box with {}', '1 caixa com {}'),
+  '{} cajas con {} cada una': ('{} boxes with {} each', '{} caixas com {} cada uma'),
+  'Cada caja guarda y manzanas.': ('Each box holds y apples.', 'Cada caixa guarda y maçãs.'),
+  'Cada caja vale {}.': ('Each box is worth {}.', 'Cada caixa vale {}.'),
+  'Cada caja guarda 1 manzana.': ('Each box holds 1 apple.', 'Cada caixa guarda 1 maçã.'),
+  'Cada caja guarda {} manzanas.': ('Each box holds {} apples.', 'Cada caixa guarda {} maçãs.'),
+  'Un cuadrado. Cada lado mide x.': (
+    'A square. Each side measures x.',
+    'Um quadrado. Cada lado mede x.',
+  ),
+  '¿Qué número, multiplicado por sí mismo, da {}?': (
+    'Which number, multiplied by itself, makes {}?',
+    'Que número, multiplicado por ele mesmo, dá {}?',
+  ),
+  'El lado izquierdo pesa más.': ('The left side weighs more.', 'O lado esquerdo pesa mais.'),
+  'El lado izquierdo pesa más, o igual.': (
+    'The left side weighs more, or the same.',
+    'O lado esquerdo pesa mais, ou igual.',
+  ),
+  'El lado izquierdo pesa menos.': ('The left side weighs less.', 'O lado esquerdo pesa menos.'),
+  'El lado izquierdo pesa menos, o igual.': (
+    'The left side weighs less, or the same.',
+    'O lado esquerdo pesa menos, ou igual.',
+  ),
+  'A la izquierda: {}. A la derecha: {}.': (
+    'On the left: {}. On the right: {}.',
+    'À esquerda: {}. À direita: {}.',
+  ),
+  'Sirven el {} y todos los números mayores.': (
+    '{} and all greater numbers work.',
+    'Servem o {} e todos os números maiores.',
+  ),
+  'Sirven el {} y todos los números menores.': (
+    '{} and all smaller numbers work.',
+    'Servem o {} e todos os números menores.',
+  ),
+  'Sirven los números mayores que {}, pero no el {}.': (
+    'Numbers greater than {} work, but not {}.',
+    'Servem os números maiores que {}, mas não o {}.',
+  ),
+  'Sirven los números menores que {}, pero no el {}.': (
+    'Numbers smaller than {} work, but not {}.',
+    'Servem os números menores que {}, mas não o {}.',
+  ),
+  'mayor que': ('greater than', 'maior que'),
+  'menor que': ('less than', 'menor que'),
+  'mayor o igual que': ('greater than or equal to', 'maior ou igual a'),
+  'menor o igual que': ('less than or equal to', 'menor ou igual a'),
+  'f de {}': ('f of {}', 'f de {}'),
+  'entre': ('divided by', 'dividido por'),
 };

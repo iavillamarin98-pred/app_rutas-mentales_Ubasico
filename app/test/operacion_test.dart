@@ -20,6 +20,11 @@ Map<String, dynamic> manzanas(int cantidad, {bool resta = false}) => {
   'resta': resta,
 };
 
+Map<String, dynamic> cajas(int cantidad, {int? contenido, bool resta = false}) => {
+  ...bolsas(cantidad, contenido: contenido, resta: resta),
+  'pieza': 'caja',
+};
+
 /// Uno de cada clase, con lo que se lee en voz alta.
 final dibujos = <String, (Map<String, dynamic>, String)>{
   'ecuacion': (
@@ -88,6 +93,52 @@ final dibujos = <String, (Map<String, dynamic>, String)>{
       ],
     },
     'Un rectángulo. Lados: x + 5 y x + 5.',
+  ),
+  'cuadrado': (
+    {
+      'tipo': 'area',
+      'ancho': ['x'],
+      'alto': ['x'],
+      'celdas': [
+        ['25'],
+      ],
+    },
+    'Un cuadrado. Cada lado mide x. ¿Qué número, multiplicado por sí mismo, da 25?',
+  ),
+  'sistema': (
+    {
+      'tipo': 'sistema',
+      'ecuaciones': [
+        {
+          'izquierda': [bolsas(1), cajas(1)],
+          'derecha': [manzanas(8)],
+        },
+        {
+          'izquierda': [bolsas(2), cajas(1, resta: true)],
+          'derecha': [manzanas(7)],
+        },
+      ],
+    },
+    '1 bolsa con x más 1 caja con y. Pesa igual que: 8 manzanas. '
+        '2 bolsas con x cada una menos 1 caja con y. Pesa igual que: 7 manzanas',
+  ),
+  'inecuacion': (
+    {
+      'tipo': 'inecuacion',
+      'izquierda': [bolsas(2), manzanas(3)],
+      'signo': '>=',
+      'derecha': [manzanas(11)],
+    },
+    'A la izquierda: 2 bolsas con x cada una más 3 manzanas. A la derecha: 11 manzanas. '
+        'El lado izquierdo pesa más, o igual.',
+  ),
+  'semirrecta': (
+    {'tipo': 'semirrecta', 'desde': 4, 'incluido': true, 'hacia': 'derecha'},
+    'Sirven el 4 y todos los números mayores.',
+  ),
+  'semirrecta_abierta': (
+    {'tipo': 'semirrecta', 'desde': -4, 'incluido': false, 'hacia': 'izquierda'},
+    'Sirven los números menores que −4, pero no el −4.',
   ),
 };
 

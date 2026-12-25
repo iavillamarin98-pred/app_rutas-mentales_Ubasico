@@ -36,6 +36,10 @@ void main() {
       r'¿Cómo se factoriza $x^2 - 9$?': '¿Cómo se factoriza x al cuadrado menos 9?',
       '15 - x': '15 menos x',
       '«un número menos 15»': 'un número menos 15',
+      r'¿Cuánto es $f(4)$ si $f(x) = 2x + 3$?': '¿Cuánto es f de 4 si f de x es igual a 2 x más 3?',
+      r'$2x + 3 \ge 11$': '2 x más 3 mayor o igual que 11',
+      '¿Cuánto valen x e y si x + y = 8, 2x - y = 7?':
+          '¿Cuánto valen x e y si x más y es igual a 8, 2 x menos y es igual a 7?',
       'La expresión es corta.': 'La expresión es corta.',
     };
     casos.forEach((texto, leido) => expect(Voz.paraLeer(texto), leido));

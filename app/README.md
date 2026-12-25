@@ -33,6 +33,8 @@ flutter build apk --dart-define=API_URL=http://192.168.1.20:8000
 
 Cambia `192.168.1.20` por la IP de tu laptop (`ipconfig`) o del servidor. El celular y la laptop deben estar en la misma red WiFi.
 
+El ícono está en `android/app/src/main/res/drawable` (`ic_aristoteles.xml` y `ic_fondo.xml`). Los `ic_launcher.png` son el mismo dibujo para celulares con Android anterior al 8.
+
 La versión web todavía no puede usar el backend: falta que el backend dé permiso a páginas web (CORS).
 
 ## Qué hay en cada archivo
@@ -60,11 +62,11 @@ app/
 │   │   ├── escena_de_historia.dart  Paisaje y personajes de una escena
 │   │   ├── cantidades.dart     Cofres, balanza y escala de una escena
 │   │   ├── boton_de_voz.dart   El botón para escuchar un texto
-│   │   ├── operacion.dart      La operación de un ejercicio, dibujada: bolsas, recta o área
+│   │   ├── operacion.dart      La operación de un ejercicio, dibujada: bolsas, balanzas, recta o área
 │   │   ├── celebracion.dart    Papelitos al acertar y estrellas hacia la medalla
 │   │   ├── escribiendo.dart    La espera mientras la IA escribe la historia
 │   │   ├── trazos.dart         Trazos que comparten los dibujos
-│   │   ├── texto_con_x.dart    Pinta la x siempre de azul
+│   │   ├── texto_con_x.dart    Pinta la x de azul y la y de rosa
 │   │   ├── carga.dart          Espera, error y volver a probar
 │   │   ├── fichas.dart         Racha y dracmas
 │   │   ├── articulos.dart      Dibujos de la tienda: accesorios, fondos y barcos
@@ -100,6 +102,7 @@ app/
     ├── mapa_test.dart          Pruebas de compañero, menú, mapa y cursos
     ├── aventura_test.dart      Pruebas de las historias
     ├── voz_test.dart           Pruebas de la lectura en voz alta
+    ├── texto_con_x_test.dart   Pruebas de las variables pintadas
     ├── operacion_test.dart     Pruebas de los dibujos de las operaciones
     ├── ajustes_test.dart       Pruebas de la configuración y las traducciones
     ├── chat_test.dart          Pruebas del chat con Aristóteles

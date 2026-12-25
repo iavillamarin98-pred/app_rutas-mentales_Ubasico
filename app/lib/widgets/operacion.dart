@@ -23,6 +23,17 @@ class Operacion extends StatelessWidget {
       'ecuacion' => _ecuacion(datos['izquierda'] as List, datos['derecha'] as List),
       'recta' => _recta(datos['inicio'] as int, datos['cambio'] as int?),
       'area' => _area(),
+      'sistema' => _sistema((datos['ecuaciones'] as List).cast()),
+      'inecuacion' => _inecuacion(
+        datos['izquierda'] as List,
+        '${datos['signo']}',
+        datos['derecha'] as List,
+      ),
+      'semirrecta' => _semirrecta(
+        datos['desde'] as int,
+        incluido: datos['incluido'] == true,
+        sube: datos['hacia'] == 'derecha',
+      ),
       // Un dibujo que esta versión de la app no conoce: el ejercicio funciona igual.
       _ => (null, ''),
     };
@@ -53,23 +64,90 @@ class Operacion extends StatelessWidget {
     _describir(terminos),
   );
 
-  (Widget, String) _ecuacion(List<dynamic> izquierda, List<dynamic> derecha) {
-    Widget plato(List<dynamic> terminos) => Column(
-      children: [
-        for (final (i, termino) in terminos.indexed) ...[
-          if (i > 0) _Signo(termino['resta'] == true ? '−' : '+', tamano: 24),
-          _Piezas(termino as Map<String, dynamic>, tamano: 34),
-        ],
+  static Widget _plato(List<dynamic> terminos) => Column(
+    children: [
+      for (final (i, termino) in terminos.indexed) ...[
+        if (i > 0) _Signo(termino['resta'] == true ? '−' : '+', tamano: 24),
+        _Piezas(termino as Map<String, dynamic>, tamano: 34),
       ],
-    );
+    ],
+  );
+
+  (Widget, String) _ecuacion(List<dynamic> izquierda, List<dynamic> derecha) => (
+    Column(
+      children: [
+        Balanza(izquierda: _plato(izquierda), derecha: _plato(derecha)),
+        _Leyenda([...izquierda, ...derecha]),
+      ],
+    ),
+    tr('{}. Pesa igual que: {}', [_describir(izquierda), _describir(derecha)]),
+  );
+
+  /// Dos balanzas a la vez: las bolsas y las cajas guardan lo mismo en las dos.
+  (Widget, String) _sistema(List<Map<String, dynamic>> ecuaciones) {
+    final descripciones = <String>[];
+    final todos = <dynamic>[];
+    final balanzas = <Widget>[];
+    for (final ecuacion in ecuaciones) {
+      final izquierda = ecuacion['izquierda'] as List;
+      final derecha = ecuacion['derecha'] as List;
+      if (balanzas.isNotEmpty) {
+        balanzas.add(const Divider(height: 36, thickness: 2, color: Pinturas.marino));
+      }
+      balanzas.add(Balanza(izquierda: _plato(izquierda), derecha: _plato(derecha)));
+      todos
+        ..addAll(izquierda)
+        ..addAll(derecha);
+      descripciones.add(tr('{}. Pesa igual que: {}', [_describir(izquierda), _describir(derecha)]));
+    }
+    return (Column(children: [...balanzas, _Leyenda(todos)]), descripciones.join('. '));
+  }
+
+  /// Una balanza inclinada: un lado pesa más que el otro.
+  (Widget, String) _inecuacion(List<dynamic> izquierda, String signo, List<dynamic> derecha) {
+    final lado = switch (signo) {
+      '>' => tr('El lado izquierdo pesa más.'),
+      '>=' => tr('El lado izquierdo pesa más, o igual.'),
+      '<' => tr('El lado izquierdo pesa menos.'),
+      _ => tr('El lado izquierdo pesa menos, o igual.'),
+    };
     return (
       Column(
         children: [
-          Balanza(izquierda: plato(izquierda), derecha: plato(derecha)),
+          Balanza(
+            izquierda: _plato(izquierda),
+            derecha: _plato(derecha),
+            pesaMas: signo.startsWith('>') ? AxisDirection.left : AxisDirection.right,
+          ),
+          _Letra(lado),
           _Leyenda([...izquierda, ...derecha]),
         ],
       ),
-      tr('{}. Pesa igual que: {}', [_describir(izquierda), _describir(derecha)]),
+      '${tr('A la izquierda: {}. A la derecha: {}.', [_describir(izquierda), _describir(derecha)])} $lado',
+    );
+  }
+
+  /// Todos los números que cumplen una desigualdad. Solo llega al acertar.
+  (Widget, String) _semirrecta(int desde, {required bool incluido, required bool sube}) {
+    final numero = _numero(desde);
+    final texto = switch ((incluido, sube)) {
+      (true, true) => tr('Sirven el {} y todos los números mayores.', [numero]),
+      (true, false) => tr('Sirven el {} y todos los números menores.', [numero]),
+      (false, true) => tr('Sirven los números mayores que {}, pero no el {}.', [numero, numero]),
+      (false, false) => tr('Sirven los números menores que {}, pero no el {}.', [numero, numero]),
+    };
+    return (
+      Column(
+        children: [
+          SizedBox(
+            height: 84,
+            width: double.infinity,
+            child: CustomPaint(painter: _PintorDeSemirrecta(desde, incluido, sube)),
+          ),
+          _Letra(texto),
+        ],
+      ),
+      texto,
     );
   }
 
@@ -104,6 +182,12 @@ class Operacion extends StatelessWidget {
     final filas = alto?.length ?? celdas!.length;
     const colores = [Pinturas.amarillo, Pinturas.lila, Pinturas.coral, Color(0xFFCDE4F6)];
 
+    // En x² = 25 se ve un cuadrado con todo, menos cuánto mide x.
+    final cuadrado = columnas == 1 && filas == 1;
+    final medida = cuadrado && celdas != null && ancho?.first == 'x'
+        ? '${(celdas.first as List).first}'
+        : null;
+
     Widget lado(String? texto) => Padding(
       padding: const EdgeInsets.all(8),
       child: Center(child: _Formula(texto ?? '?')),
@@ -113,6 +197,7 @@ class Operacion extends StatelessWidget {
         children: [
           Table(
             columnWidths: const {0: IntrinsicColumnWidth()},
+            defaultColumnWidth: cuadrado ? const FixedColumnWidth(120) : const FlexColumnWidth(),
             defaultVerticalAlignment: TableCellVerticalAlignment.middle,
             children: [
               TableRow(
@@ -127,7 +212,7 @@ class Operacion extends StatelessWidget {
                     lado(alto?[f]),
                     for (var c = 0; c < columnas; c++)
                       Container(
-                        height: 76,
+                        height: cuadrado ? 120 : 76,
                         decoration: BoxDecoration(
                           color: colores[(f * 2 + c) % 4],
                           border: Border.all(color: Pinturas.marino, width: 2),
@@ -144,17 +229,20 @@ class Operacion extends StatelessWidget {
             ],
           ),
           // Ya resuelto tiene los lados y las partes: no queda nada que buscar.
-          if (ancho == null || celdas == null) ...[
+          if (ancho == null || celdas == null || medida != null) ...[
             const SizedBox(height: 10),
-            _Letra(
-              celdas == null
-                  ? tr('Multiplica los lados para llenar cada parte.')
-                  : tr('Busca los lados: ¿qué se repite en todas las partes?'),
-            ),
+            _Letra(switch ((medida, celdas)) {
+              (final medida?, _) => tr('¿Qué número, multiplicado por sí mismo, da {}?', [medida]),
+              (_, null) => tr('Multiplica los lados para llenar cada parte.'),
+              _ => tr('Busca los lados: ¿qué se repite en todas las partes?'),
+            }),
           ],
         ],
       ),
-      ancho != null && alto != null
+      medida != null
+          ? '${tr('Un cuadrado. Cada lado mide x.')} '
+                '${tr('¿Qué número, multiplicado por sí mismo, da {}?', [medida])}'
+          : ancho != null && alto != null
           ? tr('Un rectángulo. Lados: {} y {}.', [ancho.join(' + '), alto.join(' + ')])
           : tr('Un rectángulo con estas partes: {}. Faltan los lados.', [
               [for (final fila in celdas!) ...(fila as List)].join(', '),
@@ -173,11 +261,17 @@ class Operacion extends StatelessWidget {
 
   static String _nombre(Map<String, dynamic> termino) {
     final cantidad = termino['cantidad'] as int;
-    if (termino['pieza'] != 'bolsa') {
+    if (termino['pieza'] == 'manzana') {
       return cantidad == 1 ? tr('1 manzana') : tr('{} manzanas', [cantidad]);
     }
     final contenido = termino['contenido'] as int?;
-    final dentro = contenido == null ? 'x' : _numero(contenido);
+    final esCaja = termino['pieza'] == 'caja';
+    final dentro = contenido == null ? (esCaja ? 'y' : 'x') : _numero(contenido);
+    if (esCaja) {
+      return cantidad == 1
+          ? tr('1 caja con {}', [dentro])
+          : tr('{} cajas con {} cada una', [cantidad, dentro]);
+    }
     return cantidad == 1
         ? tr('1 bolsa con {}', [dentro])
         : tr('{} bolsas con {} cada una', [cantidad, dentro]);
@@ -208,7 +302,7 @@ class _Piezas extends StatelessWidget {
       children: [
         for (var n = 0; n < (muchas ? 1 : cantidad); n++)
           CustomPaint(
-            size: Size.square(termino['pieza'] == 'bolsa' ? tamano * 1.2 : tamano * 0.85),
+            size: Size.square(termino['pieza'] == 'manzana' ? tamano * 0.85 : tamano * 1.2),
             painter: PintorDePieza(
               '${termino['pieza']}',
               termino['contenido'] as int?,
@@ -221,7 +315,7 @@ class _Piezas extends StatelessWidget {
   }
 }
 
-/// Qué guarda cada bolsa. Es la idea más importante del dibujo: x es una cantidad.
+/// Qué guarda cada bolsa y cada caja. Es la idea más importante del dibujo: x es una cantidad.
 class _Leyenda extends StatelessWidget {
   const _Leyenda(this.terminos);
 
@@ -230,15 +324,28 @@ class _Leyenda extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bolsas = terminos.where((t) => t['pieza'] == 'bolsa');
-    if (bolsas.isEmpty) return const SizedBox.shrink();
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: _Letra(switch (bolsas.first['contenido'] as int?) {
-        null => tr('Cada bolsa guarda x manzanas.'),
-        final int n when n < 0 => tr('Cada bolsa vale {}.', [_numero(n)]),
-        1 => tr('Cada bolsa guarda 1 manzana.'),
-        final n => tr('Cada bolsa guarda {} manzanas.', [n]),
-      }),
+    final cajas = terminos.where((t) => t['pieza'] == 'caja');
+    return Column(
+      children: [
+        if (bolsas.isNotEmpty) ...[
+          const SizedBox(height: 12),
+          _Letra(switch (bolsas.first['contenido'] as int?) {
+            null => tr('Cada bolsa guarda x manzanas.'),
+            final int n when n < 0 => tr('Cada bolsa vale {}.', [_numero(n)]),
+            1 => tr('Cada bolsa guarda 1 manzana.'),
+            final n => tr('Cada bolsa guarda {} manzanas.', [n]),
+          }),
+        ],
+        if (cajas.isNotEmpty) ...[
+          const SizedBox(height: 6),
+          _Letra(switch (cajas.first['contenido'] as int?) {
+            null => tr('Cada caja guarda y manzanas.'),
+            final int n when n < 0 => tr('Cada caja vale {}.', [_numero(n)]),
+            1 => tr('Cada caja guarda 1 manzana.'),
+            final n => tr('Cada caja guarda {} manzanas.', [n]),
+          }),
+        ],
+      ],
     );
   }
 }
@@ -263,7 +370,7 @@ class _Letra extends StatelessWidget {
   @override
   Widget build(BuildContext context) => TextoConX(
     texto,
-    colorDeX: Pinturas.azul,
+    enPapel: true,
     alineacion: TextAlign.center,
     estilo: TextStyle(fontSize: tamano, fontWeight: FontWeight.w700, color: Pinturas.marino),
   );
@@ -325,4 +432,47 @@ class _PintorDeRecta extends CustomPainter {
   @override
   bool shouldRepaint(_PintorDeRecta anterior) =>
       anterior.inicio != inicio || anterior.cambio != cambio;
+}
+
+/// La parte de la recta que cumple: círculo lleno si el número también sirve, vacío si no.
+class _PintorDeSemirrecta extends CustomPainter {
+  const _PintorDeSemirrecta(this.desde, this.incluido, this.sube);
+
+  final int desde;
+  final bool incluido;
+  final bool sube;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const lados = 5;
+    const y = 36.0;
+    final paso = (size.width - 32) / (lados * 2);
+    double en(int numero) => size.width / 2 + (numero - desde) * paso;
+
+    canvas.drawLine(const Offset(2, y), Offset(size.width - 2, y), trazo(3));
+    final cada = paso >= 34 ? 1 : 2;
+    for (var n = desde - lados; n <= desde + lados; n++) {
+      canvas.drawLine(Offset(en(n), y - 7), Offset(en(n), y + 7), trazo(2));
+      if ((n - desde) % cada == 0) {
+        pintarTexto(canvas, _numero(n), Offset(en(n), y + 28), n == desde ? 18 : 14);
+      }
+    }
+    final sentido = sube ? 1.0 : -1.0;
+    final punta = Offset(sube ? size.width - 6 : 6, y);
+    final azul = trazo(8)..color = Pinturas.azul;
+    canvas
+      ..drawLine(Offset(en(desde), y), punta, azul)
+      ..drawLine(punta, punta + Offset(-13 * sentido, -11), azul)
+      ..drawLine(punta, punta + Offset(-13 * sentido, 11), azul);
+    pintarFigura(
+      canvas,
+      ovalo(en(desde), y, 24, 24),
+      incluido ? Pinturas.azul : Pinturas.blanco,
+      4,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_PintorDeSemirrecta anterior) =>
+      anterior.desde != desde || anterior.incluido != incluido || anterior.sube != sube;
 }

@@ -80,12 +80,17 @@ class _Grupos extends StatelessWidget {
   );
 }
 
-/// Una balanza en equilibrio: lo de la izquierda pesa igual que lo de la derecha.
+/// Una balanza: en equilibrio, los dos lados pesan igual.
 class Balanza extends StatelessWidget {
-  const Balanza({super.key, required this.izquierda, required this.derecha});
+  const Balanza({super.key, required this.izquierda, required this.derecha, this.pesaMas});
 
   final Widget izquierda;
   final Widget derecha;
+
+  /// El lado que baja. null = está en equilibrio.
+  final AxisDirection? pesaMas;
+
+  static const _desnivel = 22.0;
 
   @override
   Widget build(BuildContext context) => Column(
@@ -94,38 +99,62 @@ class Balanza extends StatelessWidget {
         // Las piezas se apoyan en los platos.
         crossAxisAlignment: CrossAxisAlignment.end,
         children: [
-          Expanded(child: izquierda),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: pesaMas == AxisDirection.right ? _desnivel : 0),
+              child: izquierda,
+            ),
+          ),
           const SizedBox(width: 24),
-          Expanded(child: derecha),
+          Expanded(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: pesaMas == AxisDirection.left ? _desnivel : 0),
+              child: derecha,
+            ),
+          ),
         ],
       ),
       const SizedBox(height: 6),
       SizedBox(
         height: 64,
         width: double.infinity,
-        child: CustomPaint(painter: _PintorDeBalanza()),
+        child: CustomPaint(painter: _PintorDeBalanza(pesaMas)),
       ),
     ],
   );
 }
 
 class _PintorDeBalanza extends CustomPainter {
+  const _PintorDeBalanza(this.pesaMas);
+
+  final AxisDirection? pesaMas;
+
   @override
   void paint(Canvas canvas, Size size) {
     final ancho = size.width;
     final plato = (ancho - 24) / 2;
-    pintarFigura(canvas, caja(ancho / 2 - 4, 16, 8, 38), Pinturas.lila, 2.5);
+    // Cuánto sube cada plato: sube el que pesa menos.
+    final sube = [
+      pesaMas == AxisDirection.right ? Balanza._desnivel : 0.0,
+      pesaMas == AxisDirection.left ? Balanza._desnivel : 0.0,
+    ];
+    final eje = 16 - (sube[0] + sube[1]) / 2;
+    pintarFigura(canvas, caja(ancho / 2 - 4, eje, 8, 54 - eje), Pinturas.lila, 2.5);
     pintarFigura(canvas, caja(ancho / 2 - 32, 52, 64, 9, 4), Pinturas.lila, 2.5);
-    // Está en equilibrio: los dos platos van a la misma altura.
-    canvas.drawLine(Offset(plato / 2, 18), Offset(ancho - plato / 2, 18), trazo(5));
-    for (final x in [0.0, ancho - plato]) {
-      canvas.drawLine(Offset(x + plato / 2, 8), Offset(x + plato / 2, 18), trazo(4));
-      pintarFigura(canvas, caja(x + 1, 1, plato - 2, 8, 4), Pinturas.amarillo, 2.5);
+    canvas.drawLine(
+      Offset(plato / 2, 18 - sube[0]),
+      Offset(ancho - plato / 2, 18 - sube[1]),
+      trazo(5),
+    );
+    for (final (i, x) in [0.0, ancho - plato].indexed) {
+      final y = -sube[i];
+      canvas.drawLine(Offset(x + plato / 2, y + 8), Offset(x + plato / 2, y + 18), trazo(4));
+      pintarFigura(canvas, caja(x + 1, y + 1, plato - 2, 8, 4), Pinturas.amarillo, 2.5);
     }
   }
 
   @override
-  bool shouldRepaint(_PintorDeBalanza anterior) => false;
+  bool shouldRepaint(_PintorDeBalanza anterior) => anterior.pesaMas != pesaMas;
 }
 
 /// Una moneda, una manzana, un cofre, una bolsa… en una hoja de 100 x 100.
@@ -134,7 +163,7 @@ class PintorDePieza extends CustomPainter {
 
   final String pieza;
 
-  /// Lo que guarda un cofre o una bolsa. null = está cerrado: guarda x.
+  /// Lo que guarda un cofre, una bolsa o una caja. null = está cerrado: guarda x, y la caja y.
   final int? contenido;
   final bool tachada;
 
@@ -189,6 +218,8 @@ class PintorDePieza extends CustomPainter {
         _cofre(canvas);
       case 'bolsa':
         _bolsa(canvas);
+      case 'caja':
+        _caja(canvas);
     }
     if (tachada) {
       canvas
@@ -218,14 +249,27 @@ class PintorDePieza extends CustomPainter {
       4,
     );
     pintarFigura(canvas, caja(30, 22, 40, 10, 5), const Color(0xFFD9694A), 4);
-    pintarFigura(canvas, caja(22, 46, 56, 38, 12), Pinturas.blanco, 3);
-    final dentro = contenido == null ? 'x' : '$contenido'.replaceAll('-', '−');
+    _etiqueta(canvas, 46, 'x', Pinturas.azul);
+  }
+
+  /// Cuadrada y con tapa, para no confundirla con la bolsa aunque no se vean los colores.
+  void _caja(Canvas canvas) {
+    const carton = Color(0xFFBFA3E3);
+    pintarFigura(canvas, caja(10, 26, 80, 69, 5), carton, 4);
+    pintarFigura(canvas, caja(4, 10, 92, 20, 5), const Color(0xFFD9C6F2), 4);
+    _etiqueta(canvas, 44, 'y', Pinturas.rosa);
+  }
+
+  /// El papel con lo que guarda: la letra si está cerrada, o el número.
+  void _etiqueta(Canvas canvas, double y, String letra, Color color) {
+    pintarFigura(canvas, caja(22, y, 56, 38, 12), Pinturas.blanco, 3);
+    final dentro = contenido == null ? letra : '$contenido'.replaceAll('-', '−');
     pintarTexto(
       canvas,
       dentro,
-      Offset(50, contenido == null ? 62 : 65),
+      Offset(50, y + (contenido == null ? 16 : 19)),
       dentro.length > 2 ? 24 : 32,
-      color: contenido == null ? Pinturas.azul : Pinturas.marino,
+      color: contenido == null ? color : Pinturas.marino,
     );
   }
 
