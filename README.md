@@ -1,25 +1,27 @@
-# Entorno de Aristóteles y el Mundo Algebraico
+# Aristóteles y el Mundo Algebraico
+
+App para practicar álgebra, de 8.º EGB a 3.º de bachillerato, con ejercicios creados por una IA local.
+
+| Si quieres | Lee |
+| --- | --- |
+| Encender el proyecto en tu laptop | Esta guía |
+| Saber qué está hecho y por dónde seguir | [CONTINUAR.md](CONTINUAR.md) |
+| Llevarlo al miniservidor Ubuntu | [SERVIDOR.md](SERVIDOR.md) |
+| Ejecutar la app en el emulador o en un celular | [app/README.md](app/README.md) |
+| Entender el backend, parte por parte | [backend/README.md](backend/README.md) |
 
 Esta guía levanta tres servicios en tu laptop con Windows 11: la base de datos (PostgreSQL), la IA (Ollama) y el backend (FastAPI). Los tres funcionan dentro de Docker, así que no instalas PostgreSQL, Python ni Ollama en Windows.
 
-## Qué hay en cada archivo
+## Qué hay en cada carpeta
 
 ```
-aristoteles/
+app_rutas-mentales_Ubasico/
 ├── docker-compose.yml       Define los tres servicios y cómo se conectan
 ├── docker-compose.gpu.yml   Opcional: permite usar una gráfica NVIDIA
 ├── .env.example             Plantilla de configuración, sin claves reales
-├── .gitignore               Evita subir el .env a GitHub
-├── .gitattributes           Mantiene iguales los archivos en Windows y Linux
-└── backend/
-    ├── Dockerfile           Receta para construir el contenedor del backend
-    ├── .dockerignore        Archivos que no se copian al contenedor
-    ├── requirements.txt     Librerías de Python con su versión
-    └── app/
-        ├── __init__.py      Archivo vacío: indica que "app" es un paquete de Python
-        ├── config.py        Lee la configuración del .env
-        ├── salud.py         Comprueba PostgreSQL y Ollama
-        └── main.py          Crea el backend y la ruta /salud
+├── backend/                 El backend (Python y FastAPI) y sus pruebas
+├── app/                     La app del estudiante y del tutor (Flutter)
+└── pruebas/                 Comparación de los modelos de IA
 ```
 
 ## Paso 1. Instalar Docker Desktop
@@ -35,12 +37,14 @@ aristoteles/
 
 Docker pide 8 GB de RAM como mínimo. Deja unos 15 GB libres en el disco: la imagen de Ollama ocupa casi 9 GB. Si Docker avisa que falta la virtualización, se activa en la BIOS de la laptop.
 
-## Paso 2. Colocar el proyecto
+## Paso 2. Descargar el proyecto
 
-Descomprime `aristoteles.zip` en `C:\`, de modo que exista `C:\aristoteles\docker-compose.yml`. Evita las carpetas que sincroniza OneDrive, porque puede bloquear archivos mientras trabajas.
+Necesitas [Git](https://git-scm.com/downloads/win). Evita las carpetas que sincroniza OneDrive, porque puede bloquear archivos mientras trabajas.
 
 ```powershell
-cd C:\aristoteles
+cd C:\
+git clone https://github.com/iavillamarin98-pred/app_rutas-mentales_Ubasico.git
+cd app_rutas-mentales_Ubasico
 ```
 
 Todos los comandos siguientes se ejecutan desde esa carpeta.
@@ -53,6 +57,14 @@ notepad .env
 ```
 
 Cambia `CAMBIA_ESTA_CLAVE` por una contraseña tuya, **solo con letras y números**, y guarda. Lo demás puede quedarse igual.
+
+El `.env` es de cada computadora y no se sube a GitHub. No le pidas el suyo a tu compañero: tiene sus claves. Sin `SMTP_USUARIO` ni `SMTP_CLAVE` la app funciona igual, pero el código para registrarse no llega al correo. Lo ves con:
+
+```powershell
+docker compose logs --tail 20 backend
+```
+
+Para enviar correos de verdad, sigue la parte 10 de [backend/README.md](backend/README.md).
 
 Hazlo antes del paso 4: PostgreSQL guarda la contraseña la primera vez que arranca. Cambiarla después en el `.env` no la cambia en la base de datos.
 
@@ -96,6 +108,8 @@ docker compose exec ollama ollama pull qwen3:8b
 
 Si `modelo_descargado` es `false`, falta el paso 5.
 
+**El banco de ejercicios.** Con el modelo descargado, el backend empieza a crear ejercicios solo. Sin gráfica NVIDIA, en una laptop cada uno tardó unos 7 segundos: en unos 7 minutos hay al menos uno de cada tipo, y en cerca de una hora el banco queda lleno. Mientras tanto el procesador trabaja mucho; es normal. Para que pese menos, baja `RESERVA_POR_PLANTILLA` en el `.env` y ejecuta `docker compose up -d`.
+
 **La IA.** Pídele algo directamente:
 
 ```powershell
@@ -117,9 +131,9 @@ Con la base apagada verás `"estado": "con_problemas"`.
 
 ## Cómo funciona el código
 
-1. **`backend/app/config.py`**: la clase `Configuracion` tiene tres datos: `database_url`, `ollama_url` y `ollama_modelo`. `BaseSettings` los llena con las variables del mismo nombre. Si falta una, el backend no arranca y dice cuál es.
+1. **`backend/app/config.py`**: la clase `Configuracion` tiene un dato por cada opción del `.env`, y `BaseSettings` los llena con las variables del mismo nombre. Si falta una obligatoria, el backend no arranca y dice cuál es.
 2. **`backend/app/salud.py`**: `revisar_base_de_datos()` se conecta y ejecuta `SELECT 1`, la consulta más simple posible. `revisar_ollama()` pide la lista de modelos descargados y busca el tuyo. El `try / except` evita que el backend se caiga si un servicio no responde.
-3. **`backend/app/main.py`**: `@app.get("/salud")` indica qué función responde en esa dirección. Si algo falla, devuelve el código HTTP 503, que significa "servicio no disponible".
+3. **`backend/app/main.py`**: `@app.get("/salud")` indica qué función responde en esa dirección. Si algo falla, devuelve el código HTTP 503, que significa "servicio no disponible". Las demás rutas están en su propio archivo y aquí solo se conectan con `include_router`.
 4. **`docker-compose.yml`**: dentro de Docker, cada servicio encuentra a los otros por su nombre. Por eso las direcciones usan `db` y `ollama` en lugar de `localhost`. Ollama no abre ningún puerto hacia fuera, así que la app no puede llamarlo directamente.
 
 Si cambias código del backend, vuelve a ejecutar `docker compose up -d --build`.
@@ -156,16 +170,4 @@ Celular y laptop deben estar en la misma red WiFi. Ejecuta `ipconfig`, busca la 
 
 ## Mudarlo al miniservidor Ubuntu
 
-1. Instala Docker en el servidor y copia la carpeta del proyecto, sin tu `.env`.
-2. Crea allí un `.env` nuevo a partir de `.env.example`, con otra contraseña.
-3. Si el servidor ya tiene su propio Ollama, cambia dos líneas del `.env`:
-
-   ```
-   COMPOSE_PROFILES=
-   OLLAMA_URL=http://host.docker.internal:11434
-   ```
-
-   Ese Ollama debe aceptar conexiones desde Docker (variable `OLLAMA_HOST`). Por defecto solo escucha dentro del propio servidor, así que habrá que pedírselo a quien lo administra.
-4. Ejecuta `docker compose up -d --build`.
-
-No hay que tocar `docker-compose.yml` ni el código.
+Los pasos están en [SERVIDOR.md](SERVIDOR.md). No hay que tocar `docker-compose.yml` ni el código, solo el `.env`.

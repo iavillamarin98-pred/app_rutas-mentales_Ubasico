@@ -6,3 +6,9 @@ __pycache__/
 *.pyc
 .pytest_cache/
 .venv/
+
+# Respaldos de la base de datos: tienen datos de estudiantes
+*.dump
+
+# Lo crea Gradle al compilar la app
+app/android/.kotlin/
